@@ -1,18 +1,7 @@
+import { places } from "./places.ts";
 import { initialLook } from "../appearance.ts";
-import type { Resident, Place, Line } from "../simulation/story.ts";
-import type { Good } from "../simulation/inventory.ts";
-const stall: Place = {
-  name: { en: "West market", ko: "서쪽 장터" },
-  x: -24,
-  z: -1.15,
-  facing: 0.55,
-};
-const home: Place = {
-  name: { en: "Cottage", ko: "초가집" },
-  x: -15,
-  z: 0,
-  facing: -0.6,
-};
+import type { Resident, Line } from "../simulation/story.ts";
+
 const closed = {
   en: "The market opens at seven. Come see me by the baskets of pears.",
   ko: "장은 일곱 시에 열려요. 배가 담긴 광주리 옆으로 오세요.",
@@ -30,17 +19,17 @@ export const merchant = {
     jacketPattern: "bands",
   },
   schedule: [
-    { hour: 0, place: home, greeting: closed },
+    { hour: 0, place: places.cottage, greeting: closed },
     {
       hour: 7,
-      place: stall,
+      place: places.stall,
       activity: "market",
       greeting: {
         en: "Let me see what came out of your kiln! I have honey sweets for your mother and barley tea for supper.",
         ko: "가마에서 나온 그릇 좀 보여 주세요! 어머니 드릴 약과랑 저녁에 마실 보리차도 있어요.",
       },
     },
-    { hour: 20, place: home, greeting: closed },
+    { hour: 20, place: places.cottage, greeting: closed },
   ],
   topics: [
     {
@@ -52,10 +41,6 @@ export const merchant = {
     },
   ],
 } satisfies Resident;
-export const names: Record<Good, Line> = {
-  yakgwa: { en: "Yakgwa", ko: "약과" },
-  tea: { en: "Barley tea", ko: "보리차" },
-};
 export const lines = {
   feed: { en: "Feed pet", ko: "밥 주기" },
   fed: { en: "Happy and full", ko: "배불러요" },
@@ -66,14 +51,6 @@ export const lines = {
   sale: {
     en: "Just right for a bowl of soup. Here are your coins. Shall I wrap up some yakgwa?",
     ko: "국을 담으면 딱 좋겠어요. 여기 그릇값이에요. 약과도 싸 드릴까요?",
-  },
-  sweet: {
-    en: "I tucked a little extra honey in the folds. Take it home to Mother.",
-    ko: "꿀을 조금 더 발라 싸 드렸어요. 어머니께 가져다드리세요.",
-  },
-  tea: {
-    en: "Steep it until the water turns gold. There’s enough for all three of you.",
-    ko: "금빛이 돌 때까지 우려내세요. 세 식구가 마시기에 넉넉할 거예요.",
   },
   give: { en: "Give Mother the yakgwa", ko: "어머니께 약과 드리기" },
   thanks: {

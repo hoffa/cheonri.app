@@ -93,12 +93,18 @@ Open [the story playground](https://cheonri.app/?playground) or append `?playgro
 
 1. Define a resident in `content/` with a stable ID, appearance, name, topics and a schedule. Give each stop a place, facing angle in radians, greeting and starting hour. Start at midnight and list visits in ascending order. Write the English and Korean lines together. See `content/village.ts` for a working example.
 2. Add the definition to `village.residents`. For a gift, add its unique item to `village.keepsakes` and define the response, wearable changes and memories on the resident. One ID represents one physical item.
-3. Test a simulated day with `node --test tests/life.test.ts`. Movement follows direct paths using the player's collision rules. Check every leg for obstacles before placing a stop. Characters resume at their scheduled stop on reload.
+3. Test a simulated day with `node --test tests/content.test.ts tests/life.test.ts`. Movement follows direct paths using the player's collision rules. Check every leg for obstacles before placing a stop. Characters resume at their scheduled stop on reload.
 4. Use the playground to check poses, translated lines, choices and the following morning. The simulation in `simulation/life.ts` runs without WebGL or browser storage. `simulation/story.ts` validates the clock and gift history saved under `cheonri.day`. Ownership, affection and worn gifts are derived from that history.
 
 ### Father's kiln
 
 Ask Mother about Father and follow the arrow east, or visit the kiln directly between 06:00 and 19:00. Tap once for each section as the marker crosses the green band. Red collapses the clay. You can retry for free. Leaving midway discards the attempt. Firing is immediate in this prototype.
+
+### Writing a conversation
+
+Define stops in `content/places.ts` and reusable goods, activities and memory names in `content/catalog.ts`. Add a dialogue under the resident ID in `content/dialogue.ts`. The first matching greeting wins. Each choice has a command unique within the visible menu, a translated label and an optional `when` condition. Spread `...stock("market")` where the goods should appear. A sale requires the resident to have reached the scheduled stop.
+
+Use `reply` for a single answer or `next` to link another menu, optionally changing the speaker. Each selection checks its conditions again and applies its effects together. Failed payments or transfers discard the entire change. A memory stores the last day it happened. Test it with `{ memory: "gift", when: "today" }` or omit `when` to check whether it ever happened. Choices persist through their effects. Reloading ends a conversation. Keep timed mechanics like pottery in their own modules.
 
 ### A day in the village
 
@@ -106,7 +112,7 @@ Use **Feed pet** once a day. Visit Father at the wheel and take a finished bowl 
 
 Talk to Mother to gather at the family table. Supper becomes available after crafting or from 17:00 even without shopping. Give her the sweet before sitting down to share it. Tea is served automatically when available. Starting supper advances time to at least 19:15 and uses the day's meal. Leaving early ends the conversation. Father can advance the clock to the next morning.
 
-- **Activities** contribute actions to a fresh menu using `simulation/actions.ts`. Only commands currently offered by the active speaker can run. Look at `simulation/market.ts` for a compact example. The screen renders translated choices and never handles payments.
+- **Activities** contribute actions to a fresh menu using `simulation/actions.ts`. Only commands currently offered by the active speaker can run. See `content/dialogue.ts` for the kiln, market and family supper. The screen renders translated choices and never handles payments.
 - **Inventory** in `simulation/inventory.ts` owns coins, one of each market good, one carried bowl and the display. `simulation/pottery.ts` scores the three presses independently. Daily memories belong to the story save. This pre-release build starts a fresh story and keeps wardrobe settings separate.
 - **Playground** presets reset the sandbox story. Use **Market day** to start with a finished bowl at Bori's stall or **Family supper** to arrive with both purchases at dusk. Schedule jumps preserve progress. Browser tests control time during the wheel challenge.
 

@@ -1,5 +1,5 @@
-import { lines, names } from "./content/market";
-import { goods } from "./simulation/inventory";
+import { lines } from "./content/market";
+import { goods, products } from "./content/catalog";
 import { words, bowlLabel } from "./content/kiln";
 import { day } from "./simulation/story";
 import { wheelUI } from "./wheel-ui";
@@ -175,8 +175,7 @@ export function storyUI(
       arrow,
       life.memories.fed,
       life.eating > 0,
-      state.goods.tea,
-      state.goods.yakgwa,
+      life.revision,
       state.coins,
       state.carried?.id,
       state.carried?.glazed,
@@ -207,7 +206,7 @@ export function storyUI(
     const parts = [bowlLabel(state)[lang]];
     for (const item of goods) {
       if (state.goods[item]) {
-        parts.push(names[item][lang]);
+        parts.push(products[item].name[lang]);
       }
     }
     if (state.coins) {

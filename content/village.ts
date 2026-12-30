@@ -1,31 +1,9 @@
+import { dialogues, routes } from "./dialogue.ts";
+import { places } from "./places.ts";
 import { merchant } from "./market.ts";
 import { father } from "./father.ts";
 import { initialLook } from "../appearance.ts";
-import type { Gift, Place, Resident, Village } from "../simulation/story.ts";
-const home: Place = {
-  name: { en: "Home", ko: "집" },
-  x: 1.85,
-  z: -1.65,
-  facing: -0.65,
-};
-const jars: Place = {
-  name: { en: "Jar terrace", ko: "장독대" },
-  x: -3.7,
-  z: -1.5,
-  facing: -1.99,
-};
-const tea: Place = {
-  name: { en: "Tea platform", ko: "평상" },
-  x: 5.94,
-  z: 2.35,
-  facing: 0.86,
-};
-const pond: Place = {
-  name: { en: "Pond", ko: "연못" },
-  x: 0.4,
-  z: 5.65,
-  facing: 0.3,
-};
+import type { Gift, Resident, Village } from "../simulation/story.ts";
 
 const pouch: Gift = {
   id: "plum-pouch",
@@ -47,7 +25,7 @@ export const mother = {
   schedule: [
     {
       hour: 0,
-      place: home,
+      place: places.home,
       greeting: {
         en: "Still awake? Come sit by me. The floor’s warm by the stove.",
         ko: "아직 안 자니? 이리 와 앉아라. 아랫목이 따뜻하단다.",
@@ -55,7 +33,7 @@ export const mother = {
     },
     {
       hour: 6,
-      place: home,
+      place: places.home,
       greeting: {
         en: "You’re up! I saved you the crisp rice at the bottom of the pot.",
         ko: "일어났구나! 네가 좋아하는 누룽지 남겨 뒀다.",
@@ -63,7 +41,7 @@ export const mother = {
     },
     {
       hour: 9,
-      place: jars,
+      place: places.jars,
       activity: "jars",
       greeting: {
         en: "Hold this lid for me, will you? The soy sauce smells sweeter today.",
@@ -72,7 +50,7 @@ export const mother = {
     },
     {
       hour: 12,
-      place: tea,
+      place: places.tea,
       greeting: {
         en: "I’ve poured two cups of barley tea. Sit with me a while.",
         ko: "보리차를 두 잔 따라 놨단다. 잠깐 같이 앉자꾸나.",
@@ -80,7 +58,7 @@ export const mother = {
     },
     {
       hour: 16,
-      place: pond,
+      place: places.pond,
       greeting: {
         en: "See those ripples? You used to spend whole afternoons trying to catch that fish.",
         ko: "저 물결 보이니? 넌 저 물고기를 잡겠다고 한나절을 여기서 보내곤 했지.",
@@ -88,7 +66,7 @@ export const mother = {
     },
     {
       hour: 19,
-      place: home,
+      place: places.home,
       greeting: {
         en: "There you are. I kept your bowl warm under the quilt.",
         ko: "왔구나. 네 밥그릇은 이불 밑에 따뜻하게 묻어 뒀다.",
@@ -137,4 +115,6 @@ export const mother = {
 export const village: Village = {
   residents: [mother, father, merchant],
   keepsakes: [pouch],
+  dialogues,
+  routes,
 };

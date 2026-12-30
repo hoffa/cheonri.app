@@ -1,9 +1,7 @@
+import { goods, products, type Good } from "../content/catalog.ts";
 import { collapseLimit, quality, type Profile } from "./pottery.ts";
 
-export const goods = ["yakgwa", "tea"] as const;
-export type Good = (typeof goods)[number];
 type Goods = Partial<Record<Good, boolean>>;
-export const prices: Record<Good, number> = { yakgwa: 1, tea: 2 };
 export function spend(bag: Inventory, amount: number) {
   if (!Number.isSafeInteger(amount) || amount < 0 || bag.coins < amount) {
     return false;
@@ -12,7 +10,7 @@ export function spend(bag: Inventory, amount: number) {
   return true;
 }
 export function buy(bag: Inventory, item: Good) {
-  if (bag.goods[item] || !spend(bag, prices[item])) {
+  if (bag.goods[item] || !spend(bag, products[item].price)) {
     return false;
   }
   bag.goods[item] = true;

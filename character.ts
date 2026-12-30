@@ -1,3 +1,4 @@
+import { pendant } from "./norigae.ts";
 import * as T from "three";
 import { modelParts } from "./model-parts.ts";
 import {
@@ -203,7 +204,7 @@ function addOrnament(
   body.add(ornament);
   const gold = 0xffbd3e;
   const red = 0xaf243b;
-  if (look.ornament !== "none") {
+  if (look.ornament !== "none" && look.ornament !== "norigae") {
     oval(
       ornament,
       accents[look[`${look.ornament}Color`]].color,
@@ -217,20 +218,17 @@ function addOrnament(
   }
   switch (look.ornament) {
     case "norigae":
-      oval(ornament, gold, 0, -0.181, 0, 0.087, 0.099, 0.04);
-      oval(ornament, 0x16bfb3, 0, -0.181, 0.028, 0.066, 0.076, 0.032);
-      oval(ornament, red, 0, -0.291, 0, 0.045, 0.044, 0.044);
-      for (const side of [-1, 0, 1]) {
+      for (const { tone, x, y, z, rx, ry, angle } of pendant(look.norigae)) {
         oval(
           ornament,
-          accents[look.norigaeColor].color,
-          side * 0.037,
-          -0.425,
-          0,
-          0.025,
-          0.131,
-          0.029,
-        ).rotation.z = side * 0.16;
+          tone,
+          x / 1000,
+          -y / 1000,
+          z / 1000,
+          rx / 1000,
+          ry / 1000,
+          Math.min(rx, ry, 26) / 1000,
+        ).rotation.z = angle;
       }
       break;
     case "pouch":

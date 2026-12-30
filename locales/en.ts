@@ -13,7 +13,14 @@ export const en = {
     black: "Black Sapsali",
     tabby: "Ginger tabby",
   },
+  norigae: {
+    jade: "Jade",
+    plum: "Plum",
+    butterfly: "Butterfly",
+    gourd: "Gourd",
+  },
   ui: {
+    design: "Norigae design",
     pets: "Pets",
     companion: "Walking companion",
     season: "Season",
@@ -98,6 +105,7 @@ export const en = {
   },
 };
 type Option =
+  | "norigae"
   | "pet"
   | "eyes"
   | "brows"

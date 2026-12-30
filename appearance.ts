@@ -1,3 +1,4 @@
+import { designs, oldTassels, type Norigae } from "./norigae.ts";
 // IDs are save data. Display names and colors can change independently.
 export const dyes = {
   jade: { color: 0x43a991 },
@@ -24,22 +25,12 @@ export const tones = {
 export const styles = ["bun", "twin", "short", "sangtu"] as const;
 export const pins = ["blossom", "gold", "none"] as const;
 export const hats = ["none", "gat", "satgat"] as const;
-export const accessories = ["norigae", "pouch", "jangdo"] as const;
-export const ornaments = ["none", ...accessories] as const;
-type Accessory = (typeof accessories)[number];
+export const dyeable = ["pouch", "jangdo"] as const;
+export const ornaments = ["none", "norigae", ...dyeable] as const;
+type Accessory = (typeof dyeable)[number];
 export const accents = { ...dyes, gold: { color: 0xffbd3e } };
 type Accent = keyof typeof accents;
 export const palettes: Record<Accessory, readonly Accent[]> = {
-  norigae: [
-    "gold",
-    "berry",
-    "jade",
-    "peach",
-    "iris",
-    "indigo",
-    "ivory",
-    "pine",
-  ],
   pouch: ["indigo", "berry", "jade", "peach", "iris", "gold", "pine", "ink"],
   jangdo: ["ink", "pine", "berry", "ivory", "indigo", "gold"],
 };
@@ -60,6 +51,7 @@ export const lips = {
   plum: 0x822646,
 };
 export type Appearance = Record<`${Accessory}Color`, Accent> & {
+  norigae: Norigae;
   pet: (typeof pets)[number];
   eyes: (typeof eyes)[number];
   brows: (typeof brows)[number];
@@ -97,7 +89,7 @@ export const initialLook: Appearance = {
   pin: "blossom",
   hat: "none",
   ornament: "none",
-  norigaeColor: "gold",
+  norigae: "jade",
   pouchColor: "indigo",
   jangdoColor: "ink",
 };
@@ -146,7 +138,16 @@ export function decodeLook(raw: string | null): Appearance {
       restore("pin", pins);
       restore("hat", hats);
       restore("ornament", ornaments);
-      for (const item of accessories) {
+      if (
+        !("norigae" in data) &&
+        "norigaeColor" in data &&
+        typeof data.norigaeColor === "string" &&
+        Object.hasOwn(oldTassels, data.norigaeColor)
+      ) {
+        look.norigae = oldTassels[data.norigaeColor] ?? initialLook.norigae;
+      }
+      restore("norigae", designs);
+      for (const item of dyeable) {
         restore(`${item}Color`, palettes[item]);
       }
     }

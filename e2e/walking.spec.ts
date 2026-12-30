@@ -165,9 +165,9 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   await choose("Jangdo");
   await choose("Jangdo · Pine");
   await choose("Norigae");
-  const gold = await preview.screenshot();
-  await choose("Norigae · Iris");
-  expect(await preview.screenshot()).not.toEqual(gold);
+  const jade = await preview.screenshot();
+  await choose("Norigae · Butterfly");
+  expect(await preview.screenshot()).not.toEqual(jade);
   const front = await preview.screenshot();
   await choose("Turn right");
   expect(await preview.screenshot()).not.toEqual(front);
@@ -208,7 +208,7 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   await choose("Items");
   await expect(button("Gat")).toHaveAttribute("aria-pressed", "true");
   await expect(button("Norigae")).toHaveAttribute("aria-pressed", "true");
-  await expect(button("Norigae · Iris")).toHaveAttribute(
+  await expect(button("Norigae · Butterfly")).toHaveAttribute(
     "aria-pressed",
     "true",
   );

@@ -125,6 +125,6 @@ await test("accessories restore only colors in their own palette", () => {
     decodeLook(
       '{"norigaeColor":"peach","jangdoColor":"peach","pouchColor":"constructor"}',
     ),
-    { ...initialLook, norigaeColor: "peach" },
+    { ...initialLook, norigae: "plum" },
   );
 });

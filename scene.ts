@@ -1,3 +1,4 @@
+import { scenery, type Season } from "./seasons";
 import { puppy } from "./puppy";
 import type { puppyTrail } from "./companion";
 import { courtyard } from "./courtyard";
@@ -7,7 +8,8 @@ import * as T from "three";
 import type { createWalker } from "./walk";
 
 // A repeating patch of grass gives a sense of speed without a map or obstacles.
-function field() {
+function field(season: Season) {
+  const palette = scenery[season];
   const tile = document.createElement("canvas");
   tile.height = 256;
   tile.width = 256;
@@ -17,15 +19,14 @@ function field() {
   }
   let seed = 147;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  ctx.fillStyle = "#9cb46b";
+  ctx.fillStyle = palette.grass;
   ctx.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 2600; i++) {
     const x = Math.floor(random() * 256);
     const y = Math.floor(random() * 256);
-    ctx.fillStyle =
-      ["#98b066", "#a4b96c", "#b4c978", "#87a35f"][i % 4] ?? "#9cb46b";
+    ctx.fillStyle = palette.flecks[i % 4] ?? palette.grass;
     ctx.fillRect(x, y, i < 250 ? 9 : 2, i < 250 ? 5 : 1);
-    if (i % 32 === 0) {
+    if (season !== "winter" && i % 32 === 0) {
       ctx.fillStyle = "#789652";
       ctx.fillRect(x, y, 4, 1);
       ctx.fillRect(x + 1, y - 2, 1, 2);
@@ -35,19 +36,21 @@ function field() {
     }
   }
   // Small stationary flower patches make turns legible in the open field.
-  for (const [cx, cy, color] of [
-    [66, 59, "#fff6d7"],
-    [202, 117, "#ffb097"],
-    [114, 197, "#ffdb66"],
-  ] as const) {
-    for (let i = 0; i < 15; i++) {
-      const x = cx + Math.round(random() * 19);
-      const y = cy + Math.round(random() * 13);
-      ctx.fillStyle = "#65874a";
-      ctx.fillRect(x - 1, y, 4, 3);
-      ctx.fillStyle = color;
-      ctx.fillRect(x, y - 1, 3, 2);
-      ctx.fillRect(x + 1, y - 2, 1, 4);
+  if (season === "spring" || season === "summer") {
+    for (const [cx, cy, color] of [
+      [66, 59, "#fff6d7"],
+      [202, 117, "#ffb097"],
+      [114, 197, "#ffdb66"],
+    ] as const) {
+      for (let i = 0; i < 15; i++) {
+        const x = cx + Math.round(random() * 19);
+        const y = cy + Math.round(random() * 13);
+        ctx.fillStyle = "#65874a";
+        ctx.fillRect(x - 1, y, 4, 3);
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y - 1, 3, 2);
+        ctx.fillRect(x + 1, y - 2, 1, 4);
+      }
     }
   }
   const grass = new T.CanvasTexture(tile);
@@ -57,9 +60,12 @@ function field() {
   grass.wrapT = T.RepeatWrapping;
   grass.wrapS = T.RepeatWrapping;
   grass.repeat.set(6, 6);
+  return grass;
+}
+function groundPlane() {
   const plane = new T.Mesh(
     new T.PlaneGeometry(96, 96),
-    new T.MeshBasicMaterial({ map: grass }),
+    new T.MeshBasicMaterial({ map: field("spring") }),
   );
   plane.rotation.x = -Math.PI / 2;
   return plane;
@@ -72,7 +78,7 @@ export function walkingScene(canvas: HTMLCanvasElement, look: Appearance) {
   let lastYaw: number | undefined;
   const sun = new T.DirectionalLight(0xffebca, 2.15);
   sun.position.set(-5, 8, 3);
-  const ground = field();
+  const ground = groundPlane();
   const yard = courtyard();
   const pet = puppy();
   yard.group.add(pet.mesh);
@@ -174,5 +180,23 @@ export function walkingScene(canvas: HTMLCanvasElement, look: Appearance) {
     body.scale.y = moving ? 1 : 1 + Math.sin(time * 2.2) * 0.013;
     renderer.render(scene, camera);
   }
-  return { draw, preview, restore, updateAmbient: yard.updateAmbient };
+  let current: Season = "spring";
+  function setSeason(next: Season) {
+    if (next === current) {
+      return;
+    }
+    current = next;
+    const old = ground.material.map;
+    ground.material.map = field(next);
+    old?.dispose();
+    shadow.material.color.set(next === "winter" ? 0xa1b6cb : 0x74894f);
+    yard.setSeason(next);
+  }
+  return {
+    setSeason,
+    draw,
+    preview,
+    restore,
+    updateAmbient: yard.updateAmbient,
+  };
 }

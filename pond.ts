@@ -1,3 +1,4 @@
+import type { Season } from "./seasons.ts";
 import * as T from "three";
 import { pond } from "./layout.ts";
 import { Model } from "./model.ts";
@@ -60,7 +61,7 @@ export function bankGeometry() {
 
 // Paint stepped shallows, dark reflections and bright ripples at the
 // resolution of the yard texture. No per-frame water pass is needed.
-export function paintPond(c: CanvasRenderingContext2D) {
+export function paintPond(c: CanvasRenderingContext2D, season: Season) {
   c.save();
   const shoreline = new Path2D();
   for (const b of pond) {
@@ -119,6 +120,21 @@ export function paintPond(c: CanvasRenderingContext2D) {
     c.fillStyle = i % 5 ? "#76aba2" : "#c5dfbc";
     c.fillRect(x, z, 0.14 + (i % 4) * 0.11, 0.063);
   }
+  if (season === "winter") {
+    c.fillStyle = "#aed5eee0";
+    c.fill(shoreline);
+    c.fillStyle = "#f0faff";
+    for (let i = 0; i < 38; i++) {
+      c.fillRect(
+        2 + Math.sin(i * 5.75) * 3.9,
+        7 + ((i * 1.38) % 5.4),
+        0.28 + (i % 5) * 0.18,
+        0.085,
+      );
+    }
+    c.restore();
+    return;
+  }
   function pad(x: number, z: number, r: number, flower = false) {
     c.fillStyle = "#2d5652";
     c.beginPath();
@@ -131,7 +147,7 @@ export function paintPond(c: CanvasRenderingContext2D) {
     c.fill();
     c.fillStyle = "#c0cf69";
     c.fillRect(x - r * 0.68, z - r * 0.55, r * 0.8, 0.065);
-    if (flower) {
+    if (flower && season === "summer") {
       c.fillStyle = "#b84e63";
       c.fillRect(x - 0.23, z - 0.045, 0.46, 0.15);
       c.fillStyle = "#f28d9a";

@@ -1,3 +1,4 @@
+import { scenery, type Season } from "./seasons.ts";
 import * as T from "three";
 import { Model } from "./model.ts";
 import { trees, type Species } from "./layout.ts";
@@ -5,9 +6,10 @@ import { trees, type Species } from "./layout.ts";
 type Point = [number, number, number];
 const crown = new T.IcosahedronGeometry(0.5);
 
-export function treeGeometry(species: Species) {
+export function treeGeometry(species: Species, season: Season = "spring") {
   const model = new Model();
   const pine = species === "pine";
+  const [shade, mid, highlight] = scenery[season].plum;
   const bark = pine ? 0x8a5035 : 0x684135;
   function branch(start: Point, end: Point, r: number) {
     const a = new T.Vector3(...start);
@@ -32,22 +34,14 @@ export function treeGeometry(species: Species) {
   }
   function foliage([x, y, z]: Point, size: number) {
     const h = (pine ? 0.55 : 1.07) * size;
-    model.add(
-      x,
-      y,
-      z,
-      size * 2,
-      h,
-      size * 1.7,
-      pine ? 0x204c3c : 0xd66c78,
-      crown,
-    );
+    model.add(x, y, z, size * 2, h, size * 1.7, pine ? 0x204c3c : shade, crown);
     for (let i = 0; i < 5; i++) {
       const a = i * Math.PI * 0.4;
       const ox = x + size * 0.54 * Math.cos(a);
       const oz = z + size * 0.5 * Math.sin(a);
-      const tint = pine ? 0x37735a : 0xffabb0;
-      const light = pine ? 0x628e53 : 0xffd9c2;
+      const tint = pine ? 0x37735a : mid;
+      const light = pine ? 0x628e53 : highlight;
+      const leaf = i % 3 ? tint : light;
       model.add(
         ox,
         y + h * (0.27 + 0.16 * (i % 2)),
@@ -55,7 +49,7 @@ export function treeGeometry(species: Species) {
         size * 1.23,
         h * 0.94,
         size,
-        i % 3 ? tint : light,
+        season === "winter" ? highlight : leaf,
         crown,
       );
     }
@@ -115,10 +109,20 @@ export function grove(group: T.Group, solid: T.Material, cutaway: T.Material) {
         mesh.computeBoundingSphere();
         return mesh;
       });
-      return { placements, batches, first: true };
+      return { species, geometry, placements, batches, first: true };
     },
   );
-  return (ray: T.Ray) => {
+  function setSeason(season: Season) {
+    for (const entry of entries) {
+      const geometry = treeGeometry(entry.species, season);
+      for (const batch of entry.batches) {
+        batch.geometry = geometry;
+      }
+      entry.geometry.dispose();
+      entry.geometry = geometry;
+    }
+  }
+  function reveal(ray: T.Ray) {
     for (const entry of entries) {
       const { placements, batches } = entry;
       let changed = entry.first;
@@ -145,5 +149,6 @@ export function grove(group: T.Group, solid: T.Material, cutaway: T.Material) {
         batch.instanceMatrix.needsUpdate = true;
       }
     }
-  };
+  }
+  return { reveal, setSeason };
 }

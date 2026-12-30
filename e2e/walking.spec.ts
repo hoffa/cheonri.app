@@ -258,3 +258,32 @@ test("Korean labels and language preference follow the player across reloads", a
     page.getByRole("button", { name: "Bokjumeoni" }),
   ).toHaveAttribute("aria-pressed", "true");
 });
+
+test("season previews repaint the world and reset on reload", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const season = page.getByRole("combobox", { name: "Season" });
+  const spring = await sample(page);
+  for (const id of ["summer", "autumn", "winter", "spring"]) {
+    await season.selectOption(id);
+    const next = await sample(page);
+    const delta =
+      next.pixels.filter((pixel, i) => pixel !== spring.pixels[i]).length /
+      next.pixels.length;
+    if (id === "spring") {
+      expect(delta).toBeLessThan(0.05);
+    } else {
+      expect(delta).toBeGreaterThan(0.1);
+    }
+  }
+  await season.selectOption("winter");
+  await page.getByRole("combobox", { name: "Language" }).selectOption("ko");
+  await expect(page.getByRole("combobox", { name: "계절" })).toHaveValue(
+    "winter",
+  );
+  await page.reload();
+  await expect(page.getByRole("combobox", { name: "계절" })).toHaveValue(
+    "spring",
+  );
+});

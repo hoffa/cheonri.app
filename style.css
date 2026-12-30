@@ -553,3 +553,23 @@ html[lang="ko"] h2 {
     height: 12px;
   }
 }
+
+@media (width <= 440px) {
+  nav select {
+    font-size: 13px;
+    padding: 0;
+  }
+  h1 span {
+    display: none;
+  }
+}
+
+@media (width <= 385px) {
+  #edit svg,
+  h1 b {
+    display: none;
+  }
+  h1 span {
+    display: inline-block;
+  }
+}

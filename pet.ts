@@ -152,7 +152,7 @@ export function petModel(id: Appearance["pet"]) {
     });
     mesh.instanceMatrix.needsUpdate = true;
   }
-  function pose(angle: number) {
+  function previewPose(angle: number) {
     previous = 0;
     place({ x: 0, z: 0, distance: 0, facing: angle }, 0.23);
   }
@@ -162,5 +162,5 @@ export function petModel(id: Appearance["pet"]) {
     mesh.geometry.dispose();
     mesh.material.dispose();
   }
-  return { id, mesh, place, pose, dispose };
+  return { id, mesh, place, pose: previewPose, dispose };
 }

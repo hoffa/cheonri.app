@@ -3,13 +3,18 @@ import assert from "node:assert/strict";
 import { mother, village } from "../content/village.ts";
 import { obstacles } from "../layout.ts";
 import { villageLife } from "../simulation/life.ts";
-import { visitAt, minutesPerDay, startTime } from "../simulation/story.ts";
+import {
+  visitAt,
+  minutesPerDay,
+  startTime,
+  type Visit,
+} from "../simulation/story.ts";
 
 await test("a whole day follows the schedule through walkable paths", () => {
   const life = villageLife(village, obstacles);
   const actor = life.actors[0];
   assert.ok(actor);
-  const visited = new Set();
+  const visited = new Set<Visit>();
   for (let i = 0; i < 3600; i++) {
     const before = { ...actor.pose };
     life.tick(0.1);

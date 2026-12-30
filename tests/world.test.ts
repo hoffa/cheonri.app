@@ -3,16 +3,21 @@ import { seasons } from "../seasons.ts";
 import { petModel } from "../pet.ts";
 import { pets } from "../appearance.ts";
 import { fixtureGeometry } from "../furnishings.ts";
-import { furnishings } from "../layout.ts";
 import { treeGeometry } from "../trees.ts";
-import { trees } from "../layout.ts";
 import { renderBudgets } from "./render-budgets.ts";
 import { houseGeometry } from "../hanok.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fixedRate, frameClock } from "../clock.ts";
 import { walk, createWalker } from "../walk.ts";
-import { houses, sites, obstacles, pond } from "../layout.ts";
+import {
+  houses,
+  sites,
+  obstacles,
+  pond,
+  furnishings,
+  trees,
+} from "../layout.ts";
 import { followDistance, companionTrail } from "../companion.ts";
 
 await test("world ticks independently at idle, active and high display rates", () => {

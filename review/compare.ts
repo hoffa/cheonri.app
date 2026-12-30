@@ -1,3 +1,4 @@
+import { catalogKeys } from "../keys.ts";
 import { execFileSync } from "node:child_process";
 import {
   appendFileSync,
@@ -11,12 +12,12 @@ import { chromium } from "@playwright/test";
 import { PNG } from "pngjs";
 import { installProbe } from "./probe.ts";
 
-const reference = process.argv[2] ?? "origin/main";
+const referenceRef = process.argv[2] ?? "origin/main";
 const base = git(
   "rev-parse",
   "--verify",
   "--end-of-options",
-  reference + "^{commit}",
+  referenceRef + "^{commit}",
 )
   .toString()
   .trim();
@@ -51,7 +52,9 @@ function assets(reference: boolean) {
 const executablePath = process.env["CHROMIUM_PATH"];
 const browser = await chromium.launch({
   args: ["--enable-unsafe-swiftshader"],
-  ...(executablePath ? { executablePath } : {}),
+  ...(executablePath !== undefined && executablePath !== ""
+    ? { executablePath }
+    : {}),
 });
 const views = {
   desktop: { width: 1280, height: 720 },
@@ -180,7 +183,7 @@ try {
   for (const view of ["desktop", "phone"] as const) {
     const a = await measure(view, before, "base");
     const b = await measure(view, after, "proposed");
-    for (const key of Object.keys(a.metrics) as (keyof typeof a.metrics)[]) {
+    for (const key of catalogKeys(a.metrics)) {
       row(view, key, a.metrics[key], b.metrics[key]);
     }
     const percent = comparePixels(view, a.screenshot, b.screenshot);
@@ -189,7 +192,10 @@ try {
   const summary = rows.join("\n") + "\n";
   writeFileSync(out + "/summary.md", summary);
   process.stdout.write(summary);
-  if (process.env["GITHUB_STEP_SUMMARY"]) {
+  if (
+    process.env["GITHUB_STEP_SUMMARY"] !== undefined &&
+    process.env["GITHUB_STEP_SUMMARY"] !== ""
+  ) {
     appendFileSync(process.env["GITHUB_STEP_SUMMARY"], summary);
   }
 } finally {

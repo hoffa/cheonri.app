@@ -7,7 +7,7 @@ const closed = {
   ko: "장은 일곱 시에 열려요. 배가 담긴 광주리 옆으로 오세요.",
 };
 export const merchant = {
-  id: "merchant",
+  id: "merchant" as const,
   name: { en: "Bori", ko: "보리" },
   look: {
     ...initialLook,

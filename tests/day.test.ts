@@ -29,7 +29,7 @@ function shape(life: Life) {
 }
 function choose(life: Life, command: string) {
   assert.ok(
-    life.conversation()?.choices.some((c) => c.command === command),
+    life.conversation()?.choices.some((c) => c.command === command) === true,
     command,
   );
   life.choose(command);

@@ -176,9 +176,10 @@ export function villageLife(
     const menu = menuFor(speaker);
     const voice = node?.speaker;
     return {
-      person: voice
-        ? (content.residents.find((p) => p.id === voice) ?? person)
-        : person,
+      person:
+        voice !== undefined
+          ? (content.residents.find((p) => p.id === voice) ?? person)
+          : person,
       choices: menu.options.map(({ command, label, kind, requires }) => ({
         disabled: !matches(menu.ctx, requires),
         command,

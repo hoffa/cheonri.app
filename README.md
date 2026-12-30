@@ -32,10 +32,10 @@ git status --short -- docs
 Use `CHROMIUM_PATH=/usr/bin/chromium npm run check` to test with a system Chromium instead. Commit the generated output under `docs/` whenever a build changes it. CI rebuilds from the lockfile and rejects missing, modified or extra Pages files.
 
 - Prettier checks formatting. ESLint uses strict type-aware rules, and Stylelint checks CSS. Warnings fail the build.
-- TypeScript checks the game, tests and TypeScript configuration files. Node tests cover movement, timing, collision and geometry budgets.
+- TypeScript checks all handwritten TypeScript and JavaScript, including tests, configuration, and the offline audio renderer. A second pass checks the browser entry point without Node globals. Keep direct browser storage, rendering and Node imports outside `simulation/` and `content/`. Node tests cover movement, timing, collision and geometry budgets.
 - Playwright runs the production build in Chromium with desktop and emulated touch input. It checks the rendered WebGL pixels, movement and camera response, console errors and HTTP errors. Failure traces and screenshots are retained for seven days. Inspect a downloaded trace with `npx playwright show-trace path/to/trace.zip`.
 
-Run `npm run fix` to apply available lint fixes and format the project. Use braces for every branch and loop, one declaration per statement and simple conditionals without nested ternaries.
+Run `npm run fix` to apply available lint fixes and format the project. Use `catalogKeys` only with game-owned definitions whose keys are known. Validate external input against those definitions. Use braces for every branch and loop, one declaration per statement and simple conditionals without nested ternaries.
 
 ### Visual and performance review
 
@@ -92,7 +92,7 @@ Open [the story playground](https://cheonri.app/?playground) or append `?playgro
 ### Adding a resident
 
 1. Define a resident in `content/` with a stable ID, appearance, name, topics and a schedule. Give each stop a place, facing angle in radians, greeting and starting hour. Start at midnight and list visits in ascending order. Write the English and Korean lines together. See `content/village.ts` for a working example.
-2. Add the definition to `village.residents`. For a gift, add its unique item to `village.keepsakes` and define the response, wearable changes and memories on the resident. One ID represents one physical item.
+2. Keep the ID literal with `as const` and add the definition to `residents` in `content/village.ts`. That list supplies the allowed speaker, dialogue and destination IDs. Compile-only checks in `tests/content.types.ts` guard against accidental widening. For a gift, add its unique item to `village.keepsakes` and define the response, wearable changes and memories on the resident. One ID represents one physical item.
 3. Test a simulated day with `node --test tests/content.test.ts tests/life.test.ts`. Movement follows direct paths using the player's collision rules. Check every leg for obstacles before placing a stop. Characters resume at their scheduled stop on reload.
 4. Use the playground to check poses, translated lines, choices and the following morning. The simulation in `simulation/life.ts` runs without WebGL or browser storage. `simulation/story.ts` validates the clock and gift history saved under `cheonri.day`. Ownership, affection and worn gifts are derived from that history.
 

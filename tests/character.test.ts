@@ -4,7 +4,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { walker } from "../character.ts";
 
-import { initialLook, decodeLook, patterns, hats } from "../appearance.ts";
+import {
+  appearanceOptions,
+  initialLook,
+  decodeLook,
+  patterns,
+  hats,
+} from "../appearance.ts";
 
 function isMesh(part: Object3D): part is Mesh {
   return part instanceof Mesh;
@@ -136,4 +142,15 @@ await test("saved norigae designs supersede legacy tassels and reject unknown ID
     "plum",
   );
   assert.equal(decodeLook('{"norigaeColor":"__proto__"}').norigae, "jade");
+});
+
+await test("every registered wardrobe choice can be restored independently", () => {
+  for (const [key, options] of Object.entries(appearanceOptions)) {
+    for (const id of options) {
+      assert.deepEqual(decodeLook(JSON.stringify({ [key]: id })), {
+        ...initialLook,
+        [key]: id,
+      });
+    }
+  }
 });

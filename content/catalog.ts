@@ -1,3 +1,4 @@
+import { catalogKeys } from "../keys.ts";
 import { fish, fishIds } from "./fish.ts";
 import type { Line } from "../simulation/story.ts";
 
@@ -26,7 +27,7 @@ export const products = {
   },
 } satisfies Record<string, Product>;
 export type Good = keyof typeof products;
-export const goods = Object.keys(products) as Good[];
+export const goods = catalogKeys(products);
 
 // A memory stores the last game day on which the event occurred.
 export const memories = [

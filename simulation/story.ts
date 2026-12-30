@@ -68,13 +68,13 @@ export function decodeStory(raw: string | null, village: Village): Save {
     inventory: emptyInventory(),
     memories: {},
   };
-  if (!raw) {
+  if (raw === null) {
     return fresh;
   }
   try {
     const data: unknown = JSON.parse(raw);
     if (
-      !data ||
+      data === null ||
       typeof data !== "object" ||
       !("minutes" in data) ||
       typeof data.minutes !== "number" ||
@@ -86,9 +86,10 @@ export function decodeStory(raw: string | null, village: Village): Save {
       return fresh;
     }
     const events: GiftGiven[] = [];
-    for (const value of data.events as unknown[]) {
+    const entries: unknown[] = data.events;
+    for (const value of entries) {
       if (
-        !value ||
+        value === null ||
         typeof value !== "object" ||
         !("type" in value) ||
         value.type !== "gift" ||
@@ -122,7 +123,7 @@ export function decodeStory(raw: string | null, village: Village): Save {
     const memories: Memories = {};
     if (
       "memories" in data &&
-      data.memories &&
+      data.memories !== null &&
       typeof data.memories === "object"
     ) {
       const source = data.memories;

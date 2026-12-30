@@ -4,7 +4,7 @@ import { village } from "../content/village.ts";
 import { activities, products, goods } from "../content/catalog.ts";
 import { places } from "../content/places.ts";
 import { applyEffects, type Dialogue } from "../simulation/actions.ts";
-import { decodeStory, minutesPerDay } from "../simulation/story.ts";
+import { decodeStory, minutesPerDay, type Visit } from "../simulation/story.ts";
 import { villageLife } from "../simulation/life.ts";
 import { obstacles } from "../layout.ts";
 
@@ -20,7 +20,7 @@ await test("the registry resolves every dialogue, route, schedule and shop", () 
       return;
     }
     checked.add(node);
-    if (node.speaker) {
+    if (node.speaker !== undefined) {
       assert.ok(ids.has(node.speaker), node.speaker);
     }
     for (const choice of node.choices ?? []) {
@@ -59,7 +59,7 @@ await test("the registry resolves every dialogue, route, schedule and shop", () 
 });
 await test("every registered resident reaches every stop and offers unambiguous choices", () => {
   const life = villageLife(village, obstacles);
-  const seen = new Set();
+  const seen = new Set<Visit>();
   for (let i = 0; i < minutesPerDay * 2.5; i++) {
     life.tick(0.1);
     for (const actor of life.actors) {
@@ -73,8 +73,8 @@ await test("every registered resident reaches every stop and offers unambiguous 
       );
       life.talk(actor.pose);
       const menu = life.conversation();
-      assert.equal(menu?.person.id, actor.person.id);
       assert.ok(menu);
+      assert.equal(menu.person.id, actor.person.id);
       const keys = menu.choices.map((c) => c.command);
       assert.equal(new Set(keys).size, keys.length, actor.person.id);
       life.end();
@@ -106,4 +106,9 @@ await test("an unavailable last item rolls back payment, time and memory togethe
   ]);
   assert.equal(updated?.memories.tea, 1);
   assert.deepEqual(state, original);
+});
+
+await test("the assembled village remains plain serializable data", () => {
+  const restored: unknown = JSON.parse(JSON.stringify(village));
+  assert.deepEqual(restored, village);
 });

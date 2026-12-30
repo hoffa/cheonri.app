@@ -1,6 +1,6 @@
 import * as T from "three";
 import { Model } from "./model.ts";
-import { type furnishings, type Fixture } from "./layout.ts";
+import type { furnishings, Fixture } from "./layout.ts";
 
 // One local building block per fixture. Bake nearby placements into one draw.
 type Builder = (model: Model, x: number, z: number) => void;

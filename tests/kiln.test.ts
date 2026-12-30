@@ -73,7 +73,7 @@ await test("a pouch gift, invitation, unfinished lesson and completed bowl survi
   original.press(0);
   const life = villageLife(village, obstacles, original.serialize());
   assert.equal(life.gifts, 1);
-  assert.ok(life.memories.invited);
+  assert.equal(life.memories.invited, 1);
   assert.equal(life.session, undefined);
   assert.equal(life.inventory.made, 0);
   life.talk(kiln);

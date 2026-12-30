@@ -3,6 +3,7 @@ import type { Messages } from "./locales/en";
 import type { languagePicker } from "./language";
 import { textile } from "./fabric";
 import {
+  appearanceOptions,
   dyeable,
   accents,
   palettes,
@@ -94,7 +95,7 @@ export function wardrobe(
   }
   for (const part of ["jacket", "skirt", "pants"] as const) {
     const patternKey = `${part}Pattern` as const;
-    for (const id of Object.keys(dyes) as Dye[]) {
+    for (const id of appearanceOptions[part]) {
       const button = option(part, id);
       swatch(button, dyes[id].color);
       language.bind((t) => {
@@ -170,13 +171,13 @@ export function wardrobe(
   choices("brows", brows, (t) => t.brows);
   choices(
     "cheeks",
-    Object.keys(cheeks) as Appearance["cheeks"][],
+    appearanceOptions.cheeks,
     (t) => t.cheeks,
     (id) => cheeks[id],
   );
   choices(
     "lips",
-    Object.keys(lips) as Appearance["lips"][],
+    appearanceOptions.lips,
     (t) => t.lips,
     (id) => lips[id],
   );
@@ -184,7 +185,7 @@ export function wardrobe(
   choices("hair", styles, (t) => t.hair);
   choices(
     "skin",
-    Object.keys(tones) as Appearance["skin"][],
+    appearanceOptions.skin,
     (t) => t.skin,
     (id) => tones[id].color,
   );
@@ -213,10 +214,10 @@ export function wardrobe(
     if (ctx) {
       ctx.translate(16, 1);
       ctx.scale(0.1, 0.1);
-      for (const { tone, x, y, rx, ry, angle } of pendant(id)) {
+      for (const { tone, x, y, rx, ry, angle: tilt } of pendant(id)) {
         ctx.fillStyle = color(tone);
         ctx.beginPath();
-        ctx.ellipse(x, y, rx, ry, -angle, 0, Math.PI * 2);
+        ctx.ellipse(x, y, rx, ry, -tilt, 0, Math.PI * 2);
         ctx.fill();
       }
     }

@@ -12,7 +12,7 @@ const pouch: Gift = {
   wear: { ornament: "pouch", pouchColor: "berry" },
 };
 export const mother = {
-  id: "mother",
+  id: "mother" as const,
   name: { en: "Mother", ko: "어머니" },
   look: {
     ...initialLook,
@@ -113,8 +113,11 @@ export const mother = {
     },
   },
 } satisfies Resident;
+const residents = [mother, father, merchant, fisherman] as const;
+export type ResidentId = (typeof residents)[number]["id"];
+
 export const village: Village = {
-  residents: [mother, father, merchant, fisherman],
+  residents,
   keepsakes: [pouch],
   dialogues,
   routes,

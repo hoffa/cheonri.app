@@ -1,4 +1,5 @@
-import { designs, oldTassels, type Norigae } from "./norigae.ts";
+import { catalogKeys } from "./keys.ts";
+import { designs, oldTassels } from "./norigae.ts";
 // IDs are save data. Display names and colors can change independently.
 export const dyes = {
   jade: { color: 0x43a991 },
@@ -50,25 +51,31 @@ export const lips = {
   crimson: 0xc8253c,
   plum: 0x822646,
 };
+// These lists define both the fields and the IDs accepted from a save.
+const dyeIds = catalogKeys(dyes);
+export const appearanceOptions = {
+  pet: pets,
+  eyes,
+  brows,
+  cheeks: catalogKeys(cheeks),
+  lips: catalogKeys(lips),
+  cut: cuts,
+  jacket: dyeIds,
+  skirt: dyeIds,
+  pants: dyeIds,
+  jacketPattern: patterns,
+  skirtPattern: patterns,
+  pantsPattern: patterns,
+  skin: catalogKeys(tones),
+  hair: styles,
+  pin: pins,
+  hat: hats,
+  ornament: ornaments,
+  norigae: designs,
+};
+type Options = typeof appearanceOptions;
 export type Appearance = Record<`${Accessory}Color`, Accent> & {
-  norigae: Norigae;
-  pet: (typeof pets)[number];
-  eyes: (typeof eyes)[number];
-  brows: (typeof brows)[number];
-  cheeks: keyof typeof cheeks;
-  lips: keyof typeof lips;
-  cut: (typeof cuts)[number];
-  jacket: Dye;
-  skirt: Dye;
-  pants: Dye;
-  jacketPattern: Pattern;
-  skirtPattern: Pattern;
-  pantsPattern: Pattern;
-  skin: keyof typeof tones;
-  hair: (typeof styles)[number];
-  hat: (typeof hats)[number];
-  ornament: (typeof ornaments)[number];
-  pin: (typeof pins)[number];
+  [K in keyof Options]: Options[K][number];
 };
 
 export const initialLook: Appearance = {
@@ -97,7 +104,7 @@ export const saveKey = "cheonri.appearance.v1";
 
 export function decodeLook(raw: string | null): Appearance {
   const look = { ...initialLook };
-  if (!raw) {
+  if (raw === null) {
     return look;
   }
   try {
@@ -108,8 +115,9 @@ export function decodeLook(raw: string | null): Appearance {
         options: readonly Appearance[K][],
       ) {
         const id: unknown = Object.getOwnPropertyDescriptor(data, key)?.value;
-        if (typeof id === "string" && options.includes(id as Appearance[K])) {
-          look[key] = id as Appearance[K];
+        const match = options.find((option) => option === id);
+        if (match !== undefined) {
+          look[key] = match;
         }
       }
       // Older saves combined cut and dye in one bottom ID.
@@ -121,23 +129,6 @@ export function decodeLook(raw: string | null): Appearance {
           look.skirt = data.bottom;
         }
       }
-      restore("pet", pets);
-      restore("eyes", eyes);
-      restore("brows", brows);
-      restore("cheeks", Object.keys(cheeks) as Appearance["cheeks"][]);
-      restore("lips", Object.keys(lips) as Appearance["lips"][]);
-      restore("cut", cuts);
-      restore("jacket", Object.keys(dyes) as (keyof typeof dyes)[]);
-      restore("skirt", Object.keys(dyes) as (keyof typeof dyes)[]);
-      restore("pants", Object.keys(dyes) as (keyof typeof dyes)[]);
-      restore("jacketPattern", patterns);
-      restore("skirtPattern", patterns);
-      restore("pantsPattern", patterns);
-      restore("skin", Object.keys(tones) as (keyof typeof tones)[]);
-      restore("hair", styles);
-      restore("pin", pins);
-      restore("hat", hats);
-      restore("ornament", ornaments);
       if (
         !("norigae" in data) &&
         "norigaeColor" in data &&
@@ -146,7 +137,9 @@ export function decodeLook(raw: string | null): Appearance {
       ) {
         look.norigae = oldTassels[data.norigaeColor] ?? initialLook.norigae;
       }
-      restore("norigae", designs);
+      for (const key of catalogKeys(appearanceOptions)) {
+        restore(key, appearanceOptions[key]);
+      }
       for (const item of dyeable) {
         restore(`${item}Color`, palettes[item]);
       }

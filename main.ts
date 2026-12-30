@@ -2,7 +2,7 @@ import { seats } from "./content/dialogue";
 import { storyPlayground } from "./playground";
 import { village } from "./content/village";
 import { villageLife } from "./simulation/life";
-import { storage } from "./simulation/storage";
+import { storage } from "./storage";
 import { storyUI } from "./story-ui";
 import { courtyardMusic } from "./music";
 import { seasons } from "./seasons";
@@ -105,7 +105,7 @@ function demoPicker<T extends string>(
   picker.value = initial;
   picker.onchange = () => {
     const value = values[picker.selectedIndex];
-    if (value) {
+    if (value !== undefined) {
       apply(value);
     }
     picker.blur();
@@ -151,7 +151,7 @@ function frame(now: number) {
 function resume() {
   cancelAnimationFrame(request);
   clock = frameClock();
-  if (!document.hidden && !dialog?.open) {
+  if (!document.hidden && dialog?.open !== true) {
     request = requestAnimationFrame(frame);
   }
 }

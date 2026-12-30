@@ -167,7 +167,11 @@ export function storyUI(
     const goal = life.actors.find((a) => a.person.id === life.destination);
     const target = actor ?? goal;
     let arrow = "";
-    if (goal && goal !== actor && (life.memories.invited || state.made)) {
+    if (
+      goal &&
+      goal !== actor &&
+      (life.memories.invited !== undefined || state.made > 0)
+    ) {
       const angle =
         Math.atan2(goal.pose.z - player.z, goal.pose.x - player.x) + yaw;
       arrow = "→↘↓↙←↖↑↗".charAt((Math.round((angle * 4) / Math.PI) + 8) % 8);
@@ -212,7 +216,7 @@ export function storyUI(
     feed.textContent = full ? lines.fed[lang] : lines.feed[lang];
     const parts = [bowlLabel(state)[lang]];
     for (const item of goods) {
-      if (state.goods[item]) {
+      if (state.goods[item] === true) {
         parts.push(products[item].name[lang]);
       }
     }

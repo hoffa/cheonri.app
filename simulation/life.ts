@@ -1,8 +1,13 @@
 import { potteryLesson } from "./kiln.ts";
-import { familyMeal, destination, seats } from "./family.ts";
-import { market } from "./market.ts";
-import { words } from "../content/kiln.ts";
-import type { Command, Context, Menu } from "./actions.ts";
+import {
+  applyEffects,
+  matches,
+  saleLabel,
+  type Context,
+  type Dialogue,
+  type Option,
+} from "./actions.ts";
+import { seats } from "../content/dialogue.ts";
 import { createWalker, walk, walkingSpeed, type Direction } from "../walk.ts";
 import type { Bounds } from "../layout.ts";
 import {
@@ -23,7 +28,9 @@ export function villageLife(
 ) {
   let state = decodeStory(raw, content);
   const kiln = potteryLesson();
-  const supper = familyMeal();
+  let node: Dialogue | undefined;
+  let dining = false;
+  let revision = 0;
   let eating = 0;
   function memory(person: Resident) {
     return state.events.find((e) => e.to === person.id);
@@ -108,10 +115,13 @@ export function villageLife(
       !state.events.some((e) => e.item === id)
     );
   }
-  function advance(hour: number) {
-    state.minutes = (day(state.minutes) - 1) * minutesPerDay + hour * 60;
+  function placeActors() {
     for (const actor of actors) {
       Object.assign(actor, spawn(actor.person));
+      const id = actor.person.id;
+      if (dining && (id === "mother" || id === "father")) {
+        Object.assign(actor.pose, seats[id]);
+      }
     }
   }
   function activity(actor: Actor) {
@@ -122,71 +132,33 @@ export function villageLife(
   }
   function menuFor(actor: Actor) {
     const { person } = actor;
-    const today = day(state.minutes);
-
-    const context: Context = {
-      state,
-      person: person.id,
-      activity: activity(actor),
-      today,
-      hour: (state.minutes % minutesPerDay) / 60,
-    };
-    const menu: Menu = { actions: [] };
-    if (!supper.active) {
-      kiln.offer(context, menu);
-      market(context, menu, advance);
-      if (
-        person.id === "father" &&
-        (context.activity !== "pottery" || state.inventory.made)
-      ) {
-        menu.actions.push({
-          label: words.rest,
-          command: "rest",
-          run() {
-            seek(today * minutesPerDay + startTime);
-            return undefined;
-          },
-        });
-      }
-    }
-    supper.offer(context, menu, (hour) => {
-      advance(hour);
-      for (const guest of actors) {
-        const id = guest.person.id;
-        if (id === "mother" || id === "father") {
-          Object.assign(guest.pose, seats[id]);
-        }
-      }
-    });
-    if (!supper.active) {
+    const ctx: Context = { state, activity: activity(actor) };
+    const dialogue = node ?? content.dialogues[person.id];
+    const options: Option[] = [...(dialogue?.choices ?? [])];
+    if (!node) {
       person.topics.forEach((topic, index) => {
-        menu.actions.push({
+        options.push({
+          command: "topic-" + String(index),
           kind: "topic",
-          command: `topic-${String(index)}` as `topic-${number}`,
           label: topic.ask,
-          run: () => topic.answer,
+          reply: topic.answer,
         });
       });
-      const gift = person.gift;
-      if (gift && available(person)) {
-        menu.actions.push({
-          kind: "gift",
+      if (person.gift && available(person)) {
+        options.push({
           command: "give",
-          label: gift.item.name,
-          run() {
-            state.events.push({
-              type: "gift",
-              item: gift.item.id,
-              to: person.id,
-              day: today,
-            });
-            actor.look = { ...actor.look, ...gift.item.wear };
-            return gift.thanks;
-          },
+          kind: "gift",
+          label: person.gift.item.name,
+          reply: person.gift.thanks,
         });
       }
     }
-    return menu;
+    return {
+      ctx,
+      greeting: dialogue?.greetings?.find((entry) => matches(ctx, entry.when))
+        ?.line,
+      options: options.filter((option) => matches(ctx, option.when)),
+    };
   }
   function conversation() {
     if (!speaker) {
@@ -202,14 +174,14 @@ export function villageLife(
           : person.gift.later;
     }
     const menu = menuFor(speaker);
-    const voice = supper.active
-      ? actors.find((a) => a.person.id === supper.speaking)?.person
-      : person;
+    const voice = node?.speaker;
     return {
-      person: voice ?? person,
-      choices: menu.actions.map(({ command, label, kind }) => ({
+      person: voice
+        ? (content.residents.find((p) => p.id === voice) ?? person)
+        : person,
+      choices: menu.options.map(({ command, label, kind }) => ({
         command,
-        label,
+        label: label === "sale" ? saleLabel(state) : label,
         kind,
       })),
       line: answer ?? menu.greeting ?? line,
@@ -218,15 +190,53 @@ export function villageLife(
       affection: given && person.gift ? person.gift.affection : 0,
     };
   }
-  function choose(command: Command) {
+  function choose(command: string) {
     if (!speaker || answer || kiln.session) {
       return false;
     }
-    const action = menuFor(speaker).actions.find((a) => a.command === command);
-    if (!action) {
+    const { ctx, options } = menuFor(speaker);
+    const option = options.find((item) => item.command === command);
+    if (!option) {
       return false;
     }
-    answer = action.run();
+    const before = state.minutes;
+    if (option.effects) {
+      const updated = applyEffects(ctx, option.effects);
+      if (!updated) {
+        return false;
+      }
+      state = updated;
+    }
+    const { person } = speaker;
+    if (option.kind === "gift" && person.gift) {
+      const { item } = person.gift;
+      state.events.push({
+        type: "gift",
+        item: item.id,
+        to: person.id,
+        day: day(state.minutes),
+      });
+      speaker.look = { ...speaker.look, ...item.wear };
+    }
+    revision++;
+    node = option.next;
+    answer = option.reply;
+    switch (option.start) {
+      case "pottery":
+        kiln.start();
+        break;
+      case "sleep":
+        seek(day(state.minutes) * minutesPerDay + startTime);
+        return true;
+      case "supper":
+        dining = true;
+        break;
+      case undefined:
+        break;
+    }
+    if (before !== state.minutes || option.start === "supper") {
+      placeActors();
+    }
     return true;
   }
   function press(offset: number) {
@@ -238,7 +248,8 @@ export function villageLife(
   function end() {
     finishedPiece = false;
     kiln.cancel();
-    supper.end();
+    node = undefined;
+    dining = false;
     speaker = undefined;
     answer = undefined;
   }
@@ -246,19 +257,21 @@ export function villageLife(
     end();
     eating = 0;
     state.minutes = minutes;
-    for (const actor of actors) {
-      Object.assign(actor, spawn(actor.person));
-    }
+    placeActors();
+    revision++;
   }
   return {
     actors,
     working(actor: Actor) {
-      return actor === speaker || supper.active ? undefined : activity(actor);
+      return actor === speaker || dining ? undefined : activity(actor);
     },
     choose,
     press,
+    get revision() {
+      return revision;
+    },
     get destination() {
-      return destination(state, day(state.minutes));
+      return content.routes.find((route) => matches({ state }, route.when))?.to;
     },
     get inventory() {
       return state.inventory;
@@ -267,7 +280,7 @@ export function villageLife(
       return state.memories;
     },
     get dining() {
-      return supper.active;
+      return dining;
     },
     get eating() {
       return eating;

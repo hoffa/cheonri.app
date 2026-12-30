@@ -1,3 +1,9 @@
+import {
+  memories as memoryKeys,
+  type Memory,
+  type Activity,
+} from "../content/catalog.ts";
+import type { Dialogue, Route } from "./actions.ts";
 import { emptyInventory, readInventory, type Inventory } from "./inventory.ts";
 import type { Appearance } from "../appearance.ts";
 import type { Language } from "../locales/index.ts";
@@ -7,7 +13,7 @@ export type Line = Record<Language, string>;
 export type Place = Direction & { name: Line; facing: number };
 export type Gift = { id: string; name: Line; wear: Partial<Appearance> };
 export type Visit = {
-  activity?: "pottery" | "market" | "jars";
+  activity?: Activity;
   hour: number;
   place: Place;
   greeting: Line;
@@ -29,12 +35,11 @@ export type Resident = {
 export type Village = {
   residents: readonly Resident[];
   keepsakes: readonly Gift[];
+  dialogues: Readonly<Partial<Record<string, Dialogue>>>;
+  routes: readonly Route[];
 };
 export type GiftGiven = { type: "gift"; to: string; item: string; day: number };
-export function newMemories() {
-  return { invited: false, fed: 0, gift: 0, dinner: 0, tea: 0 };
-}
-export type Memories = ReturnType<typeof newMemories>;
+export type Memories = Partial<Record<Memory, number>>;
 export type Save = {
   minutes: number;
   events: GiftGiven[];
@@ -61,7 +66,7 @@ export function decodeStory(raw: string | null, village: Village): Save {
     minutes: startTime,
     events: [],
     inventory: emptyInventory(),
-    memories: newMemories(),
+    memories: {},
   };
   if (!raw) {
     return fresh;
@@ -114,15 +119,15 @@ export function decodeStory(raw: string | null, village: Village): Save {
       }
     }
     const today = day(data.minutes);
-    const memories = newMemories();
+    const memories: Memories = {};
     if (
       "memories" in data &&
       data.memories &&
       typeof data.memories === "object"
     ) {
       const source = data.memories;
-      memories.invited = "invited" in source && source.invited === true;
-      for (const key of ["fed", "gift", "dinner", "tea"] as const) {
+
+      for (const key of memoryKeys) {
         const value: unknown = Reflect.get(source, key);
         if (
           typeof value === "number" &&

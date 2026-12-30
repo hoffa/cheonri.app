@@ -1,18 +1,7 @@
+import { places } from "./places.ts";
 import { initialLook } from "../appearance.ts";
-import type { Place, Resident } from "../simulation/story.ts";
-import { kiln } from "../layout.ts";
-const workshop: Place = {
-  x: kiln.x + 1.3,
-  z: -0.72,
-  facing: -3.06,
-  name: { en: "Kiln", ko: "가마" },
-};
-const home: Place = {
-  x: 4.6,
-  z: 0,
-  facing: -1.2,
-  name: { en: "Home", ko: "집" },
-};
+import type { Resident } from "../simulation/story.ts";
+
 export const father = {
   id: "father",
   name: { en: "Father", ko: "아버지" },
@@ -31,7 +20,7 @@ export const father = {
   schedule: [
     {
       hour: 0,
-      place: home,
+      place: places.fatherHome,
       greeting: {
         en: "Hear that ticking? The pots are cooling. We’ll open the kiln at six.",
         ko: "딱딱 소리 들리지? 그릇이 식는 소리란다. 여섯 시에 가마를 열자꾸나.",
@@ -39,7 +28,7 @@ export const father = {
     },
     {
       hour: 6,
-      place: workshop,
+      place: places.kiln,
       activity: "pottery",
       greeting: {
         en: "Rest your elbows on your knees. Let the wheel do the turning. I’ll fire what you make.",
@@ -48,7 +37,7 @@ export const father = {
     },
     {
       hour: 19,
-      place: home,
+      place: places.fatherHome,
       greeting: {
         en: "My hands are still warm from the fire. Come back at six and we’ll work together.",
         ko: "아직도 손에 불기가 남아 있네. 여섯 시에 와서 같이 일하자꾸나.",

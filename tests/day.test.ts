@@ -1,4 +1,3 @@
-import type { Command } from "../simulation/actions.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { village } from "../content/village.ts";
@@ -28,7 +27,7 @@ function shape(life: Life) {
   }
   life.more();
 }
-function choose(life: Life, command: Command) {
+function choose(life: Life, command: string) {
   assert.ok(
     life.conversation()?.choices.some((c) => c.command === command),
     command,

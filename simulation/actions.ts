@@ -1,33 +1,171 @@
-import type { Good } from "./inventory.ts";
-import type { Line, Save, Visit } from "./story.ts";
+import {
+  activities,
+  products,
+  type Activity,
+  type Good,
+  type Memory,
+} from "../content/catalog.ts";
+import { buy, consume, price, useBowl, type Transfer } from "./inventory.ts";
+import { day, minutesPerDay, type Line, type Save } from "./story.ts";
 
-// Each activity contributes to a fresh menu. Only the simulation executes offers.
-export type Context = {
-  state: Save;
-  person: string;
-  activity: Visit["activity"];
-  today: number;
-  hour: number;
+export type Condition =
+  | "made"
+  | "carrying"
+  | "displayed"
+  | "glazed"
+  | "dayAfterCraft"
+  | { has: Good }
+  | { coins: number }
+  | { at: Activity }
+  | { before: number }
+  | { memory: Memory; when?: "today" | "yesterday" }
+  | { not: Condition }
+  | { any: readonly Condition[] }
+  | { all: readonly Condition[] };
+export type Effect =
+  | { remember: Memory }
+  | { take: Good }
+  | { grant: Good }
+  | { buy: Good }
+  | { bowl: Transfer }
+  | { advance: number }
+  | { if: Condition; then: readonly Effect[] };
+export type Route = { to: string; when?: Condition };
+export type Option = {
+  command: string;
+  label: Line | "sale";
+  kind?: "topic" | "gift";
+  when?: Condition;
+  effects?: readonly Effect[];
+  reply?: Line;
+  next?: Dialogue;
+  start?: "pottery" | "sleep" | "supper";
 };
-export type Command =
-  | "give"
-  | `topic-${number}`
-  | "wheel"
-  | "invite"
-  | "glaze"
-  | "display"
-  | "sell"
-  | "dusk"
-  | "sweet"
-  | "supper"
-  | "pass"
-  | "share"
-  | "rest"
-  | `buy-${Good}`;
-export type Action = {
-  command: Command;
-  kind?: "gift" | "topic";
-  label: Line;
-  run: () => Line | undefined;
+export type Dialogue = {
+  speaker?: string;
+  greetings?: readonly { when?: Condition; line: Line }[];
+  choices?: readonly Option[];
 };
-export type Menu = { greeting?: Line; actions: Action[] };
+export type Context = { state: Save; activity?: Activity | undefined };
+
+export function matches(ctx: Context, test?: Condition): boolean {
+  const { inventory: bag, memories, minutes } = ctx.state;
+  if (test === undefined) {
+    return true;
+  }
+  if (typeof test === "string") {
+    switch (test) {
+      case "made":
+        return bag.made > 0;
+      case "carrying":
+        return Boolean(bag.carried);
+      case "displayed":
+        return Boolean(bag.displayed);
+      case "glazed":
+        return Boolean(bag.carried?.glazed);
+      case "dayAfterCraft":
+        return bag.firstDay > 0 && bag.firstDay + 1 === day(minutes);
+    }
+  }
+  if ("at" in test) {
+    return ctx.activity === test.at;
+  }
+  if ("before" in test) {
+    return minutes % minutesPerDay < test.before * 60;
+  }
+  if ("coins" in test) {
+    return bag.coins >= test.coins;
+  }
+  if ("has" in test) {
+    return Boolean(bag.goods[test.has]);
+  }
+  if ("memory" in test) {
+    const date = memories[test.memory];
+    if (!date) {
+      return false;
+    }
+    if (!test.when) {
+      return true;
+    }
+    return date === day(minutes) - (test.when === "yesterday" ? 1 : 0);
+  }
+  if ("not" in test) {
+    return !matches(ctx, test.not);
+  }
+  if ("any" in test) {
+    return test.any.some((c) => matches(ctx, c));
+  }
+  return test.all.every((c) => matches(ctx, c));
+}
+
+// Apply to a private draft so a failed transfer cannot spend money or
+// advance the clock. No state is copied while exploring the dialogue.
+export function applyEffects(ctx: Context, effects: readonly Effect[]) {
+  const draft = structuredClone(ctx.state);
+  function run(effect: Effect): boolean {
+    const bag = draft.inventory;
+    if ("if" in effect) {
+      return (
+        !matches({ ...ctx, state: draft }, effect.if) || effect.then.every(run)
+      );
+    }
+    if ("buy" in effect) {
+      return buy(bag, effect.buy);
+    }
+    if ("take" in effect) {
+      return consume(bag, effect.take);
+    }
+    if ("grant" in effect) {
+      if (bag.goods[effect.grant]) {
+        return false;
+      }
+      bag.goods[effect.grant] = true;
+      return true;
+    }
+    if ("bowl" in effect) {
+      return Boolean(bag.carried && useBowl(bag, bag.carried.id, effect.bowl));
+    }
+    if ("advance" in effect) {
+      if (!(effect.advance >= 0 && effect.advance < 24)) {
+        return false;
+      }
+      const start = (day(draft.minutes) - 1) * minutesPerDay;
+      draft.minutes = Math.max(draft.minutes, start + effect.advance * 60);
+      return true;
+    }
+    draft.memories[effect.remember] = day(draft.minutes);
+    return true;
+  }
+  return effects.every(run) ? draft : undefined;
+}
+
+export function saleLabel(state: Save): Line {
+  const amount = String(
+    state.inventory.carried ? price(state.inventory.carried) : 0,
+  );
+  return { en: "Sell for " + amount + " coins", ko: amount + "문에 팔기" };
+}
+export function stock(at: Activity): Option[] {
+  const activity = activities[at];
+  if (!("stock" in activity)) {
+    return [];
+  }
+  return activity.stock.map((item) => {
+    const { name, price: cost, receipt } = products[item];
+    return {
+      command: "buy-" + item,
+      label: {
+        en:
+          "Buy " +
+          name.en +
+          " · " +
+          String(cost) +
+          (cost === 1 ? " coin" : " coins"),
+        ko: name.ko + " 사기 · " + String(cost) + "문",
+      },
+      when: { all: [{ at }, { not: { has: item } }, { coins: cost }] },
+      effects: [{ buy: item }],
+      reply: receipt,
+    };
+  });
+}

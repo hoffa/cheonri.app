@@ -1,4 +1,4 @@
-import { seats } from "./simulation/family";
+import { seats } from "./content/dialogue";
 import { storyPlayground } from "./playground";
 import { village } from "./content/village";
 import { villageLife } from "./simulation/life";

@@ -1,5 +1,5 @@
 import { turn } from "./motion";
-import type { Visit } from "./simulation/story";
+import { activities, type Activity } from "./content/catalog";
 import { wheelTop } from "./furnishings";
 import { kiln } from "./layout";
 import * as T from "three";
@@ -12,7 +12,7 @@ export function animateWalker(
   pose: ReturnType<typeof createWalker>,
   moving: boolean,
   time: number,
-  activity?: Visit["activity"] | "supper",
+  activity?: (typeof activities)[Activity]["motion"] | "supper",
 ) {
   const { body, feet } = model;
   body.rotation.order = "YXZ";
@@ -67,7 +67,8 @@ export function residents(group: T.Group, life: Life, shadow: T.Mesh) {
         root.add(model.body);
       }
       root.position.set(actor.pose.x, 0, actor.pose.z);
-      const task = life.working(actor);
+      const job = life.working(actor);
+      const task = job && activities[job].motion;
       if (task === "pottery") {
         wheel.rotation.y = time * 3.6;
         wheel.scale.y = 1 + 0.17 * Math.sin(time * 2.6);

@@ -56,6 +56,7 @@ export function puppy() {
   parts.forEach(({ color }, i) => {
     mesh.setColorAt(i, new T.Color(color));
   });
+  mesh.scale.setScalar(0.8);
   mesh.boundingSphere = new T.Sphere(new T.Vector3(0, 0.55, 0), 1);
   let previous = -1;
   function place(dog: ReturnType<typeof puppyTrail>["dog"], time: number) {

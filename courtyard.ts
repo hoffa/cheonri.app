@@ -1,3 +1,4 @@
+import { paintPond } from "./pond";
 import * as T from "three";
 import { houseGeometry } from "./hanok";
 import { sites, houses, flues, type Style } from "./layout";
@@ -60,6 +61,7 @@ function yard() {
     }
     c.restore();
   }
+  paintPond(c);
   const texture = new T.CanvasTexture(tile);
   texture.colorSpace = T.SRGBColorSpace;
   texture.minFilter = T.NearestFilter;

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 180" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#91c9bd"/><stop offset=".63" stop-color="#ffedc7"/></linearGradient>
+<g id="petal"><path fill="#f99796" d="M-3-1H3V2H-3ZM-1-3H2V3H-1Z"/><path fill="#ffe4cd" d="M-2-2H1V1H-2Z"/></g>
+<g id="cloud" fill="#fff5d6"><path d="M0 5h8V2h6V0h11v3h8v2h14v2H0zM30 9h23v1H30z"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h160v180H0z"/>
+<circle fill="#ffe0aa" cx="112" cy="44" r="17"/>
+<use href="#cloud" x="104" y="50"/><use href="#cloud" x="20" y="43"/>
+<path fill="#91b8a6" d="M0 113V70h9v5h5v6h7v4h9v5h12v4h60v-5h8v-6h8v-5h6v-9h5v-4h7v7h7v5h7v8h10v31Z"/>
+<path fill="#649684" d="M0 77h7v8h8v5h5v7h6v5h17v4h64v-5h15v-6h13v-4h6v-4h7V74h8v-7h4v64H0Z"/>
+<path fill="#9bc7b3" d="M0 108h160v28H0z"/>
+<path stroke="#ffecc4" d="M104 110h36m-19 4h29m-115 2H8m38-5H22m101 9h9"/>
+<path fill="#779762" d="M0 113h9v4h11v5h17v3h78v-3h20v-4h13v-4h12v66H0z"/>
+<path fill="#afc573" d="M0 127h21v4h20v-3h90v-2h29v54H0z"/>
+<path fill="#d4d78b" d="M0 146h18v-6h15v-4h19v-3h57v3h23v5h15v6h13v33H0Z"/>
+<path fill="#584744" d="M0 0h9v12h12V9h17V5h18v2H40v5H28v4h12v5h11v2H37v-4H22v-2H9v4H0Z"/>
+<path fill="#ee9690" d="M0 0H69v5h-6v3H47v5H31v-3h-9v4H0ZM25 17h13v-3h8v4h11v6H43v3H32v-4h-7zM0 21h13v5h5v5H7v6H0Z"/>
+<path fill="#ffc3ae" d="M0 0h63v4H45v4H31v-3H20v5H0ZM31 17h14v4H31zM0 22h11v5H0Z"/>
+<use href="#petal" x="61" y="8"/><use href="#petal" x="48" y="25"/><use href="#petal" x="28" y="21"/>
+<use href="#petal" x="16" y="145"/><use href="#petal" x="128" y="153"/><use href="#petal" x="137" y="146"/><use href="#petal" x="34" y="161"/>
+<path fill="#ffddcb" d="M50 37h3v2h-3zM20 56h2v3h-2zM130 82h3v2h-3zM31 116h3v2h-3zM123 65h2v3h-2zM110 161h3v2h-3z"/>
+</svg>

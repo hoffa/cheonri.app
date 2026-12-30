@@ -31,4 +31,11 @@ export const flues = sites
     halfX: 0.23,
     halfZ: 0.23,
   }));
-export const obstacles = [...sites, ...flues];
+
+// The same overlapping terraces define the waterline and solid shoreline.
+export const pond: Bounds[] = [
+  { x: 1.2, z: 5.6, halfX: 3.25, halfZ: 1.25 },
+  { x: 1.2, z: 5.6, halfX: 2.72, halfZ: 1.78 },
+  { x: 1.2, z: 5.6, halfX: 1.84, halfZ: 2.12 },
+];
+export const obstacles = [...sites, ...flues, ...pond];

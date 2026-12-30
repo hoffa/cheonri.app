@@ -2,7 +2,7 @@
 
 [cheonri.app](https://cheonri.app) · [Design notes](DESIGN.md)
 
-Walk around a courtyard with a tiled house and two thatched cottages. Use WASD or the arrow keys to walk and drag horizontally with the mouse to rotate. On touchscreens, drag with one finger to walk and two to rotate. Walking follows the camera. Reload to reset.
+Walk around a courtyard with a tiled house and two thatched cottages. Use WASD or the arrow keys to walk and drag horizontally with the mouse to rotate. On touchscreens, drag with one finger to walk and two to rotate. Walking follows the camera. Reload to reset your position.
 
 ## Extending the courtyard
 
@@ -44,3 +44,13 @@ On pull requests, the Actions summary compares the built game with the base comm
 The report measures compressed JavaScript size, opening draw calls and triangles, then median and 95th percentile intervals over 40 frames of scripted walking after warmup. Chromium uses software WebGL. Frame pacing and runner load affect these numbers. Repeat surprising results and verify on real hardware.
 
 CI requires the comparison to run. Differences are informational. Each merge becomes the reference for subsequent comparisons. Review the explicit limits in `tests/render-budgets.ts` when the design changes and explain any revisions in the PR.
+
+## Wardrobe
+
+Open **Wardrobe** to try on a hanbok, mix pieces, change hair, skin tone or hair pin, and rotate the preview. **Save look** applies your choices to the courtyard and remembers them in this browser. Cancel or Escape discards the draft. If storage is unavailable the look lasts until reload.
+
+`appearance.ts` holds the catalog. Give each new item a stable ID and add presets by pairing jacket and bottom IDs in `outfits`. Names and colors can change without changing a save. The skirt (chima) and trouser (baji) cuts are stylized. Update both the model and miniature when adding a cut. The editor accepts an initial look and preview, save and lifecycle callbacks. Only the seven selected IDs go into `cheonri.appearance.v1`. Missing or retired IDs fall back individually.
+
+**Items** includes a black gat and woven satgat. A hat covers the bun while preserving your hairstyle. Pick one waist accessory independently of the outfit. The norigae, bokjumeoni and sheathed jangdo are cosmetic and available to every character. These designs take inspiration from Joseon dress and simplify the construction and social conventions.
+
+The dog follows a short trail of player positions. The pond south of the starting point uses the same layout bounds for the water texture and collisions. Both stay in the courtyard during wardrobe changes.

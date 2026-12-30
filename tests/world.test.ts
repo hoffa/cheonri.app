@@ -4,7 +4,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fixedRate, frameClock } from "../clock.ts";
 import { walk, createWalker } from "../walk.ts";
-import { houses, sites } from "../layout.ts";
+import { houses, sites, obstacles, pond } from "../layout.ts";
+import { puppyTrail } from "../companion.ts";
 
 await test("world ticks independently at idle, active and high display rates", () => {
   for (const fps of [20, 30, 60, 120]) {
@@ -82,4 +83,31 @@ await test("each house style makes a single colored mesh within its triangle bud
     assert.ok(model.boundingBox.max.y > houses[style].height);
     assert.ok(model.boundingBox.max.x > houses[style].width / 2);
   }
+});
+
+await test("the shoreline blocks movement and the puppy follows the walk around it", () => {
+  const player = createWalker();
+  const { dog, follow } = puppyTrail();
+  function travel(x: number, z: number, frames: number) {
+    for (let i = 0; i < frames; i++) {
+      walk(player, { x, z }, 1 / 30, 0, obstacles);
+      follow(player, 1 / 30);
+      for (const b of obstacles) {
+        assert.ok(
+          Math.abs(dog.x - b.x) > b.halfX || Math.abs(dog.z - b.z) > b.halfZ,
+        );
+      }
+    }
+  }
+  travel(0, 1, 45);
+  assert.equal(player.z, Math.min(...pond.map((b) => b.z - b.halfZ)) - 0.5);
+  travel(-1, 0, 30);
+  travel(0, 1, 52);
+  travel(1, 0, 40);
+  travel(0, 0, 25);
+  assert.ok(dog.z > 8);
+  assert.ok(Math.abs(dog.x - player.x + 1.25) < 0.1);
+  const distance = dog.distance;
+  travel(0, 0, 10);
+  assert.equal(dog.distance, distance);
 });

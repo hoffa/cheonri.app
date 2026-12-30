@@ -940,3 +940,22 @@ body:has(dialog[open]) #feed {
 #responses:has(.product:nth-child(3)) .leave {
   grid-column: 1 / -1;
 }
+
+#road {
+  position: fixed;
+  bottom: max(66px, calc(env(safe-area-inset-bottom) + 66px));
+  left: 12px;
+  font:
+    600 15px "Source Sans 3",
+    sans-serif;
+  color: #fff5da;
+  border-color: #f6e6c3;
+  background: #594732;
+  box-shadow: 0 3px #382b1e;
+}
+
+#road[hidden],
+body:has(dialog[open]) #road,
+body:has(#road:not([hidden])) #hint {
+  display: none;
+}

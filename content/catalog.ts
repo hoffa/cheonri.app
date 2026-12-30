@@ -39,9 +39,15 @@ export const memories = [
   "net",
   "released",
   "fishGift",
+  "paperPaid",
+  "letterPaid",
+  "sorted",
+  "workHint",
 ] as const;
 export type Memory = (typeof memories)[number];
 export const activities = {
+  paper: { motion: "jars" },
+  teaching: { motion: "market" },
   fishStall: { motion: "market", stock: fishIds },
   pottery: { motion: "pottery" },
   jars: { motion: "jars" },

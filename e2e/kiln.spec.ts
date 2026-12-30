@@ -85,6 +85,9 @@ test("walk to the kiln, shape a bowl, keep it through reload, gift it and hear F
   await hit("Keep my bowl");
   await page.reload();
   await expect(page.locator("#journey")).toContainText("Clay bowl");
+  await expect(page.locator("#talk")).toHaveText("Talk · Father");
+  await page.locator("#road").click();
+  await expect(page.locator("#road")).toBeHidden({ timeout: 10000 });
   await hit("Talk · Mother");
   await hit("Give my bowl to Mother");
   await expect(page.locator("#line")).toContainText("table");

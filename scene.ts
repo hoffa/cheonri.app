@@ -1,3 +1,4 @@
+import { elevation } from "./crossings.ts";
 import { meals } from "./meals";
 import { lanterns } from "./lanterns";
 import { daylight } from "./daylight";
@@ -242,7 +243,7 @@ export function walkingScene(
       lastYaw = yaw;
     }
     // Scroll the ground under the camera so a long walk never reaches an edge.
-    ground.position.set(-player.x % 16, 0, -player.z % 16);
+    ground.position.set(-player.x % 16, -elevation(player), -player.z % 16);
     yard.place(player, camera, dt);
     pet.place(follower, time, life.eating > 0 && !life.dining);
     showMeals(follower);

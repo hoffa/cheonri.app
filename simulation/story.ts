@@ -1,3 +1,4 @@
+import { parcels, type Parcel } from "../content/errands.ts";
 import {
   memories as memoryKeys,
   type Memory,
@@ -39,8 +40,9 @@ export type Village = {
   routes: readonly Route[];
 };
 export type GiftGiven = { type: "gift"; to: string; item: string; day: number };
-export type Memories = Partial<Record<Memory, number>>;
+export type Memories = Partial<Record<Memory, number | undefined>>;
 export type Save = {
+  parcel?: Parcel;
   minutes: number;
   events: GiftGiven[];
   inventory: Inventory;
@@ -140,7 +142,10 @@ export function decodeStory(raw: string | null, village: Village): Save {
         }
       }
     }
+    const parcel =
+      "parcel" in data ? parcels.find((key) => key === data.parcel) : undefined;
     return {
+      ...(parcel === undefined ? {} : { parcel }),
       minutes: data.minutes,
       events,
       memories,

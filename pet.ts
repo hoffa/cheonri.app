@@ -1,3 +1,4 @@
+import { elevation } from "./crossings.ts";
 import * as T from "three";
 import type { companionTrail } from "./companion";
 
@@ -122,7 +123,7 @@ export function petModel(id: Appearance["pet"]) {
     time: number,
     eating = false,
   ) {
-    mesh.position.set(follower.x, 0, follower.z);
+    mesh.position.set(follower.x, elevation(follower), follower.z);
     mesh.rotation.order = "YXZ";
     mesh.rotation.y = follower.facing;
     mesh.rotation.x = eating ? 0.52 + 0.085 * Math.sin(time * 8) : 0;

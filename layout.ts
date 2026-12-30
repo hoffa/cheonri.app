@@ -1,3 +1,4 @@
+import { barriers, crossings } from "./crossings.ts";
 // Houses face +Z before rotation. Width and depth include the veranda.
 export const houses = {
   jeongja: { width: 5.6, depth: 4.4, bays: 2, height: 3.03 },
@@ -32,6 +33,11 @@ export const sites = [
   house("giwa", 40, -7.8, 0),
   house("choga", 35, 10.65, 2),
   house("jeongja", 18, 10.55, 2),
+  house("jeongja", 62, -6, 0),
+  house("choga", 107, 7.5, 2),
+  house("giwa", 130, -6, 0),
+  house("giwa", 137, 2.8, 3),
+  house("choga", 124, 8.7, 2),
 ];
 
 // A low detached flue beside each thatched house.
@@ -105,6 +111,27 @@ export const trees = [
   tree("plum", 24.3, -4.6, 1.24, 1.81),
   tree("plum", 33.86, -3.85, 1.15, 2.15),
   tree("plum", 29.8, 4.72, 0.92, 0.42),
+  ...[48, 52, 56, 68, 72, 76, 97, 101, 105, 110, 114, 118, 122, 127, 132, 139]
+    .flatMap((x, i) => [
+      tree(
+        i % 4 === 0 ? "plum" : "pine",
+        x,
+        -3.4 - (i % 3),
+        1 + (i % 3) * 0.18,
+        i * 0.9,
+      ),
+      tree("pine", x + 0.8, -9 - (i % 4), 1.55, i * 0.6),
+      tree(i % 3 === 0 ? "plum" : "pine", x - 0.75, 4 + (i % 3), 1.05, i * 0.5),
+      tree("pine", x, 11.6 + (i % 3), 1.35, i),
+    ])
+    .filter(
+      (t) =>
+        !sites.some(
+          (b) =>
+            Math.abs(t.x - b.x) < b.halfX + 1.5 &&
+            Math.abs(t.z - b.z) < b.halfZ + 1.4,
+        ),
+    ),
 ];
 
 const footprints = {
@@ -133,6 +160,10 @@ export const furnishings = [
   fixture("wall", 7.92, -4.94),
   fixture("wall", -10.3, 11.92),
   fixture("wall", -7.1, 11.92),
+  fixture("pyeongsang", 61, 4.6),
+  fixture("well", 128, 4.7),
+  fixture("jangdokdae", 111, 6.2),
+  ...[47, 58, 74, 98, 116, 133].map((x) => fixture("lantern", x, 2.45)),
   fixture("well", -27.8, 4.56),
   fixture("well", 17.6, 4.55),
   fixture("pyeongsang", 25.9, 4.41),
@@ -145,6 +176,7 @@ export const furnishings = [
   ]),
 ];
 export const obstacles = [
+  ...crossings.flatMap(barriers),
   ...sites,
   ...flues,
   ...pond,

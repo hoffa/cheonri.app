@@ -1,3 +1,4 @@
+import { deliveries } from "../content/errands.ts";
 import { potteryLesson } from "./kiln.ts";
 import {
   applyEffects,
@@ -132,7 +133,11 @@ export function villageLife(
   }
   function menuFor(actor: Actor) {
     const { person } = actor;
-    const ctx: Context = { state, activity: activity(actor) };
+    const ctx: Context = {
+      resident: person.id,
+      state,
+      activity: activity(actor),
+    };
     const dialogue = node ?? content.dialogues[person.id];
     const options: Option[] = [...(dialogue?.choices ?? [])];
     if (!node) {
@@ -272,8 +277,14 @@ export function villageLife(
     get revision() {
       return revision;
     },
-    get destination() {
-      return content.routes.find((route) => matches({ state }, route.when))?.to;
+    get delivery() {
+      return state.parcel === undefined ? undefined : deliveries[state.parcel];
+    },
+    get route() {
+      if (state.parcel !== undefined) {
+        return { to: deliveries[state.parcel].to, guided: true };
+      }
+      return content.routes.find((route) => matches({ state }, route.when));
     },
     get inventory() {
       return state.inventory;

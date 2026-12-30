@@ -130,6 +130,7 @@ function yardTexture(season: Season) {
   }
   const texture = new T.CanvasTexture(tile);
   texture.colorSpace = T.SRGBColorSpace;
+  texture.generateMipmaps = false;
   texture.minFilter = T.NearestFilter;
   texture.magFilter = T.NearestFilter;
   return texture;
@@ -155,16 +156,26 @@ export function courtyard() {
   group.add(patch);
   const models = new Map<Style, T.BufferGeometry>();
   const solid = new T.MeshLambertMaterial({ vertexColors: true });
-  group.add(new T.Mesh(bankGeometry(), solid));
+  // Long village blocks have loose bounding spheres. Test their boxes
+  // alongside houses using the same local frustum as the trees.
+  const sceneryMeshes: { mesh: T.Mesh; bounds: T.Box3 }[] = [];
+  function placeStatic(mesh: T.Mesh) {
+    group.add(mesh);
+    mesh.frustumCulled = false;
+    const bounds = new T.Box3().setFromObject(mesh);
+    sceneryMeshes.push({ mesh, bounds });
+    return bounds;
+  }
+  placeStatic(new T.Mesh(bankGeometry(), solid));
   const blocks = new Map<number, typeof furnishings>();
   for (const item of furnishings) {
-    const key = Math.round(item.x / 20);
+    const key = Math.round(item.x / 24);
     const block = blocks.get(key) ?? [];
     block.push(item);
     blocks.set(key, block);
   }
   for (const placements of blocks.values()) {
-    group.add(new T.Mesh(fixtureGeometry(placements), solid));
+    placeStatic(new T.Mesh(fixtureGeometry(placements), solid));
   }
   const cutaway = new T.MeshLambertMaterial({
     vertexColors: true,
@@ -180,14 +191,7 @@ export function courtyard() {
     const mesh = new T.Mesh(models.get(site.style), solid);
     mesh.position.set(site.x, 0, site.z);
     mesh.rotation.y = site.yaw;
-    group.add(mesh);
-    const bounds = new T.Box3();
-    mesh.geometry.computeBoundingBox();
-    mesh.updateMatrix();
-    if (!mesh.geometry.boundingBox) {
-      throw new Error("Missing house bounds");
-    }
-    bounds.copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrix);
+    const bounds = placeStatic(mesh);
     return { mesh, site, bounds };
   });
   // Short stone flues beside each cottage, with one shared set of smoke puffs.
@@ -253,7 +257,13 @@ export function courtyard() {
     projection.multiply(group.matrix);
     frustum.setFromProjectionMatrix(projection);
     forest.reveal(sight, frustum);
+    for (const { mesh, bounds } of sceneryMeshes) {
+      mesh.visible = frustum.intersectsBox(bounds);
+    }
     for (const { mesh, bounds, site } of buildings) {
+      if (!mesh.visible) {
+        continue;
+      }
       // A roof overhang may include the player even when the house is behind them.
       const inFront =
         (site.x - player.x) * sight.direction.x +

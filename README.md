@@ -58,3 +58,9 @@ Choose a jacket (jeogori) and either a skirt (chima) or pants (baji). Each piece
 The dog follows a short trail of player positions. The pond south of the starting point uses the same layout bounds for the water texture and collisions. Both stay in the courtyard during wardrobe changes.
 
 Add pines and flowering plums to `trees` in `layout.ts`. Placement drives trunk collision, shadows and the batched meshes in `trees.ts`. Houses and trees share the static geometry builder in `model.ts`. The puppy is a stylized take on the shaggy Korean Sapsali (삽살개).
+
+## Languages
+
+The courtyard language picker changes menus, control hints, item descriptions and accessible names in place. A saved `cheonri.language` preference takes priority over browser languages, with English as fallback. Wardrobe saves use language-independent IDs.
+
+To add a language, copy `locales/ko.ts`, translate its messages and register the dictionary in `locales/index.ts` under its language code. TypeScript checks catalog coverage. Use `data-text` or `data-label` for static text and `language.bind` for controls built in code. Check the translated text on narrow screens.

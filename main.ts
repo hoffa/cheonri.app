@@ -1,3 +1,4 @@
+import { languagePicker } from "./language";
 import { puppyTrail } from "./companion";
 import { controls } from "./input";
 import { walkingScene } from "./scene";
@@ -7,6 +8,11 @@ import { frameClock, fixedRate } from "./clock";
 
 import { wardrobe } from "./wardrobe";
 import { decodeLook, saveKey } from "./appearance";
+const selector = document.querySelector("select");
+if (!selector) {
+  throw new Error("Missing language picker");
+}
+const language = languagePicker(selector);
 const canvas = document.querySelector<HTMLCanvasElement>("body > canvas");
 const hint = document.querySelector<HTMLElement>("#hint");
 const dialog = document.querySelector("dialog");
@@ -23,7 +29,10 @@ try {
   /* Storage may be disabled. */
 }
 const look = decodeLook(saved);
-const input = controls(canvas, () => dialog.open);
+const input = controls(
+  canvas,
+  () => dialog.open || document.activeElement === selector,
+);
 const scene = walkingScene(canvas, look);
 const ambient = fixedRate(10, scene.updateAmbient);
 
@@ -56,24 +65,30 @@ function resume() {
     request = requestAnimationFrame(frame);
   }
 }
-wardrobe(dialog, canvas, look, {
-  save(next) {
-    try {
-      localStorage.setItem(saveKey, JSON.stringify(next));
-      notice.hidden = true;
-    } catch {
-      notice.hidden = false;
-    }
+wardrobe(
+  dialog,
+  canvas,
+  look,
+  {
+    save(next) {
+      try {
+        localStorage.setItem(saveKey, JSON.stringify(next));
+        notice.hidden = true;
+      } catch {
+        notice.hidden = false;
+      }
+    },
+    pause() {
+      input.clear();
+      cancelAnimationFrame(request);
+    },
+    preview: scene.preview,
+    finish(next) {
+      scene.restore(next);
+      resume();
+    },
   },
-  pause() {
-    input.clear();
-    cancelAnimationFrame(request);
-  },
-  preview: scene.preview,
-  finish(next) {
-    scene.restore(next);
-    resume();
-  },
-});
+  language,
+);
 document.addEventListener("visibilitychange", resume);
 resume();

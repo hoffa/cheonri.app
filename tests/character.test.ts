@@ -4,12 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { walker } from "../character.ts";
 
-import {
-  initialLook,
-  decodeLook,
-  patterns,
-  type Pattern,
-} from "../appearance.ts";
+import { initialLook, decodeLook, patterns } from "../appearance.ts";
 
 function isMesh(part: Object3D): part is Mesh {
   return part instanceof Mesh;
@@ -36,7 +31,7 @@ await test("legacy bottom IDs restore the original cut and dye", () => {
   });
 });
 for (const cut of ["skirt", "pants"] as const) {
-  for (const pattern of Object.keys(patterns) as Pattern[]) {
+  for (const pattern of patterns) {
     for (const hair of ["bun", "twin", "short", "sangtu"] as const) {
       await test(
         cut +
@@ -56,6 +51,9 @@ for (const cut of ["skirt", "pants"] as const) {
               const look = {
                 ...initialLook,
                 cut,
+                brows: "arched" as const,
+                lips: "crimson" as const,
+                cheeks: "yeonji" as const,
                 jacketPattern: pattern,
                 skirtPattern: pattern,
                 pantsPattern: pattern,

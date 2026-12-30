@@ -33,8 +33,11 @@ export function modelParts(look: Appearance) {
   const map = patterned ? fabricMap(look) : null;
   const surfaces: T.BufferGeometry[] = [];
   // Revolve a colored outline for garments, brims and other rigid details.
-  function surface(rows: [number, number, number][], garment?: "skirt") {
-    const segments = 20;
+  function surface(
+    rows: [number, number, number][],
+    garment?: "skirt" | "jacket",
+  ) {
+    const segments = garment === "jacket" ? 10 : 20;
     const geometry = new T.LatheGeometry(
       rows.map(([r, y]) => new T.Vector2(r, y)),
       segments,
@@ -47,7 +50,7 @@ export function modelParts(look: Appearance) {
       }
     }
     geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
-    if (garment && look.skirtPattern !== "plain") {
+    if (garment && look[`${garment}Pattern`] !== "plain") {
       mapCloth(geometry, garment);
     } else if (map) {
       geometry.getAttribute("uv").array.fill(0);
@@ -64,11 +67,9 @@ export function modelParts(look: Appearance) {
     rx: number,
     ry: number,
     rz: number,
-    angle = 0,
   ) {
     if (look[`${part}Pattern`] === "plain") {
-      oval(body, dyes[look[part]].color, x, y, z, rx, ry, rz).rotation.z =
-        angle;
+      oval(body, dyes[look[part]].color, x, y, z, rx, ry, rz);
       return;
     }
     const geometry = new T.SphereGeometry(1, 14, 10);
@@ -80,7 +81,7 @@ export function modelParts(look: Appearance) {
       ),
     );
     mapCloth(geometry, part);
-    geometry.scale(rx, ry, rz).rotateZ(angle).translate(x, y, z);
+    geometry.scale(rx, ry, rz).translate(x, y, z);
     surfaces.push(geometry);
   }
   function bake() {

@@ -153,6 +153,11 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   await choose("Twin buns");
   await choose("Amber");
   await choose("Gold");
+  await choose("Face");
+  await choose("Smiling");
+  await choose("Arched");
+  await choose("Yeonji");
+  await choose("Coral");
   await choose("Items");
   await choose("Gat");
   await choose("Norigae");
@@ -189,6 +194,11 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   await choose("Pants · Baji");
   await expect(button("Pants · Ink")).toHaveAttribute("aria-pressed", "true");
   await choose("Items");
+  await choose("Face");
+  for (const name of ["Smiling", "Arched", "Yeonji", "Coral"]) {
+    await expect(button(name)).toHaveAttribute("aria-pressed", "true");
+  }
+  await choose("Items");
   await expect(button("Gat")).toHaveAttribute("aria-pressed", "true");
   await expect(button("Norigae")).toHaveAttribute("aria-pressed", "true");
   await choose("Character");
@@ -205,4 +215,28 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   await expect(page.locator("#hint")).toBeHidden();
   await page.keyboard.up("d");
   expect(errors).toEqual([]);
+});
+
+test("Korean labels and language preference follow the player across reloads", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("combobox", { name: "Language" }).selectOption("ko");
+  await page.getByRole("button", { name: "옷장" }).click();
+  await page.getByRole("button", { name: "바지", exact: true }).click();
+  await page.getByRole("button", { name: "바지 · 먹색" }).click();
+  await page.getByRole("button", { name: "장신구" }).click();
+  await page.getByRole("button", { name: "복주머니" }).click();
+  await page.getByRole("button", { name: "저장하기" }).click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ko");
+  await page.getByRole("combobox", { name: "언어" }).selectOption("en");
+  await page.getByRole("button", { name: "Wardrobe" }).click();
+  await expect(
+    page.getByRole("button", { name: "Pants · Ink" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Items" }).click();
+  await expect(
+    page.getByRole("button", { name: "Bokjumeoni" }),
+  ).toHaveAttribute("aria-pressed", "true");
 });

@@ -1,10 +1,15 @@
+import type { Messages } from "./locales/en";
+import type { languagePicker } from "./language";
 import { textile } from "./fabric";
 import {
+  eyes,
+  brows,
+  cheeks,
+  lips,
   cuts,
   dyes,
   patterns,
   type Dye,
-  type Pattern,
   styles,
   pins,
   hats,
@@ -16,7 +21,7 @@ import {
 type Editor = {
   save(next: Appearance): void;
   pause(): void;
-  preview(look: Appearance, angle: number): void;
+  preview(look: Appearance, angle: number, closeUp: boolean): void;
   finish(look: Appearance): void;
 };
 
@@ -37,66 +42,63 @@ export function wardrobe(
   canvas: HTMLCanvasElement,
   initial: Appearance,
   editor: Editor,
+  language: ReturnType<typeof languagePicker>,
 ) {
   let saved = initial;
   let draft = initial;
   let angle = 0;
+  let closeUp = false;
   const stage = element("#portrait");
   const updates: (() => void)[] = [];
   function refresh() {
     for (const update of updates) {
       update();
     }
-    editor.preview(draft, angle);
+    editor.preview(draft, angle, closeUp);
   }
-  function option(
-    group: string,
-    label: string,
-    html: string,
-    selected: () => boolean,
-    choose: () => void,
-  ) {
+  function option<K extends keyof Appearance>(key: K, id: Appearance[K]) {
     const button = document.createElement("button");
-    button.setAttribute("aria-label", label);
-    button.innerHTML = html;
     button.onclick = () => {
-      choose();
+      draft = { ...draft, [key]: id };
       refresh();
     };
     updates.push(() => {
-      button.setAttribute("aria-pressed", String(selected()));
+      button.setAttribute("aria-pressed", String(draft[key] === id));
     });
-    element("#" + group).append(button);
+    element("#" + key).append(button);
     return button;
+  }
+  function swatch(button: HTMLButtonElement, tint: number) {
+    const chip = document.createElement("i");
+    chip.style.background = color(tint);
+    button.append(chip);
   }
   for (const part of ["jacket", "skirt", "pants"] as const) {
     const patternKey = `${part}Pattern` as const;
-    const label = part.charAt(0).toUpperCase() + part.slice(1);
     for (const id of Object.keys(dyes) as Dye[]) {
-      const dye = dyes[id];
-      const swatch = option(
-        part,
-        label + " · " + dye.name,
-        '<i style="background:' + color(dye.color) + '"></i>',
-        () => draft[part] === id,
-        () => {
-          draft = { ...draft, [part]: id };
-        },
-      );
-      swatch.title = dye.name;
+      const button = option(part, id);
+      swatch(button, dyes[id].color);
+      language.bind((t) => {
+        button.title = t.dyes[id];
+        button.setAttribute("aria-label", t.parts[part] + " · " + t.dyes[id]);
+      });
     }
-    for (const id of Object.keys(patterns) as Pattern[]) {
-      const button = option(
-        patternKey,
-        label + " · " + patterns[id],
-        '<canvas width="16" height="16" aria-hidden="true"></canvas>' +
-          patterns[id],
-        () => draft[patternKey] === id,
-        () => {
-          draft = { ...draft, [patternKey]: id };
-        },
-      );
-      const ctx = button.querySelector("canvas")?.getContext("2d");
+    for (const id of patterns) {
+      const button = option(patternKey, id);
+      const icon = document.createElement("canvas");
+      icon.width = 16;
+      icon.height = 16;
+      icon.setAttribute("aria-hidden", "true");
+      const name = document.createElement("span");
+      button.append(icon, name);
+      language.bind((t) => {
+        name.textContent = t.patterns[id];
+        button.setAttribute(
+          "aria-label",
+          t.parts[part] + " · " + t.patterns[id],
+        );
+      });
+      const ctx = icon.getContext("2d");
       let dye: Dye | undefined;
       updates.push(() => {
         if (ctx && dye !== draft[part]) {
@@ -109,51 +111,86 @@ export function wardrobe(
   updates.push(() => {
     element("#skirt-panel").hidden = draft.cut !== "skirt";
     element("#pants-panel").hidden = draft.cut !== "pants";
-    element("#jacket-name").textContent = dyes[draft.jacket].name;
-    element("#bottom-name").textContent = dyes[draft[draft.cut]].name;
+    element("#jacket-name").textContent = language.messages.dyes[draft.jacket];
+    element("#bottom-name").textContent =
+      language.messages.dyes[draft[draft.cut]];
   });
-  function choices<K extends keyof Appearance>(
+  function choices<
+    K extends
+      | "eyes"
+      | "brows"
+      | "cheeks"
+      | "lips"
+      | "cut"
+      | "hair"
+      | "pin"
+      | "hat"
+      | "skin",
+  >(
     key: K,
-    items: Record<Appearance[K], string | { name: string; color: number }>,
+    ids: readonly Appearance[K][],
+    names: (t: Messages) => Record<Appearance[K], string>,
+    pigment?: (id: Appearance[K]) => number | null,
   ) {
-    for (const id of Object.keys(items) as Appearance[K][]) {
-      const item = items[id];
-      const label = typeof item === "string" ? item : item.name;
-      const html =
-        typeof item === "string"
-          ? item
-          : '<i style="background:' + color(item.color) + '"></i>' + label;
-      option(
-        key,
-        label,
-        html,
-        () => draft[key] === id,
-        () => {
-          draft = { ...draft, [key]: id };
-        },
-      );
+    for (const id of ids) {
+      const button = option(key, id);
+      const tint = pigment?.(id);
+      if (typeof tint === "number") {
+        swatch(button, tint);
+      }
+      const name = document.createElement("span");
+      button.append(name);
+      language.bind((t) => {
+        name.textContent = names(t)[id];
+      });
     }
   }
-  choices("cut", cuts);
-  choices("hair", styles);
-  choices("skin", tones);
-  choices("pin", pins);
-  choices("hat", hats);
-  for (const id of Object.keys(ornaments) as Appearance["ornament"][]) {
-    const item = ornaments[id];
-    option(
-      "ornament",
-      item.name,
-      "<strong>" + item.name + "</strong><span>" + item.description + "</span>",
-      () => draft.ornament === id,
-      () => {
-        draft = { ...draft, ornament: id };
-      },
-    );
+  choices("eyes", eyes, (t) => t.eyes);
+  choices("brows", brows, (t) => t.brows);
+  choices(
+    "cheeks",
+    Object.keys(cheeks) as Appearance["cheeks"][],
+    (t) => t.cheeks,
+    (id) => cheeks[id],
+  );
+  choices(
+    "lips",
+    Object.keys(lips) as Appearance["lips"][],
+    (t) => t.lips,
+    (id) => lips[id],
+  );
+  choices("cut", cuts, (t) => t.cut);
+  choices("hair", styles, (t) => t.hair);
+  choices(
+    "skin",
+    Object.keys(tones) as Appearance["skin"][],
+    (t) => t.skin,
+    (id) => tones[id].color,
+  );
+  choices("pin", pins, (t) => t.pin);
+  choices("hat", hats, (t) => t.hat);
+  for (const id of ornaments) {
+    const button = option("ornament", id);
+    const name = document.createElement("strong");
+    const description = document.createElement("span");
+    button.append(name, description);
+    language.bind((t) => {
+      const item = t.ornament[id];
+      name.textContent = item.name;
+      description.textContent = item.description;
+      button.setAttribute("aria-label", item.name);
+      button.setAttribute("aria-description", item.description);
+    });
   }
   const pages = dialog.querySelectorAll<HTMLButtonElement>("[aria-controls]");
   for (const tab of pages) {
     tab.onclick = () => {
+      closeUp = tab.getAttribute("aria-controls") === "face";
+      stage.classList.toggle("close-up", closeUp);
+      if (closeUp) {
+        angle = 0;
+      }
+      editor.preview(draft, angle, closeUp);
       for (const button of pages) {
         button.setAttribute("aria-pressed", String(tab === button));
         element("#" + String(button.getAttribute("aria-controls"))).hidden =
@@ -164,7 +201,7 @@ export function wardrobe(
   for (const turn of stage.querySelectorAll("button")) {
     turn.onclick = () => {
       angle += (Number(turn.value) * Math.PI) / 4;
-      editor.preview(draft, angle);
+      editor.preview(draft, angle, closeUp);
     };
   }
   element("#edit").onclick = () => {
@@ -172,7 +209,7 @@ export function wardrobe(
     angle = 0;
     editor.pause();
     stage.append(canvas);
-    canvas.setAttribute("aria-label", "Character preview");
+    canvas.setAttribute("aria-label", language.messages.ui.preview);
     dialog.showModal();
     refresh();
   };
@@ -186,7 +223,7 @@ export function wardrobe(
   };
   dialog.onclose = () => {
     document.body.prepend(canvas);
-    canvas.setAttribute("aria-label", "Cheonri walking test");
+    canvas.setAttribute("aria-label", language.messages.ui.walk);
     editor.finish(saved);
   };
 }

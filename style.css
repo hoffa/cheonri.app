@@ -39,6 +39,10 @@ h1 span {
   text-shadow: none;
 }
 
+h1:lang(ko) span {
+  display: none;
+}
+
 p {
   position: fixed;
   bottom: 5%;
@@ -103,10 +107,30 @@ button:active {
   transform: translateY(1px);
 }
 
-#edit {
+nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   position: fixed;
   right: 18px;
   top: 16px;
+}
+
+select {
+  pointer-events: auto;
+  color: #483629;
+  font:
+    500 15px "Source Sans 3",
+    sans-serif;
+  min-height: 42px;
+  border: 2px solid #583b29;
+  box-shadow: 0 3px #583b29;
+  border-radius: 6px;
+  background: #fff8df;
+  padding: 0 4px;
+}
+
+#edit {
   padding: 0 13px;
   font:
     700 17px "Pixelify Sans",
@@ -470,5 +494,62 @@ footer {
 
   .dyes button {
     min-height: 32px;
+  }
+}
+
+:lang(ko) {
+  word-break: keep-all;
+}
+
+html[lang="ko"] #edit,
+html[lang="ko"] h2 {
+  font-family:
+    "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif;
+}
+
+@media (width <= 440px) {
+  h1 {
+    left: 10px;
+    font-size: 19px;
+  }
+
+  nav {
+    right: 10px;
+    gap: 5px;
+  }
+
+  #edit {
+    padding: 0 8px;
+    font-size: 15px;
+  }
+
+  p {
+    font-size: 14px;
+  }
+}
+
+@media (width < 370px) {
+  #edit svg,
+  h1 span {
+    display: none;
+  }
+}
+
+#portrait.close-up::before {
+  display: none;
+}
+
+@media (width <= 740px) {
+  .tabs button {
+    font-size: 14px;
+  }
+
+  #face .options button {
+    gap: 2px;
+  }
+
+  #face i {
+    width: 12px;
+    height: 12px;
   }
 }

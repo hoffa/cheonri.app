@@ -1,6 +1,13 @@
 import * as T from "three";
 import { modelParts } from "./model-parts.ts";
-import { dyes, initialLook, tones, type Appearance } from "./appearance.ts";
+import {
+  cheeks,
+  lips,
+  dyes,
+  initialLook,
+  tones,
+  type Appearance,
+} from "./appearance.ts";
 
 export function walker(look: Appearance = initialLook) {
   const { body, oval, cloth, surface, smallSphere, bake, dispose } =
@@ -77,20 +84,8 @@ export function walker(look: Appearance = initialLook) {
     }
     oval(head, hair, s * 0.443, 0.049, 0.11, 0.075, 0.207, 0.16);
     oval(head, skin, s * 0.466, -0.104, 0.093, 0.083, 0.092, 0.09);
-    // Keep the eye silhouettes at full detail even at pixel scale.
-    oval(head, hair, s * 0.184, -0.042, 0.451, 0.056, 0.086, 0.043, true);
-    oval(
-      head,
-      0xfe7f7c,
-      s * 0.299,
-      -0.137,
-      0.385,
-      0.077,
-      0.039,
-      0.032,
-    ).rotation.y = s * 0.68;
   }
-  oval(head, 0x8d4743, 0, -0.174, 0.461, 0.054, 0.023, 0.014);
+  addFace(look, head, oval);
   if (look.pin !== "none") {
     for (let i = 0; i < 5; i++) {
       const a = (i * Math.PI * 2) / 5;
@@ -134,18 +129,31 @@ export function walker(look: Appearance = initialLook) {
   cloth("jacket", 0, 1.119, 0, 0.38, 0.284, 0.305);
   const shoe = new T.MeshLambertMaterial({ color: 0x39272a });
   const feet = [-1, 1].map((s) => {
-    cloth("jacket", s * 0.414, 1.036, 0, 0.163, 0.29, 0.199, s * 0.36);
-    oval(
-      body,
-      0xffecbd,
-      s * 0.481,
-      0.871,
-      0.018,
-      0.14,
-      0.078,
-      0.158,
-    ).rotation.z = s * 0.36;
-    oval(body, skin, s * 0.49, 0.826, 0.075, 0.094, 0.104, 0.108);
+    // A continuous sleeve slopes away from the skirt to a narrow wrist.
+    const dye = dyes[look.jacket].color;
+    const sleeve = surface(
+      [
+        [0.101, -0.211, dye],
+        [0.113, -0.16, dye],
+        [0.126, 0.095, dye],
+        [0.115, 0.174, dye],
+        [0.077, 0.224, dye],
+        [0, 0.246, dye],
+      ],
+      "jacket",
+    );
+    const cuff = surface([
+      [0, -0.252, 0xffefcd],
+      [0.102, -0.252, 0xffefcd],
+      [0.104, -0.206, 0xffefcd],
+    ]);
+    for (const piece of [sleeve, cuff]) {
+      piece
+        .scale(1, 1, 1.22)
+        .rotateZ(s * 0.39)
+        .translate(s * 0.42, 1.078, 0);
+    }
+    oval(body, skin, s * 0.532, 0.816, 0.046, 0.072, 0.082, 0.081);
     oval(
       body,
       0xfff5de,
@@ -242,4 +250,78 @@ function addOrnament(
       break;
   }
   return ornament;
+}
+
+function addFace(
+  look: Appearance,
+  head: T.Group,
+  oval: ReturnType<typeof modelParts>["oval"],
+) {
+  const ink = 0x241d2b;
+  for (const s of [-1, 1]) {
+    const x = s * 0.184;
+    switch (look.eyes) {
+      case "round":
+        oval(head, ink, x, -0.042, 0.451, 0.056, 0.086, 0.043, true);
+        break;
+      case "almond":
+        oval(head, ink, x, -0.044, 0.453, 0.076, 0.048, 0.04, true).rotation.z =
+          s * 0.19;
+        break;
+      case "happy":
+        for (const side of [-1, 1]) {
+          oval(
+            head,
+            ink,
+            x + side * 0.032,
+            -0.044,
+            0.461 - side * s * 0.012,
+            0.052,
+            0.017,
+            0.019,
+          ).rotation.z = -side * 0.54;
+        }
+        break;
+    }
+    if (look.brows === "straight") {
+      oval(head, 0x563335, x, 0.083, 0.443, 0.082, 0.019, 0.019).rotation.y =
+        s * 0.37;
+    } else if (look.brows === "arched") {
+      for (const side of [-1, 1]) {
+        oval(
+          head,
+          0x563335,
+          x + side * 0.036,
+          0.085,
+          0.445 - side * s * 0.014,
+          0.051,
+          0.014,
+          0.018,
+        ).rotation.z = -side * 0.31;
+      }
+    }
+    const cheek = cheeks[look.cheeks];
+    if (cheek !== null) {
+      const dot = look.cheeks === "yeonji";
+      oval(
+        head,
+        cheek,
+        s * 0.299,
+        -0.137,
+        0.385,
+        dot ? 0.048 : 0.077,
+        dot ? 0.048 : 0.039,
+        0.032,
+      ).rotation.y = s * 0.68;
+    }
+  }
+  const tint = lips[look.lips];
+  if (tint === null) {
+    oval(head, 0x8d4743, 0, -0.174, 0.461, 0.054, 0.023, 0.014);
+  } else {
+    oval(head, tint, 0, -0.181, 0.462, 0.064, 0.033, 0.019);
+    for (const s of [-1, 1]) {
+      oval(head, tint, s * 0.027, -0.163, 0.462, 0.041, 0.021, 0.017);
+    }
+  }
 }

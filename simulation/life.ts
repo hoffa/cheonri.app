@@ -156,6 +156,9 @@ export function villageLife(
     give,
     end,
     seek,
+    get gifts() {
+      return state.events.length;
+    },
     get talking() {
       return Boolean(speaker);
     },

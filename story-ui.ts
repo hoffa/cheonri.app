@@ -1,6 +1,5 @@
 import type { languagePicker } from "./language";
 import type { Life } from "./simulation/life";
-import { day, minutesPerDay, startTime } from "./simulation/story";
 import type { Direction } from "./walk";
 
 export function storyUI(
@@ -9,7 +8,6 @@ export function storyUI(
   player: Direction,
   save: () => void,
   clear: () => void,
-  visitActor?: (position: Direction) => void,
 ) {
   function element<T extends HTMLElement>(
     selector: string,
@@ -101,46 +99,6 @@ export function storyUI(
       begin();
     }
   });
-  if (visitActor) {
-    const tools = document.querySelector<HTMLDetailsElement>("#playground");
-    if (!tools) {
-      throw new Error("Missing playground");
-    }
-    tools.hidden = false;
-    const jump = (label: string, run: () => void) => {
-      const button = document.createElement("button");
-      button.textContent = label;
-      button.onclick = () => {
-        run();
-        save();
-      };
-      tools.append(button);
-    };
-    for (const actor of life.actors) {
-      for (const visit of actor.person.schedule) {
-        jump(actor.person.name.en + " " + String(visit.hour) + "h", () => {
-          const base = Math.floor(life.minutes / minutesPerDay) * minutesPerDay;
-          let minutes = base + visit.hour * 60;
-          if (minutes < life.minutes) {
-            minutes += minutesPerDay;
-          }
-          life.seek(minutes);
-          visitActor(actor.pose);
-          tools.open = false;
-        });
-      }
-    }
-    jump("Next morning", () => {
-      life.seek(day(life.minutes) * minutesPerDay + startTime);
-      visitActor({ x: 0, z: 0 });
-      tools.open = false;
-    });
-    jump("Reset story", () => {
-      life.reset();
-      visitActor({ x: 0, z: 0 });
-      tools.open = false;
-    });
-  }
   let last = "";
   function update() {
     const lang = language.current;
@@ -166,6 +124,7 @@ export function storyUI(
     if (actor) {
       prompt.textContent =
         language.messages.ui.talk + " · " + actor.person.name[lang];
+      prompt.setAttribute("aria-label", prompt.textContent);
     }
   }
   return update;

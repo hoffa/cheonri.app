@@ -1,3 +1,4 @@
+import { storyPlayground } from "./playground";
 import { village } from "./content/village";
 import { villageLife } from "./simulation/life";
 import { storage } from "./simulation/storage";
@@ -25,7 +26,7 @@ if (music) {
 }
 const canvas = document.querySelector<HTMLCanvasElement>("body > canvas");
 const hint = document.querySelector<HTMLElement>("#hint");
-const dialog = document.querySelector("dialog");
+const dialog = document.querySelector<HTMLDialogElement>("#wardrobe");
 const notice = document.querySelector("output");
 if (!canvas || !notice || !hint || !dialog) {
   throw new Error("Missing walking canvas or control hint");
@@ -54,23 +55,17 @@ const input = controls(
     document.activeElement instanceof HTMLSelectElement,
 );
 const scene = walkingScene(canvas, look, life);
-const updateStory = storyUI(
-  life,
-  language,
-  player,
-  saveStory,
-  input.clear,
-  playground
-    ? (position) => {
-        // Stand on the courtyard side of each authored stop.
-        const distance = Math.hypot(position.x, position.z);
-        const scale = distance > 1.65 ? 1 - 1.65 / distance : 0;
-        player.x = position.x * scale;
-        player.z = position.z * scale;
-        companion = companionTrail(player);
-      }
-    : undefined,
-);
+const updateStory = storyUI(life, language, player, saveStory, input.clear);
+if (playground) {
+  storyPlayground(life, saveStory, (position) => {
+    // Stand on the courtyard side of each authored stop.
+    const distance = Math.hypot(position.x, position.z);
+    const scale = distance > 1.65 ? 1 - 1.65 / distance : 0;
+    player.x = position.x * scale;
+    player.z = position.z * scale;
+    companion = companionTrail(player);
+  });
+}
 // Demo control only. A calendar can drive the same scene API later.
 function demoPicker<T extends string>(
   id: string,

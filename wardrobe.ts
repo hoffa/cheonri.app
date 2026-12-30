@@ -5,6 +5,8 @@ import {
   accessories,
   accents,
   palettes,
+  pets,
+  type PreviewMode,
   eyes,
   brows,
   cheeks,
@@ -24,7 +26,7 @@ import {
 type Editor = {
   save(next: Appearance): void;
   pause(): void;
-  preview(look: Appearance, angle: number, closeUp: boolean): void;
+  preview(look: Appearance, angle: number, mode: PreviewMode): void;
   finish(look: Appearance): void;
 };
 
@@ -50,14 +52,14 @@ export function wardrobe(
   let saved = initial;
   let draft = initial;
   let angle = 0;
-  let closeUp = false;
+  let mode: PreviewMode = "outfit";
   const stage = element("#portrait");
   const updates: (() => void)[] = [];
   function refresh() {
     for (const update of updates) {
       update();
     }
-    editor.preview(draft, angle, closeUp);
+    editor.preview(draft, angle, mode);
   }
   function option<K extends keyof Appearance>(key: K, id: Appearance[K]) {
     const button = document.createElement("button");
@@ -120,6 +122,7 @@ export function wardrobe(
   });
   function choices<
     K extends
+      | "pet"
       | "eyes"
       | "brows"
       | "cheeks"
@@ -148,6 +151,7 @@ export function wardrobe(
       });
     }
   }
+  choices("pet", pets, (t) => t.pet);
   choices("eyes", eyes, (t) => t.eyes);
   choices("brows", brows, (t) => t.brows);
   choices(
@@ -216,12 +220,18 @@ export function wardrobe(
   const pages = dialog.querySelectorAll<HTMLButtonElement>("[aria-controls]");
   for (const tab of pages) {
     tab.onclick = () => {
-      closeUp = tab.getAttribute("aria-controls") === "face";
-      stage.classList.toggle("close-up", closeUp);
-      if (closeUp) {
+      const panel = tab.getAttribute("aria-controls");
+      mode = "outfit";
+      if (panel === "face") {
+        mode = "face";
+      } else if (panel === "companions") {
+        mode = "pet";
+      }
+      stage.classList.toggle("close-up", mode !== "outfit");
+      if (mode !== "outfit") {
         angle = 0;
       }
-      editor.preview(draft, angle, closeUp);
+      editor.preview(draft, angle, mode);
       for (const button of pages) {
         button.setAttribute("aria-pressed", String(tab === button));
         element("#" + String(button.getAttribute("aria-controls"))).hidden =
@@ -232,7 +242,7 @@ export function wardrobe(
   for (const turn of stage.querySelectorAll("button")) {
     turn.onclick = () => {
       angle += (Number(turn.value) * Math.PI) / 4;
-      editor.preview(draft, angle, closeUp);
+      editor.preview(draft, angle, mode);
     };
   }
   element("#edit").onclick = () => {

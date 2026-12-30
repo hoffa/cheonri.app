@@ -43,7 +43,9 @@ export const palettes: Record<Accessory, readonly Accent[]> = {
   pouch: ["indigo", "berry", "jade", "peach", "iris", "gold", "pine", "ink"],
   jangdo: ["ink", "pine", "berry", "ivory", "indigo", "gold"],
 };
-export const eyes = ["round", "almond", "happy"] as const;
+export const pets = ["cream", "black", "tabby"] as const;
+export type PreviewMode = "outfit" | "face" | "pet";
+export const eyes = ["round", "almond", "soft", "happy"] as const;
 export const brows = ["natural", "straight", "arched"] as const;
 export const cheeks = {
   bare: null,
@@ -58,6 +60,7 @@ export const lips = {
   plum: 0x822646,
 };
 export type Appearance = Record<`${Accessory}Color`, Accent> & {
+  pet: (typeof pets)[number];
   eyes: (typeof eyes)[number];
   brows: (typeof brows)[number];
   cheeks: keyof typeof cheeks;
@@ -77,6 +80,7 @@ export type Appearance = Record<`${Accessory}Color`, Accent> & {
 };
 
 export const initialLook: Appearance = {
+  pet: "cream",
   eyes: "round",
   brows: "natural",
   cheeks: "peach",
@@ -125,6 +129,7 @@ export function decodeLook(raw: string | null): Appearance {
           look.skirt = data.bottom;
         }
       }
+      restore("pet", pets);
       restore("eyes", eyes);
       restore("brows", brows);
       restore("cheeks", Object.keys(cheeks) as Appearance["cheeks"][]);

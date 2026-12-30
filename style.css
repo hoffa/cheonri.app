@@ -540,8 +540,13 @@ html[lang="ko"] h2 {
 }
 
 @media (width <= 740px) {
+  .tabs {
+    gap: 3px;
+  }
+
   .tabs button {
-    font-size: 14px;
+    flex: auto;
+    font-size: 13px;
   }
 
   #face .options button {
@@ -593,4 +598,8 @@ html[lang="ko"] h2 {
   #ornament span {
     display: none;
   }
+}
+
+#pet {
+  flex-direction: column;
 }

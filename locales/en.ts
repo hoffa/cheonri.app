@@ -8,7 +8,14 @@ export const en = {
     autumn: "Autumn",
     winter: "Winter",
   },
+  pet: {
+    cream: "Cream Sapsali",
+    black: "Black Sapsali",
+    tabby: "Ginger tabby",
+  },
   ui: {
+    pets: "Pets",
+    companion: "Walking companion",
     season: "Season",
     accent: "Accessory color",
     gold: "Gold",
@@ -41,7 +48,7 @@ export const en = {
     cancel: "Cancel",
     save: "Save look",
   },
-  eyes: { round: "Round", almond: "Almond", happy: "Smiling" },
+  eyes: { round: "Round", almond: "Almond", soft: "Soft", happy: "Smiling" },
   brows: { natural: "Natural", straight: "Straight", arched: "Arched" },
   cheeks: { bare: "Bare", peach: "Peach", rose: "Rose", yeonji: "Yeonji" },
   lips: { bare: "Bare", coral: "Coral", crimson: "Red", plum: "Plum" },
@@ -91,6 +98,7 @@ export const en = {
   },
 };
 type Option =
+  | "pet"
   | "eyes"
   | "brows"
   | "cheeks"

@@ -3,7 +3,10 @@ import type { Messages } from "./en.ts";
 export const ko: Messages = {
   language: "한국어",
   seasons: { spring: "봄", summer: "여름", autumn: "가을", winter: "겨울" },
+  pet: { cream: "황삽살개", black: "흑삽살개", tabby: "치즈 고양이" },
   ui: {
+    pets: "동물",
+    companion: "함께 걸을 친구",
     season: "계절",
     accent: "장신구 색상",
     gold: "금색",
@@ -36,7 +39,12 @@ export const ko: Messages = {
     cancel: "취소",
     save: "저장하기",
   },
-  eyes: { round: "둥근 눈", almond: "긴 눈", happy: "웃는 눈" },
+  eyes: {
+    round: "둥근 눈",
+    almond: "긴 눈",
+    soft: "처진 눈",
+    happy: "웃는 눈",
+  },
   brows: { natural: "자연스럽게", straight: "일자", arched: "초승달" },
   cheeks: { bare: "없음", peach: "복숭아", rose: "장미", yeonji: "연지" },
   lips: { bare: "없음", coral: "산호색", crimson: "다홍색", plum: "자두색" },

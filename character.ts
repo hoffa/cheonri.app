@@ -134,18 +134,31 @@ export function walker(look: Appearance = initialLook) {
   cloth("jacket", 0, 1.119, 0, 0.38, 0.284, 0.305);
   const shoe = new T.MeshLambertMaterial({ color: 0x39272a });
   const feet = [-1, 1].map((s) => {
-    cloth("jacket", s * 0.414, 1.036, 0, 0.163, 0.29, 0.199, s * 0.36);
-    oval(
-      body,
-      0xffecbd,
-      s * 0.481,
-      0.871,
-      0.018,
-      0.14,
-      0.078,
-      0.158,
-    ).rotation.z = s * 0.36;
-    oval(body, skin, s * 0.49, 0.826, 0.075, 0.094, 0.104, 0.108);
+    // A continuous sleeve slopes away from the skirt to a narrow wrist.
+    const dye = dyes[look.jacket].color;
+    const sleeve = surface(
+      [
+        [0.101, -0.211, dye],
+        [0.113, -0.16, dye],
+        [0.126, 0.095, dye],
+        [0.115, 0.174, dye],
+        [0.077, 0.224, dye],
+        [0, 0.246, dye],
+      ],
+      "jacket",
+    );
+    const cuff = surface([
+      [0, -0.252, 0xffefcd],
+      [0.102, -0.252, 0xffefcd],
+      [0.104, -0.206, 0xffefcd],
+    ]);
+    for (const piece of [sleeve, cuff]) {
+      piece
+        .scale(1, 1, 1.22)
+        .rotateZ(s * 0.39)
+        .translate(s * 0.42, 1.078, 0);
+    }
+    oval(body, skin, s * 0.532, 0.816, 0.046, 0.072, 0.082, 0.081);
     oval(
       body,
       0xfff5de,

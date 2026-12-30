@@ -102,13 +102,13 @@ await test("the shoreline blocks movement and the puppy follows the walk around 
       }
     }
   }
-  travel(0, 1, 45);
+  travel(0, 1, 72);
   assert.equal(player.z, Math.min(...pond.map((b) => b.z - b.halfZ)) - 0.5);
-  travel(-1, 0, 30);
-  travel(0, 1, 52);
+  travel(-1, 0, 40);
+  travel(0, 1, 64);
   travel(1, 0, 40);
   travel(0, 0, 25);
-  assert.ok(dog.z > 8);
+  assert.ok(dog.z > Math.max(...pond.map((b) => b.z + b.halfZ)));
   assert.ok(Math.abs(dog.x - player.x + followDistance) < 0.1);
   const distance = dog.distance;
   travel(0, 0, 10);

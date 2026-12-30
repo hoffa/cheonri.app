@@ -1,4 +1,5 @@
 import * as T from "three";
+import { paperTint, type Pane } from "./window-light.ts";
 import { houses, type Style } from "./layout.ts";
 
 import { Model } from "./model.ts";
@@ -101,7 +102,7 @@ function roof(m: Model, style: Style) {
   }
 }
 
-export function houseGeometry(style: Style) {
+export function houseGeometry(style: Style, panes: Pane[] = []) {
   const m = new Model();
   const { width, depth, bays, height } = houses[style];
   const w = width / 2;
@@ -205,7 +206,19 @@ export function houseGeometry(style: Style) {
   }
   const wood = 0x623727;
   const beam = 0x905331;
-  const paper = 0xffdfaa;
+  function windowPane(
+    x: number,
+    y: number,
+    z: number,
+    paneWidth: number,
+    paneHeight: number,
+    paneDepth: number,
+    warmth: number,
+  ) {
+    const start = m.colors.length / 3;
+    m.add(x, y, z, paneWidth, paneHeight, paneDepth, paperTint);
+    panes.push({ start, count: m.colors.length / 3 - start, warmth });
+  }
   m.add(0, 0.15, 0, width, 0.3, depth, 0x968978);
   m.add(0, 0.35, 0, width, 0.14, depth, beam);
   m.add(
@@ -230,7 +243,15 @@ export function houseGeometry(style: Style) {
     for (const side of [-1, 1]) {
       const windowZ = (side * (d - 0.1)) / 2;
       m.add(s * w, 1.61, windowZ, 0.07, 1.09, 1.16, wood);
-      m.add(s * (w + 0.05), 1.61, windowZ, 0.05, 0.91, 1, paper);
+      windowPane(
+        s * (w + 0.05),
+        1.61,
+        windowZ,
+        0.05,
+        0.91,
+        1,
+        side > 0 ? 0.6 : 0.28,
+      );
       for (let j = -1; j <= 1; j++) {
         m.add(
           s * (w + 0.09),
@@ -267,7 +288,15 @@ export function houseGeometry(style: Style) {
       const h = tall ? height - 1.1 : 1.06;
       const y = height - 0.64 - h / 2;
       m.add(center, y, face, span - 0.21, h + 0.18, 0.11, wood);
-      m.add(center, y, face + s * 0.065, span - 0.36, h, 0.06, paper);
+      windowPane(
+        center,
+        y,
+        face + s * 0.065,
+        span - 0.36,
+        h,
+        0.06,
+        tall ? 1 : 0.35 + (i % 2) * 0.17,
+      );
       for (let k = -2; k <= 2; k++) {
         m.add(
           center + (k * (span - 0.36)) / 6,

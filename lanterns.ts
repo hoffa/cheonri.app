@@ -1,6 +1,6 @@
 import { elevation } from "./crossings.ts";
 import * as T from "three";
-import { furnishings } from "./layout.ts";
+import { furnishings, sites, houses } from "./layout.ts";
 import { Model } from "./model.ts";
 import { minutesPerDay } from "./simulation/story.ts";
 import type { createWalker } from "./walk.ts";
@@ -25,6 +25,15 @@ function handLamp() {
 // A single transparent batch for soft pools and camera-facing paper glows.
 export function lanterns(scene: T.Scene, camera: T.Camera) {
   const posts = furnishings.filter((f) => f.kind === "lantern");
+  const entrances = sites
+    .filter((s) => s.style === "choga" || s.style === "giwa")
+    .map((s) => {
+      const offset = houses[s.style].depth / 2 + 0.65;
+      return {
+        x: s.x + Math.sin(s.yaw) * offset,
+        z: s.z + Math.cos(s.yaw) * offset,
+      };
+    });
   const paper = handLamp();
   const tile = document.createElement("canvas");
   tile.width = 64;
@@ -47,14 +56,14 @@ export function lanterns(scene: T.Scene, camera: T.Camera) {
       depthWrite: false,
       blending: T.AdditiveBlending,
     }),
-    2 * (posts.length + 1),
+    2 * (posts.length + 1) + entrances.length,
   );
   glow.frustumCulled = false;
   glow.renderOrder = 2;
   scene.add(paper, glow);
   const stamp = new T.Object3D();
   const tint = new T.Color();
-  function add(x: number, y: number, z: number, amount: number, base = 0) {
+  function pool(x: number, z: number, amount: number, base: number) {
     stamp.position.set(x, base + 0.025, z);
     stamp.rotation.set(-Math.PI / 2, 0, 0);
     stamp.scale.setScalar(6.1);
@@ -64,6 +73,9 @@ export function lanterns(scene: T.Scene, camera: T.Camera) {
       glow.count++,
       tint.set(0xffad49).multiplyScalar(amount * 0.15),
     );
+  }
+  function add(x: number, y: number, z: number, amount: number, base = 0) {
+    pool(x, z, amount, base);
     stamp.position.y = base + y;
     stamp.quaternion.copy(camera.quaternion);
     // Keep the luminous paper just in front of the opaque lantern housing.
@@ -78,11 +90,10 @@ export function lanterns(scene: T.Scene, camera: T.Camera) {
   }
   return (
     player: ReturnType<typeof createWalker>,
-    minutes: number,
+    strength: number,
     held: boolean,
     dining: boolean,
   ) => {
-    const strength = lamplight(minutes);
     paper.visible = held || dining;
     glow.visible = held || strength > 0;
     if (!glow.visible) {
@@ -99,11 +110,19 @@ export function lanterns(scene: T.Scene, camera: T.Camera) {
       add(paper.position.x, 0.415, paper.position.z, 0.35 + 0.65 * strength);
     }
     if (strength > 0) {
+      const ground = -elevation(player);
+      for (const door of entrances) {
+        const x = door.x - player.x;
+        const z = door.z - player.z;
+        if (x * x + z * z < 900) {
+          pool(x, z, strength * 1.95, ground);
+        }
+      }
       for (const post of posts) {
         const x = post.x - player.x;
         const z = post.z - player.z;
         if (x * x + z * z < 900) {
-          add(x, 1.59, z, strength, -elevation(player));
+          add(x, 1.59, z, strength, ground);
         }
       }
     }

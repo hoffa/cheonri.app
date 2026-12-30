@@ -1,4 +1,6 @@
+import { riverDetail, understory } from "./ground-detail.ts";
 import { road, roadTiles, crossings, elevation } from "./crossings.ts";
+import { windowLight, type Pane } from "./window-light";
 import { bridgeGeometry } from "./bridge.ts";
 import { visibleMotion } from "./motion";
 import { occlusionFade } from "./visibility";
@@ -113,55 +115,12 @@ function yardTexture(season: Season, center: number) {
   }
   paintPond(c, season);
   for (const river of crossings) {
-    const left = river.x - river.span / 2;
-    const top = river.z - river.bankLength / 2;
-    c.fillStyle = season === "winter" ? "#84afb3" : "#438a89";
-    c.fillRect(left, top, river.span, river.bankLength);
-    for (const side of [-1, 1]) {
-      const bank = river.x + (side * river.span) / 2;
-      for (let i = 0; i < river.bankLength * 2; i++) {
-        const z = top + i / 2;
-        c.fillStyle = "#73af9c";
-        c.fillRect(bank - side * 1.7, z, side * (1.7 + rand() * 0.65), 0.51);
-        c.fillStyle = i % 3 ? "#887f72" : "#ada08a";
-        c.fillRect(bank - 0.42, z, 0.6 + rand() * 0.4, 0.48);
-      }
-    }
-    for (let i = 0; i < 290; i++) {
-      c.fillStyle = i % 4 === 0 ? "#cde2c6" : "#66a9a4";
-      c.fillRect(
-        left + 1 + rand() * (river.span - 2),
-        top + rand() * (river.bankLength - 1),
-        0.07,
-        0.15 + rand() * 0.46,
-      );
-    }
-    c.fillStyle = "#17383475";
-    c.fillRect(
-      left,
-      river.z - river.width / 2 - 0.45,
-      river.span,
-      river.width + 0.5,
-    );
+    riverDetail(c, river, season, rand);
   }
-  for (const t of trees) {
-    c.save();
-    c.translate(t.x, t.z);
-    c.scale(t.scale, t.scale);
-    c.fillStyle = "#35452644";
-    c.beginPath();
-    c.ellipse(0.25, -0.23, 1.54, 1.15, 0, 0, 2 * Math.PI);
-    c.fill();
-    for (let i = 0; i < 38; i++) {
-      c.fillStyle = t.species === "plum" ? palette.litter : "#5a793f";
-      c.fillRect(
-        1.65 * Math.cos(i * 4.3),
-        1.34 * Math.sin(i * 3.44),
-        0.11,
-        0.09,
-      );
+  for (const tree of trees) {
+    if (Math.abs(tree.x - center) < width / 2 + 3 * tree.scale) {
+      understory(c, tree, season);
     }
-    c.restore();
   }
   const texture = new T.CanvasTexture(tile);
   texture.colorSpace = T.SRGBColorSpace;
@@ -223,9 +182,15 @@ export function courtyard() {
     placeStatic(new T.Mesh(fixtureGeometry(placements), solid));
   }
   const forest = grove(group, solid);
+  const windows: ReturnType<typeof windowLight>[] = [];
   const buildings = sites.map((site) => {
     if (!models.has(site.style)) {
-      models.set(site.style, houseGeometry(site.style));
+      const panes: Pane[] = [];
+      const geometry = houseGeometry(site.style, panes);
+      models.set(site.style, geometry);
+      if (panes.length) {
+        windows.push(windowLight(geometry, panes));
+      }
     }
     const mesh = new T.Mesh(models.get(site.style), solid);
     mesh.position.set(site.x, 0, site.z);
@@ -327,6 +292,11 @@ export function courtyard() {
   }
   return {
     visibleMotion: visibleMotion(frustum),
+    lightWindows(strength: number) {
+      for (const update of windows) {
+        update(strength);
+      }
+    },
     pathTint,
     setSeason,
     group,

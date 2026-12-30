@@ -4,6 +4,12 @@
 
 Explore a village, a forest road and a riverside school. Use WASD or the arrow keys to walk and drag horizontally with the mouse to rotate. On touchscreens, drag with one finger to walk and two to rotate. Walking follows the camera. Reload to reset your position.
 
+## Dialogue
+
+Tap **Talk** or press **E** near a villager. Choose Slow, Normal, Fast or Instant beside the speaker’s name. The game remembers your choice on this device. The playground saves its own preference. Reduced motion defaults to Instant.
+
+Tap the dialogue or press **Space**, **Enter** or **E** to reveal the rest of a sentence. A separate tap chooses a reply. Timed pottery instructions appear immediately.
+
 ## Work and travel
 
 Ask Mother **Who needs help on the road?** Follow the lane east to Yeon just past the kiln. At the paper yard, sort sheets between 07:00 and 17:00 for two coins and an hour of game time. Carry paper to Yun at the seodang for five coins, then bring practice sheets back to Yeon for three. Each job pays once per game day. A parcel stays with you overnight.

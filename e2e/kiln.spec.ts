@@ -1,5 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
+test.use({ reducedMotion: "reduce" });
+
 function inputs(page: Page, touch: boolean) {
   const hit = async (name: string | RegExp) => {
     const button = page.getByRole("button", { name, exact: true });
@@ -14,6 +16,9 @@ function inputs(page: Page, touch: boolean) {
     const now = await page.evaluate(() => Date.now());
     await page.clock.pauseAt(new Date(now + 2000));
     await hit("Shape a bowl");
+    await expect(page.locator("#wheel button")).toHaveAccessibleDescription(
+      /jade band.*collapse the clay/,
+    );
     for (const [i, ms] of [710, 580, 490].entries()) {
       const button = page.locator("#wheel button");
       await expect(button).toContainText(String(i + 1) + " / 3");

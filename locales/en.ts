@@ -1,3 +1,4 @@
+import type { Pace } from "../dialogue-pace.ts";
 import type { Season } from "../seasons.ts";
 import type { Appearance, Dye, Pattern } from "../appearance.ts";
 export const en = {
@@ -24,7 +25,15 @@ export const en = {
     fine: "Fine pixels",
     native: "Pixels off",
   },
+  speeds: {
+    slow: "Text · Slow",
+    normal: "Text · Normal",
+    fast: "Text · Fast",
+    instant: "Text · Instant",
+  },
   ui: {
+    textSpeed: "Dialogue speed",
+    reveal: "Show full line",
     talk: "Talk",
     more: "Keep talking",
     give: "Give",
@@ -141,6 +150,7 @@ type Option =
   | "pin"
   | "hat";
 export type Messages = Pick<typeof en, "language" | "ui" | "parts"> & {
+  speeds: Record<Pace, string>;
   seasons: Record<Season, string>;
   resolutions: Record<keyof typeof en.resolutions, string>;
   dyes: Record<Dye, string>;

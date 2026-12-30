@@ -774,6 +774,10 @@ html[lang="ko"] h2 {
 }
 
 #line {
+  position: relative;
+  padding-right: 40px;
+  min-height: 42px;
+  user-select: none;
   margin: 15px 0;
   font-size: 18px;
   line-height: 1.32;
@@ -958,4 +962,50 @@ body:has(dialog[open]) #feed {
 body:has(dialog[open]) #road,
 body:has(#road:not([hidden])) #hint {
   display: none;
+}
+
+.dialogue-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: space-between;
+}
+
+#text-speed {
+  font-size: 14px;
+  min-height: 34px;
+  border: 1px solid #c8ab7b;
+  box-shadow: none;
+  background-color: #fff8e6;
+}
+
+/* Reserve the entire sentence so the box and line breaks stay still. */
+#spoken::after {
+  content: attr(data-rest);
+  visibility: hidden;
+}
+
+#reveal {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 40px;
+  background: transparent;
+  border: 0;
+  color: #276452;
+  font-size: 20px;
+}
+
+#reveal[hidden],
+#conversation:has(#wheel:not([hidden])) #text-speed {
+  display: none;
+}
+
+#responses[inert] {
+  opacity: 0.42;
+}
+
+#conversation:has(#responses[inert]) #line {
+  cursor: pointer;
 }

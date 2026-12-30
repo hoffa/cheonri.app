@@ -1,0 +1,40 @@
+{
+  "name": "cheonri",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && npm run bundle",
+    "test": "node --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings=0 && stylelint \"**/*.css\" --ignore-path .prettierignore --max-warnings 0",
+    "format:check": "prettier --check .",
+    "test:e2e": "playwright test",
+    "check": "npm run format:check && npm run lint && npm test && npm run build && npm run test:e2e",
+    "bundle": "vite build",
+    "fix": "eslint . --fix && stylelint \"**/*.css\" --ignore-path .prettierignore --fix && prettier --write .",
+    "review": "node review/compare.ts"
+  },
+  "dependencies": {
+    "@fontsource/pixelify-sans": "^6.0.0",
+    "@fontsource/source-sans-3": "^6.0.1",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "@types/pngjs": "6.0.5",
+    "@types/three": "^0.180.0",
+    "@webgpu/types": "0.1.74",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "pngjs": "7.0.0",
+    "prettier": "3.10.3",
+    "stylelint": "18.3.0",
+    "stylelint-config-standard": "41.1.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "8.79.0",
+    "vite": "^7.3.1"
+  }
+}

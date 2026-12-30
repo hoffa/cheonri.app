@@ -1,0 +1,85 @@
+import { renderBudgets } from "./render-budgets.ts";
+import { houseGeometry } from "../hanok.ts";
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { fixedRate, frameClock } from "../clock.ts";
+import { walk, createWalker } from "../walk.ts";
+import { houses, sites } from "../layout.ts";
+
+await test("world ticks independently at idle, active and high display rates", () => {
+  for (const fps of [20, 30, 60, 120]) {
+    let ticks = 0;
+    const tick = fixedRate(10, () => ticks++);
+    for (let i = 0; i < fps; i++) {
+      tick(1 / fps);
+    }
+    assert.equal(ticks, 10);
+  }
+});
+await test("render cap changes promptly and stalls cannot fast-forward the world", () => {
+  const frame = frameClock();
+  let idle = 0;
+  let active = 0;
+  for (let i = 0; i < 120; i++) {
+    if (frame((i * 1000) / 120, 20) !== undefined) {
+      idle++;
+    }
+  }
+  for (let i = 120; i < 240; i++) {
+    if (frame((i * 1000) / 120, 60) !== undefined) {
+      active++;
+    }
+  }
+  assert.equal(idle, 20);
+  assert.equal(active, 60);
+  assert.equal(frame(30000, 60), 0.1);
+});
+await test("walk up to each wall, slide along it, and count only real steps", () => {
+  for (const site of sites) {
+    for (const sign of [-1, 1]) {
+      const p = createWalker();
+      p.x = site.x + sign * (site.halfX + 1);
+      p.z = site.z;
+      for (let i = 0; i < 30; i++) {
+        walk(p, { x: -sign, z: 0 }, 1 / 60, 0, sites);
+      }
+      assert.ok(Math.abs(p.x - site.x) > site.halfX);
+      const before = { ...p };
+      assert.equal(walk(p, { x: -sign, z: 0 }, 0.1, 0, sites), false);
+      assert.equal(p.distance, before.distance);
+      walk(p, { x: -sign, z: 1 }, 0.1, 0, sites);
+      assert.equal(p.x, before.x);
+      assert.ok(p.z > before.z);
+    }
+  }
+});
+
+await test("the north house blocks a direct approach but leaves a way around", () => {
+  const p = createWalker();
+  assert.ok(sites[0]);
+  const step = (x: number, z: number, count: number) => {
+    for (let i = 0; i < count; i++) {
+      walk(p, { x, z }, 0.05, 0, sites);
+    }
+  };
+  step(0, -1, 60);
+  assert.ok(p.z > sites[0].z && p.z < -1);
+  step(1, 0, 27);
+  step(0, -1, 40);
+  assert.ok(p.z < sites[0].z - sites[0].halfZ);
+});
+
+await test("each house style makes a single colored mesh within its triangle budget", () => {
+  for (const style of new Set(sites.map((s) => s.style))) {
+    const model = houseGeometry(style);
+    const { position, color } = model.attributes;
+    assert.ok(position && color);
+    assert.ok(position.count / 3 < renderBudgets.houseTriangles);
+    assert.equal(color.count, position.count);
+    assert.ok(position.array.every(Number.isFinite));
+    model.computeBoundingBox();
+    assert.ok(model.boundingBox);
+    assert.ok(model.boundingBox.max.y > houses[style].height);
+    assert.ok(model.boundingBox.max.x > houses[style].width / 2);
+  }
+});

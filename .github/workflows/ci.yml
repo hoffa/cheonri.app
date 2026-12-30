@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+  merge_group:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cheonri-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Cheonri CI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run bundle
+      - name: Check committed Pages output and domain
+        run: |
+          cmp public/CNAME docs/CNAME
+          git diff --exit-code -- docs
+          test -z "$(git ls-files --others --exclude-standard -- docs)" || {
+            git status --short -- docs
+            echo 'Run npm run build and commit all of docs/'
+            exit 1
+          }
+      - name: Install Chromium with dependencies
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Test the production game on desktop and touch
+        run: npm run test:e2e
+      - name: Compare the courtyard with the PR base
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: npm run review -- "$BASE_SHA"
+      - name: Save visual comparisons and performance report
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: courtyard-review
+          path: test-results/review/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Save browser diagnostics
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: browser-failure
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7

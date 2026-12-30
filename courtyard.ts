@@ -1,0 +1,170 @@
+import * as T from "three";
+import { houseGeometry } from "./hanok";
+import { sites, houses, flues, type Style } from "./layout";
+import type { Direction } from "./walk";
+
+function yard() {
+  const tile = document.createElement("canvas");
+  tile.height = 384;
+  tile.width = 384;
+  const c = tile.getContext("2d");
+  if (!c) {
+    throw new Error("Canvas 2D is unavailable");
+  }
+  let seed = 21;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  c.translate(192, 192);
+  c.scale(16, 16);
+  c.fillStyle = "#d8b784";
+  c.beginPath();
+  c.ellipse(0, -0.5, 7.44, 5.54, 0, 0, Math.PI * 2);
+  c.fill();
+  for (let i = 0; i < 1400; i++) {
+    const a = rand() * Math.PI * 2;
+    c.fillRect(
+      7.1 * Math.cos(a) + rand() * 0.7 - 0.35,
+      5.2 * Math.sin(a) + rand() * 0.5 - 0.75,
+      0.24,
+      0.21,
+    );
+  }
+  c.globalCompositeOperation = "source-atop";
+  for (let i = 0; i < 3500; i++) {
+    c.fillStyle = i % 2 ? "#eed2a054" : "#9165453a";
+    c.fillRect(rand() * 16 - 8, rand() * 13 - 7, rand() * 0.22 + 0.07, 0.081);
+  }
+  c.globalCompositeOperation = "source-over";
+  for (const b of sites) {
+    c.fillStyle = "#3e2a2144";
+    c.fillRect(
+      b.x - b.halfX - 0.22,
+      b.z - b.halfZ - 0.92,
+      b.halfX * 2 + 1.1,
+      b.halfZ * 2 + 1.34,
+    );
+  }
+  // Worn stepping stones leading up to each veranda.
+  for (const b of sites) {
+    c.save();
+    c.translate(b.x, b.z);
+    c.rotate(-b.yaw);
+    for (let j = 0; j < 3; j++) {
+      const z = houses[b.style].depth / 2 + 0.72 + j * 0.57;
+      const x = j % 2 ? 0.16 : -0.11;
+      c.fillStyle = "#9f8666";
+      c.fillRect(x - 0.49, z, 0.98, 0.45);
+      c.fillStyle = j % 2 ? "#c3ad8f" : "#cebaa1";
+      c.fillRect(x - 0.49, z - 0.06, 0.98, 0.42);
+      c.fillStyle = "#e0c8a5";
+      c.fillRect(x - 0.4, z, 0.49, 0.06);
+    }
+    c.restore();
+  }
+  const texture = new T.CanvasTexture(tile);
+  texture.colorSpace = T.SRGBColorSpace;
+  texture.minFilter = T.NearestFilter;
+  texture.magFilter = T.NearestFilter;
+  const patch = new T.Mesh(
+    new T.PlaneGeometry(24, 24),
+    new T.MeshBasicMaterial({
+      map: texture,
+      transparent: true,
+      depthWrite: false,
+    }),
+  );
+  patch.rotation.x = -Math.PI / 2;
+  patch.position.y = 0.005;
+  patch.renderOrder = -1;
+  return patch;
+}
+
+export function courtyard() {
+  const group = new T.Group();
+  group.add(yard());
+  const models = new Map<Style, T.BufferGeometry>();
+  const solid = new T.MeshLambertMaterial({ vertexColors: true });
+  const cutaway = new T.MeshLambertMaterial({
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.105,
+    depthWrite: false,
+  });
+  const buildings = sites.map((site) => {
+    if (!models.has(site.style)) {
+      models.set(site.style, houseGeometry(site.style));
+    }
+    const mesh = new T.Mesh(models.get(site.style), solid);
+    mesh.position.set(site.x, 0, site.z);
+    mesh.rotation.y = site.yaw;
+    group.add(mesh);
+    const bounds = new T.Box3();
+    mesh.geometry.computeBoundingBox();
+    mesh.updateMatrix();
+    if (!mesh.geometry.boundingBox) {
+      throw new Error("Missing house bounds");
+    }
+    bounds.copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrix);
+    return { mesh, site, bounds };
+  });
+  // Short stone flues beside each cottage, with one shared set of smoke puffs.
+  const chimney = new T.BoxGeometry(0.46, 1.69, 0.46);
+  const brick = new T.MeshLambertMaterial({ color: 0x745b4c });
+  const stacks = flues.map((f) => {
+    const part = new T.Mesh(chimney, brick);
+    part.position.set(f.x, 0.845, f.z);
+    group.add(part);
+    return part;
+  });
+  const puffs = new T.InstancedMesh(
+    new T.IcosahedronGeometry(1),
+    new T.MeshBasicMaterial({
+      color: 0xfff5e5,
+      transparent: true,
+      opacity: 0.36,
+      depthWrite: false,
+    }),
+    stacks.length * 5,
+  );
+  group.add(puffs);
+  const puff = new T.Object3D();
+  let time = 0;
+  function updateAmbient(dt: number) {
+    time += dt;
+    stacks.forEach(({ position }, i) => {
+      for (let j = 0; j < 5; j++) {
+        const age = (time * 0.275 + i * 0.37 + j * 0.2) % 1;
+        puff.position.set(
+          position.x + age * age * 1.36,
+          1.73 + age * 2.91,
+          position.z + age * 0.24 * Math.sin(time + i + age * 4),
+        );
+        puff.scale.setScalar(0.066 + 0.224 * Math.sin(Math.PI * age));
+        puff.updateMatrix();
+        puffs.setMatrixAt(i * 5 + j, puff.matrix);
+      }
+    });
+    puffs.instanceMatrix.needsUpdate = true;
+  }
+  updateAmbient(0);
+  puffs.computeBoundingSphere();
+  if (puffs.boundingSphere) {
+    puffs.boundingSphere.radius += 4;
+  }
+  const sight = new T.Ray();
+  const hit = new T.Vector3();
+  function place(player: Direction, camera: T.Camera) {
+    group.position.set(-player.x, 0, -player.z);
+    sight.origin.set(player.x, 1.08, player.z);
+    camera.getWorldDirection(sight.direction).negate();
+    for (const { mesh, bounds, site } of buildings) {
+      // A roof overhang may include the player even when the house is behind them.
+      const inFront =
+        (site.x - player.x) * sight.direction.x +
+          (site.z - player.z) * sight.direction.z >
+        0;
+      mesh.material =
+        inFront && sight.intersectBox(bounds, hit) ? cutaway : solid;
+    }
+  }
+  return { group, place, updateAmbient };
+}

@@ -1,0 +1,46 @@
+# Cheonri · 천리
+
+[cheonri.app](https://cheonri.app) · [Design notes](DESIGN.md)
+
+Walk around a courtyard with a tiled house and two thatched cottages. Use WASD or the arrow keys to walk and drag horizontally with the mouse to rotate. On touchscreens, drag with one finger to walk and two to rotate. Walking follows the camera. Reload to reset.
+
+## Extending the courtyard
+
+Add a house in `layout.ts` using `house(style, x, z, turns)`. Each turn is 90 degrees. The style determines the footprint, wall height and number of bays. The courtyard reuses the geometry built in `hanok.ts` for each style. The same layout drives collision, paving, flues and camera cutaways.
+
+The visible page targets 60 FPS during movement and camera rotation and 20 FPS at rest. Use `fixedRate` in `clock.ts` for independent tasks such as the 10 Hz smoke animation. Hidden tabs pause and resume without simulating the time away.
+
+## Development
+
+With Node 24, run `npm ci` and `npm run dev`. Run `npm test` for movement checks and `npm run build` to type-check and regenerate `docs/`. GitHub Pages serves that folder from `main`. Vite copies the domain from `public/CNAME` during every build.
+
+The [Lotus Court prototype](https://github.com/hoffa/cheonri.app/tree/f54ae6ef9000f72ebfec82bd674fd3975f121211) remains in Git history.
+
+## Pull request checks
+
+Require **Cheonri CI** from GitHub Actions on `main`. The workflow checks pull requests, merge groups and pushes to main. It uses read-only repository permissions and cancels superseded runs on the same PR.
+
+Use Node 24. To reproduce the checks locally, run these commands from a clean checkout.
+
+```sh
+npm ci
+npx playwright install --with-deps --only-shell chromium
+npm run check
+git status --short -- docs
+```
+
+Use `CHROMIUM_PATH=/usr/bin/chromium npm run check` to test with a system Chromium instead. Commit the generated output under `docs/` whenever a build changes it. CI rebuilds from the lockfile and rejects missing, modified or extra Pages files.
+
+- Prettier checks formatting. ESLint uses strict type-aware rules, and Stylelint checks CSS. Warnings fail the build.
+- TypeScript checks the game, tests and TypeScript configuration files. Node tests cover movement, timing, collision and geometry budgets.
+- Playwright runs the production build in Chromium with desktop and emulated touch input. It checks the rendered WebGL pixels, movement and camera response, console errors and HTTP errors. Failure traces and screenshots are retained for seven days. Inspect a downloaded trace with `npx playwright show-trace path/to/trace.zip`.
+
+Run `npm run fix` to apply available lint fixes and format the project. Use braces for every branch and loop, one declaration per statement and simple conditionals without nested ternaries.
+
+### Visual and performance review
+
+On pull requests, the Actions summary compares the built game with the base commit’s published files in `docs/`. Download **courtyard-review** within 14 days for desktop and phone screenshots, red pixel differences and the report. Locally, run `git fetch origin main`, `npm run build` and `npm run review -- origin/main`. Results go to `test-results/review/`. Substitute a commit ID to explore another baseline.
+
+The report measures compressed JavaScript size, opening draw calls and triangles, then median and 95th percentile intervals over 40 frames of scripted walking after warmup. Chromium uses software WebGL. Frame pacing and runner load affect these numbers. Repeat surprising results and verify on real hardware.
+
+CI requires the comparison to run. Differences are informational. Each merge becomes the reference for subsequent comparisons. Review the explicit limits in `tests/render-budgets.ts` when the design changes and explain any revisions in the PR.

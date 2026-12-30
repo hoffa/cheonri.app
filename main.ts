@@ -124,12 +124,13 @@ const ambient = fixedRate(10, scene.updateAmbient);
 let clock = frameClock();
 let time = 0;
 let lastYaw = 0;
+let sceneMoving = false;
 let request = 0;
 function frame(now: number) {
   request = requestAnimationFrame(frame);
   const { direction, yaw } = input.read();
   const active = direction.x !== 0 || direction.z !== 0 || yaw !== lastYaw;
-  const dt = clock(now, active ? 60 : 20);
+  const dt = clock(now, active || sceneMoving ? 60 : 20);
   if (dt === undefined) {
     return;
   }
@@ -145,7 +146,7 @@ function frame(now: number) {
   }
   ambient(dt);
   time += dt;
-  scene.draw(player, moving, yaw, time, dt, companion.follower);
+  sceneMoving = scene.draw(player, moving, yaw, time, dt, companion.follower);
 }
 function resume() {
   cancelAnimationFrame(request);

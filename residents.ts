@@ -1,3 +1,4 @@
+import { turn } from "./motion";
 import type { Visit } from "./simulation/story";
 import { wheelTop } from "./furnishings";
 import { kiln } from "./layout";
@@ -56,7 +57,8 @@ export function residents(group: T.Group, life: Life, shadow: T.Mesh) {
     let wearing = actor.look;
     let model = walker(wearing);
     root.add(shadow.clone(), model.body);
-    return (time: number) => {
+    let heading = actor.pose.facing;
+    return (time: number, dt: number) => {
       if (wearing !== actor.look) {
         model.body.removeFromParent();
         model.dispose();
@@ -80,11 +82,16 @@ export function residents(group: T.Group, life: Life, shadow: T.Mesh) {
         time,
         seated ? "supper" : task,
       );
+      const body = model.body;
+      heading = life.dining
+        ? body.rotation.y
+        : turn(heading, body.rotation.y, dt);
+      body.rotation.y = heading;
     };
   });
-  return (time: number) => {
+  return (time: number, dt: number) => {
     for (const view of views) {
-      view(time);
+      view(time, dt);
     }
   };
 }

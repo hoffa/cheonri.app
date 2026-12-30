@@ -1,3 +1,4 @@
+import { visibleMotion } from "./motion";
 import { occlusionFade } from "./visibility";
 import { breeze } from "./breeze";
 import { fixtureGeometry } from "./furnishings";
@@ -279,6 +280,7 @@ export function courtyard() {
     wind.change(season, time);
   }
   return {
+    visibleMotion: visibleMotion(frustum),
     pathTint: patch.material.color,
     setSeason,
     group,

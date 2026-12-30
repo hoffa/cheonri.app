@@ -8,7 +8,7 @@ Walk around a courtyard with a tiled house and two thatched cottages. Use WASD o
 
 Add a house in `layout.ts` using `house(style, x, z, turns)`. Each turn is 90 degrees. The style determines the footprint, wall height and number of bays. The courtyard reuses the geometry built in `hanok.ts` for each style. The same layout drives collision, paving, flues and camera cutaways.
 
-The visible page targets 60 FPS during movement and camera rotation and 20 FPS at rest. Use `fixedRate` in `clock.ts` for independent tasks such as the 10 Hz smoke animation. Hidden tabs pause and resume without simulating the time away.
+The visible page targets 60 FPS while the player, camera or a visible resident moves and 20 FPS during quiet scenes. Distant walkers outside the view keep following their schedules at the quiet rate. Use `fixedRate` in `clock.ts` for independent tasks such as the 10 Hz smoke animation. Hidden tabs pause and resume without simulating the time away.
 
 ## Development
 

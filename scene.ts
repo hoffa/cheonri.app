@@ -249,7 +249,7 @@ export function walkingScene(
     showBowl(life.inventory.displayed);
     illuminate(life.minutes, current === "winter", life.dining);
     lights(player, life.minutes, carrying, life.dining);
-    drawResidents(time);
+    drawResidents(time, dt);
     animateWalker(
       model,
       player,
@@ -258,6 +258,14 @@ export function walkingScene(
       life.dining ? "supper" : undefined,
     );
     renderer.render(scene, camera);
+    // Reuse this frame's culling data instead of scanning on skipped frames.
+    if (framing !== target || camera.zoom !== zoom) {
+      return true;
+    }
+    return (
+      !life.talking &&
+      life.actors.some((actor) => yard.visibleMotion(actor.pose, actor.moving))
+    );
   }
   let current: Season = "spring";
   function setSeason(next: Season) {

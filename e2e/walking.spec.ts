@@ -244,7 +244,7 @@ test("Korean labels and language preference follow the player across reloads", a
   await page.getByRole("button", { name: "바지", exact: true }).click();
   await page.getByRole("button", { name: "바지 · 먹색" }).click();
   await page.getByRole("button", { name: "장신구" }).click();
-  await page.getByRole("button", { name: "복주머니" }).click();
+  await page.getByRole("button", { name: "복주머니", exact: true }).click();
   await page.getByRole("button", { name: "저장하기" }).click();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "ko");
@@ -255,7 +255,7 @@ test("Korean labels and language preference follow the player across reloads", a
   ).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Items" }).click();
   await expect(
-    page.getByRole("button", { name: "Bokjumeoni" }),
+    page.getByRole("button", { name: "Bokjumeoni", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
 });
 

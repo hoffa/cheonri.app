@@ -1,9 +1,10 @@
+import { fixtureGeometry } from "./furnishings";
 import { scenery, type Season } from "./seasons";
 import { grove } from "./trees";
 import { paintPond, bankGeometry } from "./pond";
 import * as T from "three";
 import { houseGeometry } from "./hanok";
-import { sites, houses, flues, trees, type Style } from "./layout";
+import { furnishings, sites, houses, flues, trees, type Style } from "./layout";
 import type { Direction } from "./walk";
 
 const extent = 36;
@@ -54,13 +55,14 @@ function yardTexture(season: Season) {
     c.fillRect(rand() * 24 - 12, rand() * 20 - 9, rand() * 0.22 + 0.07, 0.081);
   }
   c.globalCompositeOperation = "source-over";
-  for (const b of sites) {
+  for (const b of [...sites, ...furnishings]) {
+    const scale = "kind" in b ? 0.32 : 1;
     c.fillStyle = "#3e2a2144";
     c.fillRect(
-      b.x - b.halfX - 0.22,
-      b.z - b.halfZ - 0.92,
-      b.halfX * 2 + 1.1,
-      b.halfZ * 2 + 1.34,
+      b.x - b.halfX - 0.22 * scale,
+      b.z - b.halfZ - 0.92 * scale,
+      b.halfX * 2 + 1.1 * scale,
+      b.halfZ * 2 + 1.34 * scale,
     );
   }
   // Worn stepping stones leading up to each veranda.
@@ -136,6 +138,7 @@ export function courtyard() {
   const models = new Map<Style, T.BufferGeometry>();
   const solid = new T.MeshLambertMaterial({ vertexColors: true });
   group.add(new T.Mesh(bankGeometry(), solid));
+  group.add(new T.Mesh(fixtureGeometry(), solid));
   const cutaway = new T.MeshLambertMaterial({
     vertexColors: true,
     transparent: true,

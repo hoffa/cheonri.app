@@ -77,4 +77,30 @@ export const trees = [
   tree("pine", 7.55, 11.7, 1.13, 1.67),
   tree("pine", 0.35, 14.7, 0.93, 0.73),
 ];
-export const obstacles = [...sites, ...flues, ...pond, ...trees];
+
+const footprints = {
+  jangdokdae: [2.66, 1.6],
+  pyeongsang: [2.6, 1.55],
+  wall: [3.2, 0.41],
+} as const;
+export type Fixture = keyof typeof footprints;
+function fixture(kind: Fixture, x: number, z: number) {
+  const [width, depth] = footprints[kind];
+  return { kind, x, z, halfX: width / 2, halfZ: depth / 2 };
+}
+export const furnishings = [
+  fixture("jangdokdae", -5.57, -2.8),
+  fixture("pyeongsang", 5.05, 2.09),
+  fixture("pyeongsang", -7.2, 9.5),
+  fixture("wall", -7.85, -5.06),
+  fixture("wall", 7.92, -4.94),
+  fixture("wall", -10.3, 11.92),
+  fixture("wall", -7.1, 11.92),
+];
+export const obstacles = [
+  ...sites,
+  ...flues,
+  ...pond,
+  ...trees,
+  ...furnishings,
+];

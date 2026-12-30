@@ -1,23 +1,28 @@
+import { fixtureGeometry } from "./furnishings";
+import { scenery, type Season } from "./seasons";
 import { grove } from "./trees";
-import { paintPond } from "./pond";
+import { paintPond, bankGeometry } from "./pond";
 import * as T from "three";
 import { houseGeometry } from "./hanok";
-import { sites, houses, flues, trees, type Style } from "./layout";
+import { furnishings, sites, houses, flues, trees, type Style } from "./layout";
 import type { Direction } from "./walk";
 
-function yard() {
+const extent = 36;
+function yardTexture(season: Season) {
+  const palette = scenery[season];
   const tile = document.createElement("canvas");
-  tile.height = 384;
-  tile.width = 384;
+  const pixelsPerMetre = 16;
+  tile.height = extent * pixelsPerMetre;
+  tile.width = extent * pixelsPerMetre;
   const c = tile.getContext("2d");
   if (!c) {
     throw new Error("Canvas 2D is unavailable");
   }
   let seed = 21;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  c.translate(192, 192);
-  c.scale(16, 16);
-  c.fillStyle = "#d8b784";
+  c.translate(tile.width / 2, tile.height / 2);
+  c.scale(pixelsPerMetre, pixelsPerMetre);
+  c.fillStyle = palette.path;
   c.beginPath();
   c.ellipse(0, -0.5, 7.44, 5.54, 0, 0, Math.PI * 2);
   c.fill();
@@ -30,19 +35,34 @@ function yard() {
       0.21,
     );
   }
+  // Narrow paths fan out from the packed earth into the gardens.
+  c.strokeStyle = palette.path;
+  c.lineWidth = 2.2;
+  c.lineCap = "round";
+  for (const house of sites) {
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(house.x, house.z);
+    c.stroke();
+  }
+  c.beginPath();
+  c.moveTo(0, 3);
+  c.bezierCurveTo(-0.25, 5, -3.6, 6.3, -4.55, 9.4);
+  c.stroke();
   c.globalCompositeOperation = "source-atop";
-  for (let i = 0; i < 3500; i++) {
+  for (let i = 0; i < 5600; i++) {
     c.fillStyle = i % 2 ? "#eed2a054" : "#9165453a";
-    c.fillRect(rand() * 16 - 8, rand() * 13 - 7, rand() * 0.22 + 0.07, 0.081);
+    c.fillRect(rand() * 24 - 12, rand() * 20 - 9, rand() * 0.22 + 0.07, 0.081);
   }
   c.globalCompositeOperation = "source-over";
-  for (const b of sites) {
+  for (const b of [...sites, ...furnishings]) {
+    const scale = "kind" in b ? 0.32 : 1;
     c.fillStyle = "#3e2a2144";
     c.fillRect(
-      b.x - b.halfX - 0.22,
-      b.z - b.halfZ - 0.92,
-      b.halfX * 2 + 1.1,
-      b.halfZ * 2 + 1.34,
+      b.x - b.halfX - 0.22 * scale,
+      b.z - b.halfZ - 0.92 * scale,
+      b.halfX * 2 + 1.1 * scale,
+      b.halfZ * 2 + 1.34 * scale,
     );
   }
   // Worn stepping stones leading up to each veranda.
@@ -62,7 +82,15 @@ function yard() {
     }
     c.restore();
   }
-  paintPond(c);
+  for (let j = 0; j < 10; j++) {
+    const x = 0.27 - j * 0.46 + Math.sin(j * 0.67) * 0.21;
+    const z = 3.2 + j * 0.59;
+    c.fillStyle = "#9c8463";
+    c.fillRect(x - 0.48, z, 0.92, 0.45);
+    c.fillStyle = j % 2 ? "#c3ad8f" : "#cebaa1";
+    c.fillRect(x - 0.48, z - 0.07, 0.92, 0.43);
+  }
+  paintPond(c, season);
   for (const t of trees) {
     c.save();
     c.translate(t.x, t.z);
@@ -72,7 +100,7 @@ function yard() {
     c.ellipse(0.25, -0.23, 1.54, 1.15, 0, 0, 2 * Math.PI);
     c.fill();
     for (let i = 0; i < 38; i++) {
-      c.fillStyle = t.species === "plum" ? "#ffd2b9" : "#5a793f";
+      c.fillStyle = t.species === "plum" ? palette.litter : "#5a793f";
       c.fillRect(
         1.65 * Math.cos(i * 4.3),
         1.34 * Math.sin(i * 3.44),
@@ -86,10 +114,13 @@ function yard() {
   texture.colorSpace = T.SRGBColorSpace;
   texture.minFilter = T.NearestFilter;
   texture.magFilter = T.NearestFilter;
+  return texture;
+}
+function yard() {
   const patch = new T.Mesh(
-    new T.PlaneGeometry(24, 24),
+    new T.PlaneGeometry(extent, extent),
     new T.MeshBasicMaterial({
-      map: texture,
+      map: yardTexture("spring"),
       transparent: true,
       depthWrite: false,
     }),
@@ -102,16 +133,19 @@ function yard() {
 
 export function courtyard() {
   const group = new T.Group();
-  group.add(yard());
+  const patch = yard();
+  group.add(patch);
   const models = new Map<Style, T.BufferGeometry>();
   const solid = new T.MeshLambertMaterial({ vertexColors: true });
+  group.add(new T.Mesh(bankGeometry(), solid));
+  group.add(new T.Mesh(fixtureGeometry(), solid));
   const cutaway = new T.MeshLambertMaterial({
     vertexColors: true,
     transparent: true,
     opacity: 0.105,
     depthWrite: false,
   });
-  const reveal = grove(group, solid, cutaway);
+  const forest = grove(group, solid, cutaway);
   const buildings = sites.map((site) => {
     if (!models.has(site.style)) {
       models.set(site.style, houseGeometry(site.style));
@@ -179,7 +213,7 @@ export function courtyard() {
     group.position.set(-player.x, 0, -player.z);
     sight.origin.set(player.x, 1.08, player.z);
     camera.getWorldDirection(sight.direction).negate();
-    reveal(sight);
+    forest.reveal(sight);
     for (const { mesh, bounds, site } of buildings) {
       // A roof overhang may include the player even when the house is behind them.
       const inFront =
@@ -190,5 +224,11 @@ export function courtyard() {
         inFront && sight.intersectBox(bounds, hit) ? cutaway : solid;
     }
   }
-  return { group, place, updateAmbient };
+  function setSeason(season: Season) {
+    const old = patch.material.map;
+    patch.material.map = yardTexture(season);
+    old?.dispose();
+    forest.setSeason(season);
+  }
+  return { setSeason, group, place, updateAmbient };
 }

@@ -2,7 +2,11 @@ import type { Messages } from "./en.ts";
 
 export const ko: Messages = {
   language: "한국어",
+  seasons: { spring: "봄", summer: "여름", autumn: "가을", winter: "겨울" },
   ui: {
+    season: "계절",
+    accent: "장신구 색상",
+    gold: "금색",
     face: "얼굴",
     eyes: "눈매",
     brows: "눈썹",

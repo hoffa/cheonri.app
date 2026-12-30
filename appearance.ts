@@ -24,7 +24,25 @@ export const tones = {
 export const styles = ["bun", "twin", "short", "sangtu"] as const;
 export const pins = ["blossom", "gold", "none"] as const;
 export const hats = ["none", "gat", "satgat"] as const;
-export const ornaments = ["none", "norigae", "pouch", "jangdo"] as const;
+export const accessories = ["norigae", "pouch", "jangdo"] as const;
+export const ornaments = ["none", ...accessories] as const;
+type Accessory = (typeof accessories)[number];
+export const accents = { ...dyes, gold: { color: 0xffbd3e } };
+type Accent = keyof typeof accents;
+export const palettes: Record<Accessory, readonly Accent[]> = {
+  norigae: [
+    "gold",
+    "berry",
+    "jade",
+    "peach",
+    "iris",
+    "indigo",
+    "ivory",
+    "pine",
+  ],
+  pouch: ["indigo", "berry", "jade", "peach", "iris", "gold", "pine", "ink"],
+  jangdo: ["ink", "pine", "berry", "ivory", "indigo", "gold"],
+};
 export const eyes = ["round", "almond", "happy"] as const;
 export const brows = ["natural", "straight", "arched"] as const;
 export const cheeks = {
@@ -39,7 +57,7 @@ export const lips = {
   crimson: 0xc8253c,
   plum: 0x822646,
 };
-export type Appearance = {
+export type Appearance = Record<`${Accessory}Color`, Accent> & {
   eyes: (typeof eyes)[number];
   brows: (typeof brows)[number];
   cheeks: keyof typeof cheeks;
@@ -75,6 +93,9 @@ export const initialLook: Appearance = {
   pin: "blossom",
   hat: "none",
   ornament: "none",
+  norigaeColor: "gold",
+  pouchColor: "indigo",
+  jangdoColor: "ink",
 };
 export const saveKey = "cheonri.appearance.v1";
 
@@ -120,6 +141,9 @@ export function decodeLook(raw: string | null): Appearance {
       restore("pin", pins);
       restore("hat", hats);
       restore("ornament", ornaments);
+      for (const item of accessories) {
+        restore(`${item}Color`, palettes[item]);
+      }
     }
   } catch {
     return { ...initialLook };

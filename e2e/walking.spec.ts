@@ -160,7 +160,14 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   await choose("Coral");
   await choose("Items");
   await choose("Gat");
+  await choose("Bokjumeoni");
+  await choose("Bokjumeoni · Berry");
+  await choose("Jangdo");
+  await choose("Jangdo · Pine");
   await choose("Norigae");
+  const gold = await preview.screenshot();
+  await choose("Norigae · Iris");
+  expect(await preview.screenshot()).not.toEqual(gold);
   const front = await preview.screenshot();
   await choose("Turn right");
   expect(await preview.screenshot()).not.toEqual(front);
@@ -201,6 +208,17 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   await choose("Items");
   await expect(button("Gat")).toHaveAttribute("aria-pressed", "true");
   await expect(button("Norigae")).toHaveAttribute("aria-pressed", "true");
+  await expect(button("Norigae · Iris")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await choose("Bokjumeoni");
+  await expect(button("Bokjumeoni · Berry")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await choose("Jangdo");
+  await expect(button("Jangdo · Pine")).toHaveAttribute("aria-pressed", "true");
   await choose("Character");
   for (const name of ["Amber", "Twin buns", "Gold"]) {
     await expect(button(name)).toHaveAttribute("aria-pressed", "true");
@@ -226,7 +244,7 @@ test("Korean labels and language preference follow the player across reloads", a
   await page.getByRole("button", { name: "바지", exact: true }).click();
   await page.getByRole("button", { name: "바지 · 먹색" }).click();
   await page.getByRole("button", { name: "장신구" }).click();
-  await page.getByRole("button", { name: "복주머니" }).click();
+  await page.getByRole("button", { name: "복주머니", exact: true }).click();
   await page.getByRole("button", { name: "저장하기" }).click();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "ko");
@@ -237,6 +255,35 @@ test("Korean labels and language preference follow the player across reloads", a
   ).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Items" }).click();
   await expect(
-    page.getByRole("button", { name: "Bokjumeoni" }),
+    page.getByRole("button", { name: "Bokjumeoni", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
+});
+
+test("season previews repaint the world and reset on reload", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const season = page.getByRole("combobox", { name: "Season" });
+  const spring = await sample(page);
+  for (const id of ["summer", "autumn", "winter", "spring"]) {
+    await season.selectOption(id);
+    const next = await sample(page);
+    const delta =
+      next.pixels.filter((pixel, i) => pixel !== spring.pixels[i]).length /
+      next.pixels.length;
+    if (id === "spring") {
+      expect(delta).toBeLessThan(0.05);
+    } else {
+      expect(delta).toBeGreaterThan(0.1);
+    }
+  }
+  await season.selectOption("winter");
+  await page.getByRole("combobox", { name: "Language" }).selectOption("ko");
+  await expect(page.getByRole("combobox", { name: "계절" })).toHaveValue(
+    "winter",
+  );
+  await page.reload();
+  await expect(page.getByRole("combobox", { name: "계절" })).toHaveValue(
+    "spring",
+  );
 });

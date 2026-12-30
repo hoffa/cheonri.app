@@ -2,6 +2,9 @@ import type { Messages } from "./locales/en";
 import type { languagePicker } from "./language";
 import { textile } from "./fabric";
 import {
+  accessories,
+  accents,
+  palettes,
   eyes,
   brows,
   cheeks,
@@ -180,6 +183,34 @@ export function wardrobe(
       description.textContent = item.description;
       button.setAttribute("aria-label", item.name);
       button.setAttribute("aria-description", item.description);
+    });
+  }
+  for (const item of accessories) {
+    const key = `${item}Color` as const;
+    const panel = document.createElement("div");
+    const heading = document.createElement("h3");
+    const row = document.createElement("div");
+    row.className = "options dyes";
+    row.id = key;
+    panel.append(heading, row);
+    element("#accents").append(panel);
+    const label = (t: Messages, id: Appearance[typeof key]) =>
+      id === "gold" ? t.ui.gold : t.dyes[id];
+    for (const id of palettes[item]) {
+      const button = option(key, id);
+      swatch(button, accents[id].color);
+      language.bind((t) => {
+        button.title = label(t, id);
+        button.setAttribute(
+          "aria-label",
+          t.ornament[item].name + " · " + button.title,
+        );
+      });
+    }
+    updates.push(() => {
+      panel.hidden = draft.ornament !== item;
+      const t = language.messages;
+      heading.textContent = t.ui.accent + " · " + label(t, draft[key]);
     });
   }
   const pages = dialog.querySelectorAll<HTMLButtonElement>("[aria-controls]");

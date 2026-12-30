@@ -1,6 +1,7 @@
 import * as T from "three";
 import { modelParts } from "./model-parts.ts";
 import {
+  accents,
   cheeks,
   lips,
   dyes,
@@ -203,7 +204,16 @@ function addOrnament(
   const gold = 0xffbd3e;
   const red = 0xaf243b;
   if (look.ornament !== "none") {
-    oval(ornament, gold, 0, -0.084, 0, 0.016, 0.11, 0.017);
+    oval(
+      ornament,
+      accents[look[`${look.ornament}Color`]].color,
+      0,
+      -0.084,
+      0,
+      0.016,
+      0.11,
+      0.017,
+    );
   }
   switch (look.ornament) {
     case "norigae":
@@ -213,7 +223,7 @@ function addOrnament(
       for (const side of [-1, 0, 1]) {
         oval(
           ornament,
-          side === 0 ? 0xffdb70 : gold,
+          accents[look.norigaeColor].color,
           side * 0.037,
           -0.425,
           0,
@@ -224,13 +234,31 @@ function addOrnament(
       }
       break;
     case "pouch":
-      oval(ornament, 0x273e74, 0, -0.29, 0, 0.152, 0.145, 0.088);
-      oval(ornament, 0x375393, 0, -0.156, 0, 0.1, 0.063, 0.06);
+      oval(
+        ornament,
+        accents[look.pouchColor].color,
+        0,
+        -0.29,
+        0,
+        0.152,
+        0.145,
+        0.088,
+      );
+      oval(
+        ornament,
+        accents[look.pouchColor].color,
+        0,
+        -0.156,
+        0,
+        0.1,
+        0.063,
+        0.06,
+      );
       oval(ornament, red, 0, -0.191, 0, 0.117, 0.032, 0.083);
       oval(ornament, gold, 0, -0.29, 0.083, 0.045, 0.055, 0.015);
       break;
     case "jangdo": {
-      const wood = 0x602531;
+      const wood = accents[look.jangdoColor].color;
       const blade = surface([
         [0, -0.54, gold],
         [0.045, -0.51, gold],

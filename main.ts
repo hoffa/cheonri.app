@@ -1,3 +1,4 @@
+import { seasons } from "./seasons";
 import { languagePicker } from "./language";
 import { puppyTrail } from "./companion";
 import { controls } from "./input";
@@ -8,7 +9,7 @@ import { frameClock, fixedRate } from "./clock";
 
 import { wardrobe } from "./wardrobe";
 import { decodeLook, saveKey } from "./appearance";
-const selector = document.querySelector("select");
+const selector = document.querySelector<HTMLSelectElement>("#language");
 if (!selector) {
   throw new Error("Missing language picker");
 }
@@ -31,9 +32,28 @@ try {
 const look = decodeLook(saved);
 const input = controls(
   canvas,
-  () => dialog.open || document.activeElement === selector,
+  () => dialog.open || document.activeElement instanceof HTMLSelectElement,
 );
 const scene = walkingScene(canvas, look);
+// Demo control only. A calendar can drive the same scene API later.
+const picker = document.querySelector<HTMLSelectElement>("#season");
+if (!picker) {
+  throw new Error("Missing season picker");
+}
+for (const season of seasons) {
+  const option = new Option("", season);
+  picker.add(option);
+  language.bind((t) => {
+    option.text = t.seasons[season];
+  });
+}
+picker.onchange = () => {
+  const season = seasons[picker.selectedIndex];
+  if (season) {
+    scene.setSeason(season);
+  }
+  picker.blur();
+};
 const ambient = fixedRate(10, scene.updateAmbient);
 
 let clock = frameClock();

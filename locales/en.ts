@@ -1,7 +1,17 @@
+import type { Season } from "../seasons.ts";
 import type { Appearance, Dye, Pattern } from "../appearance.ts";
 export const en = {
   language: "English",
+  seasons: {
+    spring: "Spring",
+    summer: "Summer",
+    autumn: "Autumn",
+    winter: "Winter",
+  },
   ui: {
+    season: "Season",
+    accent: "Accessory color",
+    gold: "Gold",
     face: "Face",
     eyes: "Eyes",
     brows: "Eyebrows",
@@ -91,6 +101,7 @@ type Option =
   | "pin"
   | "hat";
 export type Messages = Pick<typeof en, "language" | "ui" | "parts"> & {
+  seasons: Record<Season, string>;
   dyes: Record<Dye, string>;
   patterns: Record<Pattern, string>;
   ornament: Record<

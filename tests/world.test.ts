@@ -1,3 +1,5 @@
+import { fixtureGeometry } from "../furnishings.ts";
+import { furnishings } from "../layout.ts";
 import { treeGeometry } from "../trees.ts";
 import { trees } from "../layout.ts";
 import { renderBudgets } from "./render-budgets.ts";
@@ -102,13 +104,13 @@ await test("the shoreline blocks movement and the puppy follows the walk around 
       }
     }
   }
-  travel(0, 1, 45);
+  travel(0, 1, 72);
   assert.equal(player.z, Math.min(...pond.map((b) => b.z - b.halfZ)) - 0.5);
-  travel(-1, 0, 30);
-  travel(0, 1, 52);
+  travel(-1, 0, 40);
+  travel(0, 1, 64);
   travel(1, 0, 40);
   travel(0, 0, 25);
-  assert.ok(dog.z > 8);
+  assert.ok(dog.z > Math.max(...pond.map((b) => b.z + b.halfZ)));
   assert.ok(Math.abs(dog.x - player.x + followDistance) < 0.1);
   const distance = dog.distance;
   travel(0, 0, 10);
@@ -126,5 +128,17 @@ await test("tree species produce finite colored geometry and trunks block moveme
     const player = { ...createWalker(), x: tree.x, z: tree.z + 1.2 };
     walk(player, { x: 0, z: -1 }, 0.5, 0, [tree]);
     assert.ok(Math.abs(player.z - (tree.z + tree.halfZ + 0.5)) < 1e-8);
+  }
+});
+
+await test("courtyard props share one finite mesh and block walking at their footprints", () => {
+  const geometry = fixtureGeometry();
+  const positions = geometry.getAttribute("position");
+  assert.ok(positions.array.every(Number.isFinite));
+  assert.equal(positions.count, geometry.getAttribute("color").count);
+  for (const prop of furnishings) {
+    const p = { ...createWalker(), x: prop.x, z: prop.z + prop.halfZ + 1 };
+    walk(p, { x: 0, z: -1 }, 0.35, 0, obstacles);
+    assert.ok(Math.abs(p.z - prop.z - prop.halfZ - 0.5) < 1e-6);
   }
 });

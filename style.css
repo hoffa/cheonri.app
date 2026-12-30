@@ -914,3 +914,29 @@ body:has(dialog[open]) #feed {
     max-width: calc(100vw - 140px);
   }
 }
+
+#responses .product {
+  background: #e4f0d2;
+  border-color: #9eb489;
+  color: #264233;
+}
+
+#responses .product:disabled {
+  background: #ecdfc6;
+  border-color: #dfccaa;
+  color: #796952;
+  cursor: default;
+}
+
+#responses:has(.product:nth-child(3)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#responses:has(.product:nth-child(3)) button {
+  padding-inline: 4px;
+  font-size: 14px;
+}
+
+#responses:has(.product:nth-child(3)) .leave {
+  grid-column: 1 / -1;
+}

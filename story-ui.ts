@@ -48,6 +48,7 @@ export function storyUI(
     button.className = style;
     button.onclick = onClick;
     responses.append(button);
+    return button;
   }
   function show() {
     const current = life.conversation();
@@ -61,6 +62,12 @@ export function storyUI(
     responses.replaceChildren();
     box.scrollTop = 0;
     const label = bowlLabel(life.inventory)[lang];
+    if (current.choices.some((choice) => choice.kind === "product")) {
+      name.textContent +=
+        " · " +
+        String(life.inventory.coins) +
+        (lang === "en" ? " coins" : "문");
+    }
     if (life.session) {
       text.textContent = words.lesson[lang];
       wheel.start(lang);
@@ -109,7 +116,7 @@ export function storyUI(
             show();
           },
           option.kind ?? "chapter",
-        );
+        ).disabled = option.disabled;
       }
     }
     action(

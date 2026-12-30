@@ -1,3 +1,4 @@
+import { seats } from "./simulation/family";
 import { storyPlayground } from "./playground";
 import { village } from "./content/village";
 import { villageLife } from "./simulation/life";
@@ -35,7 +36,7 @@ const player = createWalker();
 let companion = companionTrail();
 const playground = new URLSearchParams(location.search).has("playground");
 const saves = storage(playground);
-const storyKey = "cheonri.story.v1";
+const storyKey = "cheonri.day";
 const life = villageLife(village, obstacles, saves.load(storyKey));
 const look = decodeLook(saves.load(saveKey));
 const saveStory = () => {
@@ -68,7 +69,10 @@ if (lantern) {
     saves.write("cheonri.lantern", String(on));
   };
 }
-const story = storyUI(life, language, player, saveStory, input.clear);
+const story = storyUI(life, language, player, saveStory, input.clear, () => {
+  Object.assign(player, seats.player);
+  companion = companionTrail(player);
+});
 if (playground) {
   storyPlayground(life, saveStory, story, (position) => {
     // Stand on the courtyard side of each authored stop.
@@ -120,12 +124,13 @@ const ambient = fixedRate(10, scene.updateAmbient);
 let clock = frameClock();
 let time = 0;
 let lastYaw = 0;
+let sceneMoving = false;
 let request = 0;
 function frame(now: number) {
   request = requestAnimationFrame(frame);
   const { direction, yaw } = input.read();
   const active = direction.x !== 0 || direction.z !== 0 || yaw !== lastYaw;
-  const dt = clock(now, active ? 60 : 20);
+  const dt = clock(now, active || sceneMoving ? 60 : 20);
   if (dt === undefined) {
     return;
   }
@@ -136,10 +141,12 @@ function frame(now: number) {
   }
   life.tick(dt);
   story.update(yaw);
-  companion.follow(player, dt);
+  if (!life.eating) {
+    companion.follow(player, dt);
+  }
   ambient(dt);
   time += dt;
-  scene.draw(player, moving, yaw, time, dt, companion.follower);
+  sceneMoving = scene.draw(player, moving, yaw, time, dt, companion.follower);
 }
 function resume() {
   cancelAnimationFrame(request);

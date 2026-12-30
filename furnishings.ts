@@ -100,8 +100,6 @@ const builders: Record<Fixture, Builder> = {
     }
     m.add(x + 1.2, 0.17, z + 0.52, 1.03, 0.18, 1.03, 0x6a371e, lid);
     m.add(x + 1.2, 0.4, z + 0.52, 0.2, 0.41, 0.2, 0x553221);
-    m.add(x + 1.2, 0.64, z + 0.52, 0.96, 0.14, 0.96, 0xcf8848, lid);
-    m.add(x + 1.2, 0.72, z + 0.52, 0.64, 0.58, 0.64, 0xb46847, jarBody);
   },
   lantern(m, x, z) {
     m.add(x, 0.92, z, 0.13, 1.84, 0.14, 0x683927);
@@ -216,4 +214,12 @@ export function fixtureGeometry(placements: typeof furnishings) {
     builders[kind](model, x, z);
   }
   return model.finish();
+}
+
+export function wheelTop() {
+  const m = new Model();
+  m.add(0, 0, 0, 0.96, 0.14, 0.96, 0xcf8848, lid);
+  m.add(0, 0.08, 0, 0.64, 0.58, 0.64, 0xb46847, jarBody);
+  m.add(0.33, 0.07, 0, 0.13, 0.016, 0.05, 0x764025);
+  return m.finish();
 }

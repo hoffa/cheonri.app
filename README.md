@@ -8,7 +8,7 @@ Walk around a courtyard with a tiled house and two thatched cottages. Use WASD o
 
 Add a house in `layout.ts` using `house(style, x, z, turns)`. Each turn is 90 degrees. The style determines the footprint, wall height and number of bays. The courtyard reuses the geometry built in `hanok.ts` for each style. The same layout drives collision, paving, flues and camera cutaways.
 
-The visible page targets 60 FPS during movement and camera rotation and 20 FPS at rest. Use `fixedRate` in `clock.ts` for independent tasks such as the 10 Hz smoke animation. Hidden tabs pause and resume without simulating the time away.
+The visible page targets 60 FPS while the player, camera or a visible resident moves and 20 FPS during quiet scenes. Distant walkers outside the view keep following their schedules at the quiet rate. Use `fixedRate` in `clock.ts` for independent tasks such as the 10 Hz smoke animation. Hidden tabs pause and resume without simulating the time away.
 
 ## Development
 
@@ -92,19 +92,22 @@ Open [the story playground](https://cheonri.app/?playground) or append `?playgro
 ### Adding a resident
 
 1. Define a resident in `content/` with a stable ID, appearance, name, topics and a schedule. Give each stop a place, facing angle in radians, greeting and starting hour. Start at midnight and list visits in ascending order. Write the English and Korean lines together. See `content/village.ts` for a working example.
-2. Add the definition to `village.residents`. For a gift, add its unique item to `village.inventory` and define the response, wearable changes and memories on the resident. One ID represents one physical item.
+2. Add the definition to `village.residents`. For a gift, add its unique item to `village.keepsakes` and define the response, wearable changes and memories on the resident. One ID represents one physical item.
 3. Test a simulated day with `node --test tests/life.test.ts`. Movement follows direct paths using the player's collision rules. Check every leg for obstacles before placing a stop. Characters resume at their scheduled stop on reload.
-4. Use the playground to check poses, translated lines, choices and the following morning. The simulation in `simulation/life.ts` runs without WebGL or browser storage. `simulation/story.ts` validates the clock and gift history saved under `cheonri.story.v1`. Ownership, affection and worn gifts are derived from that history.
+4. Use the playground to check poses, translated lines, choices and the following morning. The simulation in `simulation/life.ts` runs without WebGL or browser storage. `simulation/story.ts` validates the clock and gift history saved under `cheonri.day`. Ownership, affection and worn gifts are derived from that history.
 
 ### Father's kiln
 
 Ask Mother about Father and follow the arrow east, or visit the kiln directly between 06:00 and 19:00. Tap once for each section as the marker crosses the green band. Red collapses the clay. You can retry for free. Leaving midway discards the attempt. Firing is immediate in this prototype.
 
-Carry one finished bowl at a time. Choose **Keep talking** to sell through Father or buy a two-coin jade glaze for a future gift. Mother displays one bowl permanently on the red table by the door. Visit Father at the kiln the next day to hear his reaction. **Sleep until morning** advances the clock in place.
+### A day in the village
 
-- **Mechanics** live in `simulation/pottery.ts`. The three signed deviations determine the quality and the profile of the displayed mesh. No storage, rendering or input code runs in the scoring rules.
-- **Ownership** lives in `simulation/workshop.ts`. A sale removes the carried item. Giving it transfers that same piece to the display. The optional workshop record lets previous saves load without migration. The wave of the wheel and the open conversation are transient.
-- **Story** lives in `simulation/kiln.ts` with text in `content/kiln.ts`. Derive choices from the current visit, day and inventory. The simulation checks the available choices again when a command arrives. Keep new dialogue out of the renderer.
-- **Testing** uses the same commands in the playground. Start lesson, Play pottery, Spawn bowl and After gift each reset sandbox story progress before preparing a checkpoint. Scheduled jumps preserve progress. The browser tests control time during the wheel challenge to keep tap timing independent of machine speed.
+Use **Feed pet** once a day. Visit Father at the wheel and take a finished bowl west to Bori at the striped produce stall. She trades from 07:00 until 20:00. The bowl price depends on its quality. Buy yakgwa for Mother or barley tea to share at supper. Help Bori pack up to skip ahead to dusk, then follow the lanterns east. You can also keep the bowl, spend two coins on glaze at the kiln or give one bowl to Mother to display permanently.
+
+Talk to Mother to gather at the family table. Supper becomes available after crafting or from 17:00 even without shopping. Give her the sweet before sitting down to share it. Tea is served automatically when available. Starting supper advances time to at least 19:15 and uses the day's meal. Leaving early ends the conversation. Father can advance the clock to the next morning.
+
+- **Activities** contribute actions to a fresh menu using `simulation/actions.ts`. Only commands currently offered by the active speaker can run. Look at `simulation/market.ts` for a compact example. The screen renders translated choices and never handles payments.
+- **Inventory** in `simulation/inventory.ts` owns coins, one of each market good, one carried bowl and the display. `simulation/pottery.ts` scores the three presses independently. Daily memories belong to the story save. This pre-release build starts a fresh story and keeps wardrobe settings separate.
+- **Playground** presets reset the sandbox story. Use **Market day** to start with a finished bowl at Bori's stall or **Family supper** to arrive with both purchases at dusk. Schedule jumps preserve progress. Browser tests control time during the wheel challenge.
 
 The opening camera is rotated 15 degrees. Daylight follows the village clock and fades street lanterns in at dusk. The lamp button toggles a hand lantern independently and remembers the setting per sandbox. The light pools and glows share an instanced mesh. They do not cast shadows.

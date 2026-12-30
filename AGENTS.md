@@ -3,6 +3,8 @@
 Read [DESIGN.md](DESIGN.md) for the current direction. The playable Lotus Court prototype is on hold while we explore the next game.
 Keep changes small and independently playable. Build only the interaction requested for the current iteration. Future ideas in DESIGN.md can wait.
 
+Until the user declares v1, prefer clean changes to the current model. Pre-release saves may be reset. Skip migrations, aliases and old-format fallbacks. Keep validation for the current format.
+
 ## Every gameplay or technical change
 
 1. Trace the behavior from player input through game rules, saved state and presentation. Identify which system owns it and how to reproduce it in isolation.

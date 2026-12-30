@@ -1,4 +1,4 @@
-import { readWorkshop, type Workshop } from "./workshop.ts";
+import { emptyInventory, readInventory, type Inventory } from "./inventory.ts";
 import type { Appearance } from "../appearance.ts";
 import type { Language } from "../locales/index.ts";
 import type { Direction } from "../walk.ts";
@@ -7,7 +7,7 @@ export type Line = Record<Language, string>;
 export type Place = Direction & { name: Line; facing: number };
 export type Gift = { id: string; name: Line; wear: Partial<Appearance> };
 export type Visit = {
-  activity?: "pottery";
+  activity?: "pottery" | "market" | "jars";
   hour: number;
   place: Place;
   greeting: Line;
@@ -28,13 +28,18 @@ export type Resident = {
 };
 export type Village = {
   residents: readonly Resident[];
-  inventory: readonly Gift[];
+  keepsakes: readonly Gift[];
 };
 export type GiftGiven = { type: "gift"; to: string; item: string; day: number };
+export function newMemories() {
+  return { invited: false, fed: 0, gift: 0, dinner: 0, tea: 0 };
+}
+export type Memories = ReturnType<typeof newMemories>;
 export type Save = {
   minutes: number;
   events: GiftGiven[];
-  workshop?: Workshop;
+  inventory: Inventory;
+  memories: Memories;
 };
 export const startTime = 8 * 60;
 export const minutesPerDay = 1440;
@@ -52,7 +57,12 @@ export function visitAt(person: Resident, minutes: number) {
   return visit;
 }
 export function decodeStory(raw: string | null, village: Village): Save {
-  const fresh = { minutes: startTime, events: [] };
+  const fresh: Save = {
+    minutes: startTime,
+    events: [],
+    inventory: emptyInventory(),
+    memories: newMemories(),
+  };
   if (!raw) {
     return fresh;
   }
@@ -88,7 +98,7 @@ export function decodeStory(raw: string | null, village: Village): Save {
         continue;
       }
       const person = village.residents.find((p) => p.id === value.to);
-      const item = village.inventory.find((i) => i.id === value.item);
+      const item = village.keepsakes.find((i) => i.id === value.item);
       if (
         person &&
         item &&
@@ -103,11 +113,36 @@ export function decodeStory(raw: string | null, village: Village): Save {
         });
       }
     }
-    const save: Save = { minutes: data.minutes, events };
-    if ("workshop" in data) {
-      save.workshop = readWorkshop(data.workshop, day(data.minutes));
+    const today = day(data.minutes);
+    const memories = newMemories();
+    if (
+      "memories" in data &&
+      data.memories &&
+      typeof data.memories === "object"
+    ) {
+      const source = data.memories;
+      memories.invited = "invited" in source && source.invited === true;
+      for (const key of ["fed", "gift", "dinner", "tea"] as const) {
+        const value: unknown = Reflect.get(source, key);
+        if (
+          typeof value === "number" &&
+          Number.isInteger(value) &&
+          value >= 1 &&
+          value <= today
+        ) {
+          memories[key] = value;
+        }
+      }
     }
-    return save;
+    return {
+      minutes: data.minutes,
+      events,
+      memories,
+      inventory: readInventory(
+        "inventory" in data ? data.inventory : null,
+        today,
+      ),
+    };
   } catch {
     return fresh;
   }

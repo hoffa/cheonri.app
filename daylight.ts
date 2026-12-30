@@ -36,13 +36,15 @@ export function daylight(
 ) {
   let last = -1;
   let snow = false;
-  return (minutes: number, winter: boolean) => {
+  let warm = false;
+  return (minutes: number, winter: boolean, dining = false) => {
     const now = Math.floor(minutes % minutesPerDay);
-    if (last === now && snow === winter) {
+    if (last === now && snow === winter && warm === dining) {
       return;
     }
     last = now;
     snow = winter;
+    warm = dining;
     let a = night;
     let b = night;
     for (const key of keys) {
@@ -58,6 +60,11 @@ export function daylight(
     sky.color.lerpColors(a.sky, b.sky, t);
     sky.groundColor.lerpColors(a.soil, b.soil, t);
     ground.lerpColors(a.tint, b.tint, t);
+    if (dining) {
+      sun.color.set(0xffaa5f);
+      sky.color.set(0xffdbac);
+      sky.groundColor.set(0xc27954);
+    }
     path.copy(ground);
     shadow.set(winter ? 0xa1b6cb : 0x74894f).multiply(ground);
   };

@@ -1,3 +1,4 @@
+import { meals } from "./meals";
 import { lanterns } from "./lanterns";
 import { daylight } from "./daylight";
 import { displayBowl } from "./bowl";
@@ -112,6 +113,7 @@ export function walkingScene(
     yard.pathTint,
     shadow.material.color,
   );
+  const showMeals = meals(yard.group, life);
   const showBowl = displayBowl(yard.group);
   scene.add(sun, sky, ground, model.body, shadow);
 
@@ -214,8 +216,17 @@ export function walkingScene(
     dt: number,
     follower: ReturnType<typeof companionTrail>["follower"],
   ) {
-    const target = life.talking ? 0.48 : 0;
-    if (framing !== target) {
+    let target = life.talking ? 0.48 : 0;
+    let zoom = 1;
+    if (life.dining) {
+      yaw = 0.49;
+      target = 0.11;
+      zoom = Math.min(1.82, camera.right / 3.15);
+    }
+    if (framing !== target || camera.zoom !== zoom) {
+      camera.zoom +=
+        Math.sign(zoom - camera.zoom) *
+        Math.min(Math.abs(zoom - camera.zoom), dt * 4);
       const halfHeight = (camera.top - camera.bottom) / 2;
       framing +=
         Math.sign(target - framing) *
@@ -233,13 +244,28 @@ export function walkingScene(
     // Scroll the ground under the camera so a long walk never reaches an edge.
     ground.position.set(-player.x % 16, 0, -player.z % 16);
     yard.place(player, camera, dt);
-    pet.place(follower, time);
-    showBowl(life.workshop.displayed);
-    illuminate(life.minutes, current === "winter");
-    lights(player, life.minutes, carrying);
-    drawResidents(time);
-    animateWalker(model, player, moving, time);
+    pet.place(follower, time, life.eating > 0 && !life.dining);
+    showMeals(follower);
+    showBowl(life.inventory.displayed);
+    illuminate(life.minutes, current === "winter", life.dining);
+    lights(player, life.minutes, carrying, life.dining);
+    drawResidents(time, dt);
+    animateWalker(
+      model,
+      player,
+      moving,
+      time,
+      life.dining ? "supper" : undefined,
+    );
     renderer.render(scene, camera);
+    // Reuse this frame's culling data instead of scanning on skipped frames.
+    if (framing !== target || camera.zoom !== zoom) {
+      return true;
+    }
+    return (
+      !life.talking &&
+      life.actors.some((actor) => yard.visibleMotion(actor.pose, actor.moving))
+    );
   }
   let current: Season = "spring";
   function setSeason(next: Season) {

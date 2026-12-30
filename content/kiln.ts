@@ -1,5 +1,5 @@
 import type { Line } from "../simulation/story.ts";
-import { type Workshop } from "../simulation/workshop.ts";
+import { type Inventory } from "../simulation/inventory.ts";
 import { quality } from "../simulation/pottery.ts";
 export const words = {
   invitation: {
@@ -25,22 +25,18 @@ export const words = {
     en: "I swept up around the wheel this morning. Your first bowl left a little circle in the dust. Shall we make another?",
     ko: "아침에 물레 옆을 쓰는데 네 첫 그릇 자국이 동그랗게 남아 있더라. 또 하나 빚어 볼까?",
   },
-  sold: {
-    en: "I’ll take it to market with mine. Here’s your share.",
-    ko: "내 그릇이랑 같이 장에 내다 팔마. 자, 네 몫이다.",
-  },
   glazed: {
     en: "See how the glaze pools like jade at the foot? Mother loves that green.",
     ko: "굽에 비취빛 유약이 고인 것 보이지? 네 어머니가 좋아하는 빛깔이란다.",
   },
   keep: { en: "Keep my bowl", ko: "그릇 간직하기" },
   finish: {
-    en: "It’s cool enough to hold. You can keep it, sell it here or take it to Mother.",
-    ko: "이제 손으로 잡아도 되겠구나. 간직해도 좋고, 여기서 팔거나 어머니께 드려도 좋단다.",
+    en: "It’s cool enough to hold. You can keep it, sell it to Bori at the west market or take it to Mother.",
+    ko: "이제 손으로 잡아도 되겠구나. 간직해도 좋고, 서쪽 장터 보리에게 팔거나 어머니께 드려도 좋단다.",
   },
   repeat: {
-    en: "Another one for the shelf? You can carry it or I can take it to market.",
-    ko: "또 한 점 완성했구나. 네가 가져가도 좋고 내가 장에 내다 팔아도 좋다.",
+    en: "Another one for the shelf? You can carry it or take it to Bori at the west market.",
+    ko: "또 한 점 완성했구나. 네가 가져가도 좋고 서쪽 장터 보리에게 팔아도 좋다.",
   },
   again: {
     en: "The wall folded in. Wet your hands and try again.",
@@ -54,7 +50,7 @@ export const words = {
   belly: { en: "Round the sides", ko: "몸통 빚기" },
   rim: { en: "Finish the rim", ko: "입술 다듬기" },
 } satisfies Record<string, Line>;
-export function bowlLabel(state: Workshop): Line {
+export function bowlLabel(state: Inventory): Line {
   const bowl = state.carried;
   if (!bowl) {
     return { en: "", ko: "" };

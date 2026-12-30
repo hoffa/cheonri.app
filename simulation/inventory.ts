@@ -1,16 +1,41 @@
 import { collapseLimit, quality, type Profile } from "./pottery.ts";
 
+export const goods = ["yakgwa", "tea"] as const;
+export type Good = (typeof goods)[number];
+type Goods = Partial<Record<Good, boolean>>;
+export const prices: Record<Good, number> = { yakgwa: 1, tea: 2 };
+export function spend(bag: Inventory, amount: number) {
+  if (!Number.isSafeInteger(amount) || amount < 0 || bag.coins < amount) {
+    return false;
+  }
+  bag.coins -= amount;
+  return true;
+}
+export function buy(bag: Inventory, item: Good) {
+  if (bag.goods[item] || !spend(bag, prices[item])) {
+    return false;
+  }
+  bag.goods[item] = true;
+  return true;
+}
+export function consume(bag: Inventory, item: Good) {
+  if (!bag.goods[item]) {
+    return false;
+  }
+  bag.goods[item] = false;
+  return true;
+}
 export type Bowl = { id: number; profile: Profile; glazed: boolean };
-export type Workshop = {
-  invited: boolean;
+export type Inventory = {
+  goods: Goods;
   made: number;
   coins: number;
   firstDay: number;
   carried?: Bowl;
   displayed?: Bowl;
 };
-export function emptyWorkshop(): Workshop {
-  return { invited: false, made: 0, coins: 0, firstDay: 0 };
+export function emptyInventory(): Inventory {
+  return { goods: {}, made: 0, coins: 0, firstDay: 0 };
 }
 export const glazeCost = 2;
 export function price(bowl: Bowl) {
@@ -45,12 +70,28 @@ function readBowl(value: unknown): Bowl | undefined {
   }
   return undefined;
 }
-export function readWorkshop(value: unknown, today: number): Workshop {
-  const result = emptyWorkshop();
+export function readInventory(value: unknown, today: number): Inventory {
+  const result = emptyInventory();
   if (!value || typeof value !== "object") {
     return result;
   }
-  result.invited = "invited" in value && value.invited === true;
+
+  if ("goods" in value && value.goods && typeof value.goods === "object") {
+    for (const item of goods) {
+      const owned: unknown = Reflect.get(value.goods, item);
+      if (typeof owned === "boolean") {
+        result.goods[item] = owned;
+      }
+    }
+  }
+  if (
+    "coins" in value &&
+    typeof value.coins === "number" &&
+    Number.isSafeInteger(value.coins) &&
+    value.coins >= 0
+  ) {
+    result.coins = value.coins;
+  }
   if (
     !("made" in value) ||
     typeof value.made !== "number" ||
@@ -74,22 +115,9 @@ export function readWorkshop(value: unknown, today: number): Workshop {
   if (held && held.id === result.made && held.id !== home?.id) {
     result.carried = held;
   }
-  const sold =
-    result.made -
-    Number(Boolean(result.displayed)) -
-    Number(Boolean(result.carried));
-  if (
-    "coins" in value &&
-    typeof value.coins === "number" &&
-    Number.isSafeInteger(value.coins) &&
-    value.coins >= 0 &&
-    value.coins <= sold * 6
-  ) {
-    result.coins = value.coins;
-  }
   return result;
 }
-export function craft(state: Workshop, profile: Profile, today: number) {
+export function craft(state: Inventory, profile: Profile, today: number) {
   if (state.carried || !profile.every(validMark)) {
     return false;
   }
@@ -98,17 +126,17 @@ export function craft(state: Workshop, profile: Profile, today: number) {
   return true;
 }
 export type Transfer = "sell" | "display" | "glaze";
-export function useBowl(state: Workshop, id: number, action: Transfer) {
+export function useBowl(state: Inventory, id: number, action: Transfer) {
   const bowl = state.carried;
   if (!bowl || bowl.id !== id) {
     return false;
   }
   switch (action) {
     case "glaze":
-      if (state.coins < glazeCost || bowl.glazed) {
+      if (bowl.glazed || !spend(state, glazeCost)) {
         return false;
       }
-      state.coins -= glazeCost;
+
       bowl.glazed = true;
       return true;
     case "display":

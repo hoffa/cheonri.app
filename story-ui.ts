@@ -1,3 +1,5 @@
+import { lines, names } from "./content/market";
+import { goods } from "./simulation/inventory";
 import { words, bowlLabel } from "./content/kiln";
 import { day } from "./simulation/story";
 import { wheelUI } from "./wheel-ui";
@@ -11,6 +13,7 @@ export function storyUI(
   player: Direction,
   save: () => void,
   clear: () => void,
+  sit: () => void,
 ) {
   function element<T extends HTMLElement>(
     selector: string,
@@ -24,6 +27,12 @@ export function storyUI(
   }
   const box = element("#conversation", HTMLDialogElement);
   const prompt = element("#talk", HTMLButtonElement);
+  const feed = element("#feed", HTMLButtonElement);
+  feed.onclick = () => {
+    if (life.feed()) {
+      save();
+    }
+  };
   const clock = element("#village-time", HTMLElement);
   const responses = element("#responses", HTMLElement);
   const text = element("#line", HTMLElement);
@@ -51,7 +60,7 @@ export function storyUI(
     text.textContent = current.line[lang];
     responses.replaceChildren();
     box.scrollTop = 0;
-    const label = bowlLabel(life.workshop)[lang];
+    const label = bowlLabel(life.inventory)[lang];
     if (life.session) {
       text.textContent = words.lesson[lang];
       wheel.start(lang);
@@ -67,7 +76,7 @@ export function storyUI(
     if (label) {
       name.textContent += " · " + label;
     }
-    if (current.line === words.finish || current.line === words.repeat) {
+    if (current.finishedPiece) {
       action(
         words.keep[lang],
         () => {
@@ -79,15 +88,19 @@ export function storyUI(
 
     if (current.reply) {
       action(ui.more, () => {
-        life.ask();
+        life.more();
         show();
       });
     } else {
       for (const option of current.choices) {
         action(
-          option.label[lang],
+          (option.kind === "gift" ? ui.give + " · " : "") + option.label[lang],
           () => {
+            const seated = life.dining;
             life.choose(option.command);
+            if (life.dining && !seated) {
+              sit();
+            }
             save();
             if (!life.talking) {
               close();
@@ -95,25 +108,7 @@ export function storyUI(
             }
             show();
           },
-          "chapter",
-        );
-      }
-      current.person.topics.forEach((topic, index) => {
-        action(topic.ask[lang], () => {
-          life.ask(index);
-          show();
-        });
-      });
-      if (current.canGive && current.person.gift) {
-        action(
-          ui.give + " · " + current.person.gift.item.name[lang],
-          () => {
-            if (life.give()) {
-              save();
-              show();
-            }
-          },
-          "gift",
+          option.kind ?? "chapter",
         );
       }
     }
@@ -161,11 +156,11 @@ export function storyUI(
   function update(yaw: number) {
     const lang = language.current;
     const actor = life.nearby(player);
-    const state = life.workshop;
+    const state = life.inventory;
     const goal = life.actors.find((a) => a.person.id === life.destination);
     const target = actor ?? goal;
     let arrow = "";
-    if (goal && goal !== actor && (state.invited || state.made)) {
+    if (goal && goal !== actor && (life.memories.invited || state.made)) {
       const angle =
         Math.atan2(goal.pose.z - player.z, goal.pose.x - player.x) + yaw;
       arrow = "→↘↓↙←↖↑↗".charAt((Math.round((angle * 4) / Math.PI) + 8) % 8);
@@ -178,10 +173,14 @@ export function storyUI(
       target?.visit.hour,
       goal?.person.id,
       arrow,
+      life.memories.fed,
+      life.eating > 0,
+      state.goods.tea,
+      state.goods.yakgwa,
       state.coins,
       state.carried?.id,
       state.carried?.glazed,
-      state.invited,
+      life.memories.invited,
       state.made,
       state.displayed?.id,
     ].join("/");
@@ -201,7 +200,16 @@ export function storyUI(
         "  ·  " +
         target.visit.place.name[lang];
     }
+    const full = life.memories.fed === day(minutes);
+    feed.hidden = full && !life.eating;
+    feed.disabled = full;
+    feed.textContent = full ? lines.fed[lang] : lines.feed[lang];
     const parts = [bowlLabel(state)[lang]];
+    for (const item of goods) {
+      if (state.goods[item]) {
+        parts.push(names[item][lang]);
+      }
+    }
     if (state.coins) {
       parts.push(String(state.coins) + (lang === "en" ? " coins" : "문"));
     }

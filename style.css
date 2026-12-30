@@ -837,6 +837,7 @@ body:has(#conversation[open])
     #village-time,
     #resolution,
     #lantern,
+    #feed,
     #music,
     #hint,
     #playground
@@ -857,6 +858,7 @@ body:has(#conversation[open])
 }
 
 #journey {
+  max-width: calc(100vw - 52px);
   position: fixed;
   left: 16px;
   top: 105px;
@@ -877,4 +879,38 @@ body:has(#conversation[open], #wardrobe[open]) #journey {
   max-height: 96dvh;
   margin: auto;
   width: min(420px, 94vw);
+}
+
+#feed {
+  position: fixed;
+  top: 70px;
+  right: 12px;
+  padding: 4px 10px;
+  font-size: 14px;
+  min-height: 34px;
+  color: #653c20;
+  border-color: #613920;
+  background: #fff1cd;
+}
+
+#feed:disabled {
+  color: #fff2c5;
+  background: #286354;
+}
+
+#feed[hidden],
+body:has(dialog[open]) #feed {
+  display: none;
+}
+
+@media (width<=390px) {
+  #feed {
+    top: 110px;
+    right: 8px;
+  }
+
+  #journey {
+    left: 8px;
+    max-width: calc(100vw - 140px);
+  }
 }

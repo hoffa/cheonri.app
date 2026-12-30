@@ -129,3 +129,5 @@ Talk to Mother to gather at the family table. Supper becomes available after cra
 - **Playground** presets reset the sandbox story. Use **Market day** to start with a finished bowl at Bori's stall or **Family supper** to arrive with both purchases at dusk. Schedule jumps preserve progress. Browser tests control time during the wheel challenge.
 
 The opening camera is rotated 15 degrees. Daylight follows the village clock and fades street lanterns in at dusk. The lamp button toggles a hand lantern independently and remembers the setting per sandbox. The light pools and glows share an instanced mesh. They do not cast shadows.
+
+Paper windows share each house style’s geometry. Only the paper changes color, at most once per game minute during the dawn and dusk fades. Entrance light pools use the existing lantern batch. Tree shade, seasonal flowers, reeds and shallows are painted into the terrain textures at startup and when the season changes.

@@ -1,6 +1,6 @@
 import { elevation } from "./crossings.ts";
 import { meals } from "./meals";
-import { lanterns } from "./lanterns";
+import { lanterns, lamplight } from "./lanterns";
 import { daylight } from "./daylight";
 import { displayBowl } from "./bowl";
 import { animateWalker, residents } from "./residents";
@@ -102,7 +102,12 @@ export function walkingScene(
   let model = walker(look);
   const shadow = new T.Mesh(
     new T.CircleGeometry(0.54, 20),
-    new T.MeshBasicMaterial({ color: 0x74894f }),
+    new T.MeshBasicMaterial({
+      color: 0x413047,
+      transparent: true,
+      opacity: 0.27,
+      depthWrite: false,
+    }),
   );
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.set(0.11, 0.01, -0.06);
@@ -249,7 +254,9 @@ export function walkingScene(
     showMeals(follower);
     showBowl(life.inventory.displayed);
     illuminate(life.minutes, current === "winter", life.dining);
-    lights(player, life.minutes, carrying, life.dining);
+    const strength = lamplight(life.minutes);
+    yard.lightWindows(strength);
+    lights(player, strength, carrying, life.dining);
     drawResidents(time, dt);
     animateWalker(
       model,

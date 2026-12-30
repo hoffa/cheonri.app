@@ -15,7 +15,7 @@ function light(
     tint: new Color(tint),
   };
 }
-const night = light(0, 0x506392, 0x869ae0, 0x675887, 0x717fae);
+const night = light(0, 0x566da4, 0x92aaed, 0x765b98, 0x6f82ba);
 const keys = [
   night,
   { ...night, minute: 5 * 60 },
@@ -66,6 +66,6 @@ export function daylight(
       sky.groundColor.set(0xc27954);
     }
     path.copy(ground);
-    shadow.set(winter ? 0xa1b6cb : 0x74894f).multiply(ground);
+    shadow.set(winter ? 0x495578 : 0x413047).multiply(ground);
   };
 }

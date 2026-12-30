@@ -76,3 +76,9 @@ Place a jangdokdae (장독대), pyeongsang (평상) or tiled wall in `layout.ts`
 ## Music
 
 Tap the music note to start **After the Rain**, an original plucked-string loop inspired by gayageum playing. This is a synthesized piece. Playback pauses in hidden tabs and the audio downloads only after you enable it. To edit the melody or timbre, change `music/render.mjs` and run `node music/render.mjs` with FFmpeg installed. The committed MP3 keeps synthesis out of the browser and FFmpeg out of routine builds.
+
+## Demo rendering
+
+Use the selector beside the music button to compare **Fine pixels** (default), **Classic pixels** and **Pixels off**. Fine renders 24 pixels per world metre, up from 18. Pixels off uses the viewport's CSS dimensions and disables nearest-neighbor canvas scaling. It can cost substantially more on large screens. The wardrobe uses a corresponding 240, 180 or 420 pixel square preview. The selector resets on reload.
+
+When a tree or building blocks the camera, it fades over 200 ms and returns over 320 ms. Each obstructing object can reverse its fade independently. Fully opaque trees return to the shared species batch.

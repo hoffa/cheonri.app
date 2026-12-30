@@ -1,3 +1,4 @@
+import { occlusionFade } from "./visibility.ts";
 import { scenery, type Season } from "./seasons.ts";
 import * as T from "three";
 import { Model } from "./model.ts";
@@ -78,7 +79,7 @@ export function treeGeometry(species: Species, season: Season = "spring") {
 
 // Batch stationary trees by species. Only split off a translucent instance
 // when a tree comes between the player and the camera.
-export function grove(group: T.Group, solid: T.Material, cutaway: T.Material) {
+export function grove(group: T.Group, solid: T.MeshLambertMaterial) {
   const entries = Array.from(
     new Set(trees.map((t) => t.species)),
     (species) => {
@@ -98,61 +99,61 @@ export function grove(group: T.Group, solid: T.Material, cutaway: T.Material) {
           pose.updateMatrix();
           const bounds = box.clone().applyMatrix4(pose.matrix);
           bounds.min.y = 1.56 * t.scale;
+          const individual = new T.Mesh(geometry, solid);
+          individual.matrixAutoUpdate = false;
+          individual.matrix.copy(pose.matrix);
+          individual.visible = false;
+          group.add(individual);
           return {
+            individual,
+            fade: occlusionFade(solid),
             matrix: pose.matrix,
             bounds,
             trunkAndCrown: box.clone().applyMatrix4(pose.matrix),
-            fade: false,
-            visible: false,
+            batched: false,
           };
         });
-      const batches = [solid, cutaway].map((material) => {
-        const mesh = new T.InstancedMesh(geometry, material, placements.length);
-        group.add(mesh);
-        placements.forEach(({ matrix }, i) => {
-          mesh.setMatrixAt(i, matrix);
-        });
-        mesh.computeBoundingSphere();
-        return mesh;
-      });
-      return { species, geometry, placements, batches, first: true };
+      const batch = new T.InstancedMesh(geometry, solid, placements.length);
+      // Frustum tests below already cover individual trees.
+      batch.frustumCulled = false;
+      batch.visible = false;
+      group.add(batch);
+      return { species, geometry, placements, batch };
     },
   );
   function setSeason(season: Season) {
     for (const entry of entries) {
       const geometry = treeGeometry(entry.species, season);
-      for (const batch of entry.batches) {
-        batch.geometry = geometry;
+      entry.batch.geometry = geometry;
+      for (const { individual } of entry.placements) {
+        individual.geometry = geometry;
       }
       entry.geometry.dispose();
       entry.geometry = geometry;
     }
   }
-  function reveal(ray: T.Ray, frustum: T.Frustum) {
-    for (const entry of entries) {
-      const { placements, batches } = entry;
-      let changed = entry.first;
-      entry.first = false;
+  function reveal(ray: T.Ray, frustum: T.Frustum, dt: number) {
+    for (const { placements, batch } of entries) {
+      let changed = false;
       for (const tree of placements) {
         const visible = frustum.intersectsBox(tree.trunkAndCrown);
-        if (visible !== tree.visible) {
-          tree.visible = visible;
-          changed = true;
-        }
-        const fade = visible && ray.intersectsBox(tree.bounds);
-        if (tree.fade !== fade) {
-          tree.fade = fade;
+        const material = tree.fade(
+          visible && ray.intersectsBox(tree.bounds),
+          dt,
+        );
+        tree.individual.material = material;
+        tree.individual.visible = visible && material !== solid;
+        const batched = visible && material === solid;
+        if (tree.batched !== batched) {
+          tree.batched = batched;
           changed = true;
         }
       }
-      if (!changed) {
-        continue;
-      }
-      for (const [i, batch] of batches.entries()) {
+      if (changed) {
         let count = 0;
-        for (const { matrix, fade, visible } of placements) {
-          if (visible && fade === (i === 1)) {
-            batch.setMatrixAt(count++, matrix);
+        for (const tree of placements) {
+          if (tree.batched) {
+            batch.setMatrixAt(count++, tree.matrix);
           }
         }
         batch.count = count;

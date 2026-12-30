@@ -1,3 +1,4 @@
+import { occlusionFade } from "./visibility";
 import { breeze } from "./breeze";
 import { fixtureGeometry } from "./furnishings";
 import { scenery, type Season } from "./seasons";
@@ -177,13 +178,7 @@ export function courtyard() {
   for (const placements of blocks.values()) {
     placeStatic(new T.Mesh(fixtureGeometry(placements), solid));
   }
-  const cutaway = new T.MeshLambertMaterial({
-    vertexColors: true,
-    transparent: true,
-    opacity: 0.105,
-    depthWrite: false,
-  });
-  const forest = grove(group, solid, cutaway);
+  const forest = grove(group, solid);
   const buildings = sites.map((site) => {
     if (!models.has(site.style)) {
       models.set(site.style, houseGeometry(site.style));
@@ -192,7 +187,7 @@ export function courtyard() {
     mesh.position.set(site.x, 0, site.z);
     mesh.rotation.y = site.yaw;
     const bounds = placeStatic(mesh);
-    return { mesh, site, bounds };
+    return { mesh, site, bounds, fade: occlusionFade(solid) };
   });
   // Short stone flues beside each cottage, with one shared set of smoke puffs.
   const chimney = new T.BoxGeometry(0.46, 1.69, 0.46);
@@ -245,7 +240,7 @@ export function courtyard() {
   const projection = new T.Matrix4();
   const sight = new T.Ray();
   const hit = new T.Vector3();
-  function place(player: Direction, camera: T.Camera) {
+  function place(player: Direction, camera: T.Camera, dt: number) {
     group.position.set(-player.x, 0, -player.z);
     sight.origin.set(player.x, 1.08, player.z);
     camera.getWorldDirection(sight.direction).negate();
@@ -256,12 +251,13 @@ export function courtyard() {
     group.updateMatrix();
     projection.multiply(group.matrix);
     frustum.setFromProjectionMatrix(projection);
-    forest.reveal(sight, frustum);
+    forest.reveal(sight, frustum, dt);
     for (const { mesh, bounds } of sceneryMeshes) {
       mesh.visible = frustum.intersectsBox(bounds);
     }
-    for (const { mesh, bounds, site } of buildings) {
+    for (const { mesh, bounds, site, fade } of buildings) {
       if (!mesh.visible) {
+        mesh.material = fade(false, dt);
         continue;
       }
       // A roof overhang may include the player even when the house is behind them.
@@ -269,8 +265,10 @@ export function courtyard() {
         (site.x - player.x) * sight.direction.x +
           (site.z - player.z) * sight.direction.z >
         0;
-      mesh.material =
-        inFront && sight.intersectBox(bounds, hit) ? cutaway : solid;
+      mesh.material = fade(
+        inFront && sight.intersectBox(bounds, hit) !== null,
+        dt,
+      );
     }
   }
   function setSeason(season: Season) {

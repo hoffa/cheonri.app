@@ -71,7 +71,10 @@ function groundPlane() {
   return plane;
 }
 
+export const resolutions = ["classic", "fine", "native"] as const;
+type Resolution = (typeof resolutions)[number];
 export function walkingScene(canvas: HTMLCanvasElement, look: Appearance) {
+  let resolution: Resolution = "fine";
   const renderer = new T.WebGLRenderer({ canvas, alpha: true });
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
@@ -129,8 +132,9 @@ export function walkingScene(canvas: HTMLCanvasElement, look: Appearance) {
     model = walker(next);
   }
   function preview(next: Appearance, angle: number, mode: PreviewMode) {
-    if (canvas.width !== 180 || canvas.height !== 180) {
-      renderer.setSize(180, 180, false);
+    const size = { classic: 180, fine: 240, native: 420 }[resolution];
+    if (canvas.width !== size || canvas.height !== size) {
+      renderer.setSize(size, size, false);
     }
     if (mode === "pet") {
       model.body.removeFromParent();
@@ -169,8 +173,20 @@ export function walkingScene(canvas: HTMLCanvasElement, look: Appearance) {
     camera.right = halfHeight * aspect;
     camera.left = -camera.right;
     camera.updateProjectionMatrix();
-    const height = Math.min(innerHeight, Math.round(halfHeight * 36));
+    if (resolution === "native") {
+      renderer.setSize(innerWidth, innerHeight, false);
+      return;
+    }
+    const height = Math.min(
+      innerHeight,
+      Math.round(halfHeight * (resolution === "fine" ? 48 : 36)),
+    );
     renderer.setSize(Math.round(height * aspect), height, false);
+  }
+  function setResolution(next: Resolution) {
+    resolution = next;
+    canvas.style.imageRendering = next === "native" ? "auto" : "pixelated";
+    resize();
   }
   window.addEventListener("resize", resize);
   resize();
@@ -179,6 +195,7 @@ export function walkingScene(canvas: HTMLCanvasElement, look: Appearance) {
     moving: boolean,
     yaw: number,
     time: number,
+    dt: number,
     follower: ReturnType<typeof companionTrail>["follower"],
   ) {
     if (yaw !== lastYaw) {
@@ -189,7 +206,7 @@ export function walkingScene(canvas: HTMLCanvasElement, look: Appearance) {
     }
     // Scroll the ground under the camera so a long walk never reaches an edge.
     ground.position.set(-player.x % 16, 0, -player.z % 16);
-    yard.place(player, camera);
+    yard.place(player, camera, dt);
     pet.place(follower, time);
     const { body, feet } = model;
     body.rotation.y = player.facing;
@@ -214,6 +231,7 @@ export function walkingScene(canvas: HTMLCanvasElement, look: Appearance) {
     yard.setSeason(next);
   }
   return {
+    setResolution,
     setSeason,
     draw,
     preview,

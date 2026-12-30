@@ -137,13 +137,18 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
     }
   }
   const wardrobe = page.getByRole("dialog");
-  const preview = wardrobe.locator("canvas");
+  const preview = wardrobe.locator("#portrait canvas");
   const before = await sample(page);
   await choose("Wardrobe");
   const opening = await preview.screenshot();
-  await choose("Camellia");
+  await choose("Skirt · Plum");
   expect(await preview.screenshot()).not.toEqual(opening);
-  await choose("Indigo");
+  await choose("Jacket · Undyed hemp");
+  await choose("Jacket · Indigo");
+  await choose("Jacket · Saekdong");
+  await choose("Pants · Baji");
+  await choose("Pants · Ink");
+  await choose("Pants · Brocade");
   await choose("Character");
   await choose("Twin buns");
   await choose("Amber");
@@ -167,8 +172,22 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   expect(after.pixels).not.toEqual(before.pixels);
   await page.reload();
   await choose("Wardrobe");
-  await expect(button("Indigo")).toHaveAttribute("aria-pressed", "true");
-  await expect(button("Pine")).toHaveAttribute("aria-pressed", "true");
+  await expect(button("Jacket · Indigo")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  for (const name of [
+    "Jacket · Saekdong",
+    "Pants · Baji",
+    "Pants · Ink",
+    "Pants · Brocade",
+  ]) {
+    await expect(button(name)).toHaveAttribute("aria-pressed", "true");
+  }
+  await choose("Skirt · Chima");
+  await expect(button("Skirt · Plum")).toHaveAttribute("aria-pressed", "true");
+  await choose("Pants · Baji");
+  await expect(button("Pants · Ink")).toHaveAttribute("aria-pressed", "true");
   await choose("Items");
   await expect(button("Gat")).toHaveAttribute("aria-pressed", "true");
   await expect(button("Norigae")).toHaveAttribute("aria-pressed", "true");

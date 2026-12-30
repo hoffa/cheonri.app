@@ -1,16 +1,25 @@
 // IDs are save data. Display names and colors can change independently.
-export const jackets = {
+export const dyes = {
   jade: { name: "Jade", color: 0x43a991 },
   ivory: { name: "Ivory", color: 0xffedc8 },
   peach: { name: "Peach", color: 0xfa9990 },
   indigo: { name: "Indigo", color: 0x415b95 },
-};
-export const bottoms = {
-  berry: { name: "Berry", color: 0xc53150, cut: "chima" },
-  iris: { name: "Iris", color: 0x7261aa, cut: "chima" },
-  pine: { name: "Pine", color: 0x226c68, cut: "baji" },
-  cloud: { name: "Cloud", color: 0xe1cee1, cut: "baji" },
+  berry: { name: "Berry", color: 0xc53150 },
+  iris: { name: "Iris", color: 0x7261aa },
+  pine: { name: "Pine", color: 0x226c68 },
+  cloud: { name: "Cloud", color: 0xe1cee1 },
+  hemp: { name: "Undyed hemp", color: 0xc8ad82 },
+  ink: { name: "Ink", color: 0x312b44 },
 } as const;
+export const patterns = {
+  plain: "Plain",
+  plum: "Plum",
+  brocade: "Brocade",
+  bands: "Saekdong",
+};
+export const cuts = { skirt: "Skirt · Chima", pants: "Pants · Baji" };
+export type Dye = keyof typeof dyes;
+export type Pattern = keyof typeof patterns;
 export const tones = {
   honey: { name: "Honey", color: 0xffc395 },
   pearl: { name: "Pearl", color: 0xffdcc4 },
@@ -39,8 +48,13 @@ export const ornaments = {
   jangdo: { name: "Jangdo", description: "Small knife in a decorated sheath" },
 };
 export type Appearance = {
-  jacket: keyof typeof jackets;
-  bottom: keyof typeof bottoms;
+  cut: keyof typeof cuts;
+  jacket: Dye;
+  skirt: Dye;
+  pants: Dye;
+  jacketPattern: Pattern;
+  skirtPattern: Pattern;
+  pantsPattern: Pattern;
   skin: keyof typeof tones;
   hair: keyof typeof styles;
   hat: keyof typeof hats;
@@ -48,18 +62,14 @@ export type Appearance = {
   pin: keyof typeof pins;
 };
 
-export const outfits = [
-  { name: "Lotus", jacket: "jade", bottom: "berry" },
-  { name: "Wisteria", jacket: "ivory", bottom: "iris" },
-  { name: "Camellia", jacket: "peach", bottom: "pine" },
-  { name: "Moonlit", jacket: "indigo", bottom: "cloud" },
-] as const satisfies readonly (Pick<Appearance, "jacket" | "bottom"> & {
-  name: string;
-})[];
-
 export const initialLook: Appearance = {
   jacket: "jade",
-  bottom: "berry",
+  cut: "skirt",
+  skirt: "berry",
+  pants: "pine",
+  jacketPattern: "plain",
+  skirtPattern: "plain",
+  pantsPattern: "plain",
   skin: "honey",
   hair: "bun",
   pin: "blossom",
@@ -85,8 +95,22 @@ export function decodeLook(raw: string | null): Appearance {
           look[key] = id as Appearance[K];
         }
       }
-      restore("jacket", jackets);
-      restore("bottom", bottoms);
+      // Older saves combined cut and dye in one bottom ID.
+      if ("bottom" in data) {
+        if (data.bottom === "pine" || data.bottom === "cloud") {
+          look.cut = "pants";
+          look.pants = data.bottom;
+        } else if (data.bottom === "berry" || data.bottom === "iris") {
+          look.skirt = data.bottom;
+        }
+      }
+      restore("cut", cuts);
+      restore("jacket", dyes);
+      restore("skirt", dyes);
+      restore("pants", dyes);
+      restore("jacketPattern", patterns);
+      restore("skirtPattern", patterns);
+      restore("pantsPattern", patterns);
       restore("skin", tones);
       restore("hair", styles);
       restore("pin", pins);

@@ -1,15 +1,10 @@
 import * as T from "three";
 import { modelParts } from "./model-parts.ts";
-import {
-  bottoms,
-  initialLook,
-  jackets,
-  tones,
-  type Appearance,
-} from "./appearance.ts";
+import { dyes, initialLook, tones, type Appearance } from "./appearance.ts";
 
 export function walker(look: Appearance = initialLook) {
-  const { body, oval, surface, smallSphere, bake, dispose } = modelParts();
+  const { body, oval, cloth, surface, smallSphere, bake, dispose } =
+    modelParts(look);
   const head = new T.Group();
   body.add(head);
   head.position.y = 1.68;
@@ -17,9 +12,9 @@ export function walker(look: Appearance = initialLook) {
   head.rotation.x = -0.32;
   const hair = 0x241d2b;
   const skin = tones[look.skin].color;
-  const jacket = jackets[look.jacket].color;
-  const bottom = bottoms[look.bottom];
-  const sash = bottom.cut === "chima" ? bottom.color : 0xae3944;
+
+  const bottom = dyes[look[look.cut]];
+  const sash = look.cut === "skirt" ? bottom.color : 0xae3944;
   oval(head, hair, 0, 0.068, -0.09, 0.536, 0.495, 0.46);
   oval(head, skin, 0, -0.025, 0.075, 0.492, 0.423, 0.412);
   if (look.hat !== "none") {
@@ -112,31 +107,34 @@ export function walker(look: Appearance = initialLook) {
     }
     oval(head, 0xffcd54, 0.416, 0.219, 0.36, 0.053, 0.055, 0.042);
   }
-  if (bottom.cut === "chima") {
+  if (look.cut === "skirt") {
     // Flared skirt with a narrow woven border, in one draw.
     const dye = bottom.color;
-    surface([
-      [0.55, 0.19, dye],
-      [0.56, 0.23, 0xffcc84],
-      [0.557, 0.25, 0xffcc84],
-      [0.55, 0.29, dye],
-      [0.48, 0.62, dye],
-      [0.29, 0.994, dye],
-    ]);
+    const border = look.skirt === "hemp" ? dye : 0xffcc84;
+    surface(
+      [
+        [0.55, 0.19, dye],
+        [0.56, 0.23, border],
+        [0.557, 0.25, border],
+        [0.55, 0.29, dye],
+        [0.48, 0.62, dye],
+        [0.29, 0.994, dye],
+      ],
+      "skirt",
+    );
   } else {
     for (const side of [-1, 1]) {
-      oval(body, bottom.color, side * 0.18, 0.59, 0, 0.21, 0.42, 0.234);
+      cloth("pants", side * 0.18, 0.59, 0, 0.21, 0.42, 0.234);
       oval(body, bottom.color, side * 0.17, 0.235, 0, 0.144, 0.092, 0.155);
     }
-    oval(body, jacket, 0, 0.92, 0, 0.4, 0.208, 0.316);
+    cloth("jacket", 0, 0.92, 0, 0.4, 0.208, 0.316);
   }
   oval(body, sash, 0.12, 0.884, 0.365, 0.039, 0.181, 0.023).rotation.z = 0.25;
   oval(body, sash, 0.046, 0.926, 0.352, 0.038, 0.125, 0.023).rotation.x = -0.17;
-  oval(body, jacket, 0, 1.119, 0, 0.38, 0.284, 0.305);
+  cloth("jacket", 0, 1.119, 0, 0.38, 0.284, 0.305);
   const shoe = new T.MeshLambertMaterial({ color: 0x39272a });
   const feet = [-1, 1].map((s) => {
-    oval(body, jacket, s * 0.414, 1.036, 0, 0.163, 0.29, 0.199).rotation.z =
-      s * 0.36;
+    cloth("jacket", s * 0.414, 1.036, 0, 0.163, 0.29, 0.199, s * 0.36);
     oval(
       body,
       0xffecbd,
@@ -188,11 +186,10 @@ function addOrnament(
     surface,
   }: Pick<ReturnType<typeof modelParts>, "body" | "oval" | "surface">,
 ) {
-  const bottom = bottoms[look.bottom];
   // Attach to the tie and follow the slope of the cloth.
   const ornament = new T.Group();
   ornament.position.set(0.2, 1.025, 0.32);
-  ornament.rotation.x = bottom.cut === "chima" ? -0.27 : 0.12;
+  ornament.rotation.x = look.cut === "skirt" ? -0.27 : 0.12;
   ornament.rotation.z = 0.17;
   body.add(ornament);
   const gold = 0xffbd3e;

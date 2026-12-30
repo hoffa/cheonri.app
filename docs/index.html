@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Cheonri · 천리</title>
     <link rel="icon" type="image/svg+xml" href="./seal.svg" />
-    <script type="module" crossorigin src="./assets/index-D3ic6VXo.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/three-DvGJF59R.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-D7ZY4W50.css">
+    <script type="module" crossorigin src="./assets/index-CX4n_bqe.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-f-dFCmmJ.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-DVL8FDVu.css">
   </head>
   <body>
     <canvas aria-label="Cheonri walking test" aria-describedby="hint"></canvas>
@@ -55,12 +55,21 @@
             <div id="ornament" class="options"></div>
           </div>
           <div id="clothes">
-            <h3>Hanbok sets</h3>
-            <div id="sets" class="options"></div>
-            <h3>Jacket <small>Jeogori</small></h3>
-            <div id="jacket" class="options"></div>
-            <h3>Skirt or trousers <small>Chima · Baji</small></h3>
-            <div id="bottom" class="options"></div>
+            <h3>
+              Jacket <small>Jeogori</small> <span id="jacket-name"></span>
+            </h3>
+            <div id="jacket" class="options dyes"></div>
+            <div id="jacketPattern" class="options motifs"></div>
+            <h3>Lower garment <span id="bottom-name"></span></h3>
+            <div id="cut" class="options"></div>
+            <div id="skirt-panel">
+              <div id="skirt" class="options dyes"></div>
+              <div id="skirtPattern" class="options motifs"></div>
+            </div>
+            <div id="pants-panel">
+              <div id="pants" class="options dyes"></div>
+              <div id="pantsPattern" class="options motifs"></div>
+            </div>
           </div>
           <div id="features" hidden>
             <h3>Hair</h3>

@@ -51,7 +51,7 @@ export const en = {
     bottom: "Lower garment",
     hair: "Hair",
     tone: "Skin tone",
-    pin: "Hair pin",
+    pin: "Hair ornaments",
     cancel: "Cancel",
     save: "Save look",
   },
@@ -86,8 +86,20 @@ export const en = {
     short: "Short",
     sangtu: "Sangtu",
   },
-  pin: { blossom: "Blossom", gold: "Gold", none: "None" },
-  hat: { none: "Bareheaded", gat: "Gat", satgat: "Satgat" },
+  pin: {
+    binyeo: "Binyeo",
+    daenggi: "Daenggi",
+    blossom: "Blossom",
+    gold: "Gold",
+    none: "None",
+  },
+  hat: {
+    none: "Bareheaded",
+    gat: "Gat",
+    satgat: "Satgat",
+    jobawi: "Jobawi",
+    ayam: "Ayam",
+  },
   ornament: {
     none: { name: "None", description: "No waist accessory" },
     norigae: {

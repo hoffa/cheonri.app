@@ -8,7 +8,7 @@ export function modelParts(look: Appearance) {
   const body = new T.Group();
   const details: { pose: T.Object3D; color: number }[] = [];
   const large: typeof details = [];
-  const smallSphere = new T.SphereGeometry(1, 8, 5);
+  const smallSphere = new T.SphereGeometry(1, 8, 4);
   function oval(
     parent: T.Group,
     color: number,

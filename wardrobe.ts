@@ -66,6 +66,19 @@ export function wardrobe(
     const button = document.createElement("button");
     button.onclick = () => {
       draft = { ...draft, [key]: id };
+      if (key === "pin") {
+        const back = id === "binyeo" || id === "daenggi";
+        if (
+          back ||
+          (id !== "none" && (draft.hat === "jobawi" || draft.hat === "ayam"))
+        ) {
+          draft = { ...draft, hat: "none" };
+        }
+        angle = back ? Math.PI * 0.85 : 0;
+      }
+      if (key === "hat") {
+        angle = 0;
+      }
       refresh();
     };
     updates.push(() => {

@@ -332,3 +332,33 @@ test("preview companions, save a tabby and soft eyes, and cancel a swap", async 
   await expect(page.locator("#hint")).toBeHidden();
   await page.keyboard.up("d");
 });
+test("winter caps cover hair ornaments until the player selects a pin", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const choose = async (name: string) => button(name).click();
+  await choose("Wardrobe");
+  await choose("Items");
+  const preview = page.locator("#portrait canvas");
+  await choose("Jobawi");
+  const cap = await preview.screenshot();
+  await choose("Ayam");
+  expect(await preview.screenshot()).not.toEqual(cap);
+  await choose("Character");
+  await choose("Binyeo");
+  const pin = await preview.screenshot();
+  await choose("Daenggi");
+  expect(await preview.screenshot()).not.toEqual(pin);
+  await choose("Items");
+  await expect(button("Bareheaded")).toHaveAttribute("aria-pressed", "true");
+  await choose("Jobawi");
+  await choose("Save look");
+  await page.reload();
+  await choose("Wardrobe");
+  await choose("Items");
+  await expect(button("Jobawi")).toHaveAttribute("aria-pressed", "true");
+  await choose("Character");
+  await expect(button("Daenggi")).toHaveAttribute("aria-pressed", "true");
+});

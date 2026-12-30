@@ -23,8 +23,8 @@ export const tones = {
   walnut: { color: 0x95553e },
 };
 export const styles = ["bun", "twin", "short", "sangtu"] as const;
-export const pins = ["blossom", "gold", "none"] as const;
-export const hats = ["none", "gat", "satgat"] as const;
+export const pins = ["blossom", "gold", "binyeo", "daenggi", "none"] as const;
+export const hats = ["none", "gat", "satgat", "jobawi", "ayam"] as const;
 export const dyeable = ["pouch", "jangdo"] as const;
 export const ornaments = ["none", "norigae", ...dyeable] as const;
 type Accessory = (typeof dyeable)[number];

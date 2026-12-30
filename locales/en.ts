@@ -2,6 +2,8 @@ import type { Appearance, Dye, Pattern } from "../appearance.ts";
 export const en = {
   language: "English",
   ui: {
+    accent: "Accessory color",
+    gold: "Gold",
     face: "Face",
     eyes: "Eyes",
     brows: "Eyebrows",

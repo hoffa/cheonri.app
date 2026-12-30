@@ -3,6 +3,8 @@ import type { Messages } from "./en.ts";
 export const ko: Messages = {
   language: "한국어",
   ui: {
+    accent: "장신구 색상",
+    gold: "금색",
     face: "얼굴",
     eyes: "눈매",
     brows: "눈썹",

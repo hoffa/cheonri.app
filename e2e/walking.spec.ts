@@ -160,7 +160,14 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   await choose("Coral");
   await choose("Items");
   await choose("Gat");
+  await choose("Bokjumeoni");
+  await choose("Bokjumeoni · Berry");
+  await choose("Jangdo");
+  await choose("Jangdo · Pine");
   await choose("Norigae");
+  const gold = await preview.screenshot();
+  await choose("Norigae · Iris");
+  expect(await preview.screenshot()).not.toEqual(gold);
   const front = await preview.screenshot();
   await choose("Turn right");
   expect(await preview.screenshot()).not.toEqual(front);
@@ -201,6 +208,17 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   await choose("Items");
   await expect(button("Gat")).toHaveAttribute("aria-pressed", "true");
   await expect(button("Norigae")).toHaveAttribute("aria-pressed", "true");
+  await expect(button("Norigae · Iris")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await choose("Bokjumeoni");
+  await expect(button("Bokjumeoni · Berry")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await choose("Jangdo");
+  await expect(button("Jangdo · Pine")).toHaveAttribute("aria-pressed", "true");
   await choose("Character");
   for (const name of ["Amber", "Twin buns", "Gold"]) {
     await expect(button(name)).toHaveAttribute("aria-pressed", "true");

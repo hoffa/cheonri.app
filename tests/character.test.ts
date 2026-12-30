@@ -119,3 +119,12 @@ await test("the plum repeat wraps around the skirt while other surfaces stay sol
   assert.ok(skirtColumns.size >= 20);
   dispose();
 });
+
+await test("accessories restore only colors in their own palette", () => {
+  assert.deepEqual(
+    decodeLook(
+      '{"norigaeColor":"peach","jangdoColor":"peach","pouchColor":"constructor"}',
+    ),
+    { ...initialLook, norigaeColor: "peach" },
+  );
+});

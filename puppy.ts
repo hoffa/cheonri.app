@@ -20,7 +20,7 @@ export function puppy() {
   }
   const cream = 0xffe6b6;
   const white = 0xfff8dc;
-  const brown = 0xcf8145;
+  const honey = 0xd9985e;
   const black = 0x30232b;
   const shadow = oval(0x8b7758, 0, 0.016, 0, 0.36, 0.015, 0.5);
   oval(cream, 0, 0.39, 0, 0.28, 0.267, 0.43);
@@ -28,18 +28,26 @@ export function puppy() {
   oval(cream, 0, 0.743, 0.278, 0.368, 0.339, 0.319);
   const paws: { foot: T.Object3D; phase: number }[] = [];
   for (const s of [-1, 1]) {
-    oval(brown, s * 0.226, 0.97, 0.22, 0.127, 0.21, 0.109).rotation.z =
-      -s * 0.33;
-    oval(black, s * 0.141, 0.848, 0.56, 0.045, 0.063, 0.044);
+    // A shaggy Sapsali coat, parted just above the eyes.
+    oval(honey, s * 0.343, 0.767, 0.215, 0.164, 0.275, 0.193).rotation.z =
+      s * 0.31;
+    oval(cream, s * 0.242, 0.698, 0.426, 0.158, 0.199, 0.13).rotation.z =
+      s * 0.48;
+    oval(white, s * 0.143, 1.013, 0.43, 0.204, 0.103, 0.16).rotation.z =
+      -s * 0.36;
+    oval(black, s * 0.148, 0.853, 0.569, 0.054, 0.071, 0.048);
+    oval(white, s * 0.081, 0.681, 0.587, 0.12, 0.124, 0.113).rotation.z =
+      s * 0.24;
+    oval(cream, s * 0.198, 0.38, -0.09, 0.131, 0.237, 0.274).rotation.x = -0.5;
     for (const end of [-1, 1]) {
       const foot = oval(white, s * 0.164, 0.15, end * 0.21, 0.11, 0.15, 0.117);
       paws.push({ foot, phase: s * end });
     }
   }
-  oval(white, 0, 0.69, 0.567, 0.18, 0.124, 0.108);
-  oval(black, 0, 0.753, 0.665, 0.064, 0.046, 0.038);
-  oval(0xf66e70, 0, 0.605, 0.647, 0.044, 0.063, 0.031);
-  const tail = oval(white, 0, 0.597, -0.381, 0.104, 0.209, 0.126);
+  oval(cream, 0, 1.067, 0.277, 0.11, 0.096, 0.184).rotation.x = -0.26;
+  oval(black, 0, 0.766, 0.687, 0.075, 0.046, 0.038);
+  oval(0xf66e70, 0, 0.595, 0.686, 0.044, 0.063, 0.031);
+  const tail = oval(white, 0, 0.608, -0.412, 0.148, 0.247, 0.158);
   const mesh = new T.InstancedMesh(
     new T.SphereGeometry(1, 8, 5),
     new T.MeshLambertMaterial(),

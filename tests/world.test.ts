@@ -1,3 +1,5 @@
+import { treeGeometry } from "../trees.ts";
+import { trees } from "../layout.ts";
 import { renderBudgets } from "./render-budgets.ts";
 import { houseGeometry } from "../hanok.ts";
 import { test } from "node:test";
@@ -110,4 +112,18 @@ await test("the shoreline blocks movement and the puppy follows the walk around 
   const distance = dog.distance;
   travel(0, 0, 10);
   assert.equal(dog.distance, distance);
+});
+
+await test("tree species produce finite colored geometry and trunks block movement", () => {
+  for (const species of new Set(trees.map((t) => t.species))) {
+    const geometry = treeGeometry(species);
+    const positions = geometry.getAttribute("position");
+    assert.ok(positions.array.every(Number.isFinite));
+    assert.equal(positions.count, geometry.getAttribute("color").count);
+  }
+  for (const tree of trees) {
+    const player = { ...createWalker(), x: tree.x, z: tree.z + 1.2 };
+    walk(player, { x: 0, z: -1 }, 0.5, 0, [tree]);
+    assert.ok(Math.abs(player.z - (tree.z + tree.halfZ + 0.5)) < 1e-8);
+  }
 });

@@ -3,7 +3,7 @@ import type { Direction } from "./walk";
 // Follow a short history of positions that the player actually reached.
 // Sampling by distance bounds storage even with very slow touch drags.
 export function puppyTrail() {
-  const dog = { x: -1.32, z: 0.34, facing: 0.35, distance: 0 };
+  const dog = { x: -1.2, z: 0.34, facing: 0.41, distance: 0 };
   let last = { x: 0, z: 0 };
   const path: Direction[] = [last];
   let pending = Math.hypot(dog.x, dog.z);

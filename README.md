@@ -54,3 +54,5 @@ Open **Wardrobe** to try on a hanbok, mix pieces, change hair, skin tone or hair
 **Items** includes a black gat and woven satgat. A hat covers the bun while preserving your hairstyle. Pick one waist accessory independently of the outfit. The norigae, bokjumeoni and sheathed jangdo are cosmetic and available to every character. These designs take inspiration from Joseon dress and simplify the construction and social conventions.
 
 The dog follows a short trail of player positions. The pond south of the starting point uses the same layout bounds for the water texture and collisions. Both stay in the courtyard during wardrobe changes.
+
+Add pines and flowering plums to `trees` in `layout.ts`. Placement drives trunk collision, shadows and the batched meshes in `trees.ts`. Houses and trees share the static geometry builder in `model.ts`. The puppy is a stylized take on the shaggy Korean Sapsali (삽살개).

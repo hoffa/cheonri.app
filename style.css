@@ -400,8 +400,30 @@ footer {
 }
 
 #playground button {
+  margin-top: 4px;
   display: block;
   width: 100%;
+}
+
+#responses .chapter,
+#wheel button {
+  background: #256450;
+  color: #fff4d9;
+  border-color: #185344;
+}
+
+#wheel svg {
+  display: block;
+  width: 100%;
+  height: min(28dvh, 210px);
+  background: #f5dfb8;
+  border-radius: 8px;
+}
+
+#wheel button {
+  width: 100%;
+  margin: 10px auto 4px;
+  min-height: 48px;
 }
 
 #portrait button + button {
@@ -658,6 +680,7 @@ html[lang="ko"] h2 {
   right: 62px;
 }
 
+#lantern,
 #music {
   position: fixed;
   bottom: max(12px, env(safe-area-inset-bottom));
@@ -666,6 +689,16 @@ html[lang="ko"] h2 {
   color: #593b28;
   border-color: #583b29;
   box-shadow: 0 2px #583b29;
+}
+
+#lantern {
+  bottom: max(64px, calc(env(safe-area-inset-bottom) + 64px));
+}
+
+#lantern[aria-pressed="true"] {
+  background: #ffc758;
+  color: #843427;
+  box-shadow: 0 0 14px #ffb432;
 }
 
 #music[aria-pressed="true"] {
@@ -764,12 +797,13 @@ html[lang="ko"] h2 {
 }
 
 #playground {
-  top: 110px;
+  top: 142px;
+  overflow-wrap: anywhere;
   pointer-events: auto;
   color: #392514;
   background: #fff2d6;
   padding: 8px;
-  max-width: 180px;
+  max-width: 215px;
   max-height: 55dvh;
   overflow: auto;
 }
@@ -796,7 +830,17 @@ html[lang="ko"] h2 {
 }
 
 body:has(#conversation[open])
-  :is(nav, h1, #talk, #village-time, #resolution, #music, #hint, #playground) {
+  :is(
+    nav,
+    h1,
+    #talk,
+    #village-time,
+    #resolution,
+    #lantern,
+    #music,
+    #hint,
+    #playground
+  ) {
   visibility: hidden;
 }
 
@@ -810,4 +854,27 @@ body:has(#conversation[open])
     min-height: 36px;
     font-size: 14px;
   }
+}
+
+#journey {
+  position: fixed;
+  left: 16px;
+  top: 105px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  background: #462d20e6;
+  color: #ffedc0;
+  font:
+    500 14px "Source Sans 3",
+    sans-serif;
+}
+
+body:has(#conversation[open], #wardrobe[open]) #journey {
+  visibility: hidden;
+}
+
+#conversation:has(#wheel:not([hidden])) {
+  max-height: 96dvh;
+  margin: auto;
+  width: min(420px, 94vw);
 }

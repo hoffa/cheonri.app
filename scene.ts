@@ -1,3 +1,6 @@
+import { lanterns } from "./lanterns";
+import { daylight } from "./daylight";
+import { displayBowl } from "./bowl";
 import { animateWalker, residents } from "./residents";
 import type { Life } from "./simulation/life";
 import { scenery, type Season } from "./seasons";
@@ -84,6 +87,8 @@ export function walkingScene(
   const renderer = new T.WebGLRenderer({ canvas, alpha: true });
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
+  let carrying = false;
+  const lights = lanterns(scene, camera);
   let lastYaw: number | undefined;
   const sun = new T.DirectionalLight(0xffebca, 2.15);
   sun.position.set(-5, 8, 3);
@@ -99,13 +104,16 @@ export function walkingScene(
   );
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.set(0.11, 0.01, -0.06);
-  scene.add(
+  const sky = new T.HemisphereLight(0xfff6e8, 0xffcec2, 1.55);
+  const illuminate = daylight(
     sun,
-    new T.HemisphereLight(0xfff6e8, 0xffcec2, 1.55),
-    ground,
-    model.body,
-    shadow,
+    sky,
+    ground.material.color,
+    yard.pathTint,
+    shadow.material.color,
   );
+  const showBowl = displayBowl(yard.group);
+  scene.add(sun, sky, ground, model.body, shadow);
 
   const drawResidents = residents(yard.group, life, shadow);
   // The fitting room borrows the game canvas while the simulation is paused.
@@ -226,6 +234,9 @@ export function walkingScene(
     ground.position.set(-player.x % 16, 0, -player.z % 16);
     yard.place(player, camera, dt);
     pet.place(follower, time);
+    showBowl(life.workshop.displayed);
+    illuminate(life.minutes, current === "winter");
+    lights(player, life.minutes, carrying);
     drawResidents(time);
     animateWalker(model, player, moving, time);
     renderer.render(scene, camera);
@@ -239,10 +250,13 @@ export function walkingScene(
     const old = ground.material.map;
     ground.material.map = field(next);
     old?.dispose();
-    shadow.material.color.set(next === "winter" ? 0xa1b6cb : 0x74894f);
+
     yard.setSeason(next);
   }
   return {
+    setLantern(on: boolean) {
+      carrying = on;
+    },
     setResolution,
     setSeason,
     draw,

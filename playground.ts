@@ -5,6 +5,7 @@ import type { Direction } from "./walk";
 export function storyPlayground(
   life: Life,
   save: () => void,
+  story: { begin: () => void; show: () => void },
   visitActor: (position: Direction) => void,
 ) {
   const tools = document.querySelector<HTMLDetailsElement>("#playground");
@@ -21,7 +22,9 @@ export function storyPlayground(
         String(day(life.minutes)) +
         " · " +
         "Gifts given " +
-        String(life.gifts);
+        String(life.gifts) +
+        " · " +
+        JSON.stringify(life.workshop);
     }
   };
   const jump = (label: string, run: () => void) => {
@@ -34,6 +37,53 @@ export function storyPlayground(
     };
     tools.append(button);
   };
+  function prepare(stage: "invite" | "play" | "bowl" | "home") {
+    life.reset();
+    const mother = life.actors.find((a) => a.person.id === "mother");
+    const father = life.actors.find((a) => a.person.id === "father");
+    if (!mother || !father) {
+      return;
+    }
+    life.talk(mother.pose);
+    life.choose("invite");
+    life.end();
+    visitActor(father.pose);
+    if (stage === "invite") {
+      return;
+    }
+    if (stage === "play") {
+      story.begin();
+      life.choose("wheel");
+      story.show();
+      return;
+    }
+    life.talk(father.pose);
+    life.choose("wheel");
+    for (const mark of [8, -12, 4]) {
+      life.press(mark);
+    }
+    life.end();
+    visitActor(mother.pose);
+    if (stage === "home") {
+      life.talk(mother.pose);
+      life.choose("display");
+      life.end();
+      life.seek(startTime + minutesPerDay);
+      visitActor(father.pose);
+    }
+  }
+  jump("Start lesson", () => {
+    prepare("invite");
+  });
+  jump("Play pottery", () => {
+    prepare("play");
+  });
+  jump("Spawn bowl", () => {
+    prepare("bowl");
+  });
+  jump("After gift", () => {
+    prepare("home");
+  });
   for (const actor of life.actors) {
     for (const visit of actor.person.schedule) {
       jump(actor.person.name.en + " " + String(visit.hour) + "h", () => {

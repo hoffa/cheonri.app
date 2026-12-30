@@ -1,7 +1,9 @@
+import { kilnChapter, type Choice } from "./kiln.ts";
 import { createWalker, walk, walkingSpeed, type Direction } from "../walk.ts";
 import type { Bounds } from "../layout.ts";
 import {
   day,
+  minutesPerDay,
   decodeStory,
   startTime,
   visitAt,
@@ -16,6 +18,7 @@ export function villageLife(
   raw: string | null = null,
 ) {
   const state = decodeStory(raw, content);
+  let kiln = kilnChapter(state.workshop);
   function memory(person: Resident) {
     return state.events.find((e) => e.to === person.id);
   }
@@ -110,16 +113,24 @@ export function villageLife(
           ? person.gift.today
           : person.gift.later;
     }
+    const atWheel =
+      visit.activity === "pottery" &&
+      Math.hypot(
+        speaker.pose.x - visit.place.x,
+        speaker.pose.z - visit.place.z,
+      ) < 0.01;
+    const chapter = kiln.dialogue(person.id, atWheel, day(state.minutes));
     return {
       person,
-      line: answer ?? line,
+      choices: chapter.choices,
+      line: answer ?? chapter.greeting ?? line,
       reply: Boolean(answer),
       canGive: available(person),
       affection: given && person.gift ? person.gift.affection : 0,
     };
   }
   function give() {
-    if (!speaker || answer || !available(speaker.person)) {
+    if (!speaker || answer || kiln.session || !available(speaker.person)) {
       return false;
     }
     const { person } = speaker;
@@ -136,7 +147,29 @@ export function villageLife(
     answer = person.gift.thanks;
     return true;
   }
+  function choose(command: Choice["command"]) {
+    const menu = conversation();
+    if (
+      !menu ||
+      answer ||
+      kiln.session ||
+      !menu.choices.some((option) => option.command === command)
+    ) {
+      return;
+    }
+    if (command === "rest") {
+      seek(day(state.minutes) * minutesPerDay + startTime);
+      return;
+    }
+    answer = kiln.choose(command);
+  }
+  function press(offset: number) {
+    if (kiln.session) {
+      answer = kiln.press(offset, day(state.minutes));
+    }
+  }
   function end() {
+    kiln.cancel();
     speaker = undefined;
     answer = undefined;
   }
@@ -149,6 +182,17 @@ export function villageLife(
   }
   return {
     actors,
+    choose,
+    press,
+    get destination() {
+      return kiln.destination;
+    },
+    get workshop() {
+      return kiln.state;
+    },
+    get session() {
+      return kiln.session;
+    },
     tick,
     talk,
     nearby,
@@ -163,6 +207,7 @@ export function villageLife(
       return Boolean(speaker);
     },
     reset() {
+      kiln = kilnChapter();
       state.events = [];
       seek(startTime);
     },
@@ -174,7 +219,11 @@ export function villageLife(
       return state.minutes;
     },
     serialize() {
-      return JSON.stringify(state);
+      return JSON.stringify({
+        minutes: state.minutes,
+        events: state.events,
+        workshop: kiln.save(),
+      });
     },
   };
 }

@@ -278,5 +278,11 @@ export function courtyard() {
     forest.setSeason(season);
     wind.change(season, time);
   }
-  return { setSeason, group, place, updateAmbient };
+  return {
+    pathTint: patch.material.color,
+    setSeason,
+    group,
+    place,
+    updateAmbient,
+  };
 }

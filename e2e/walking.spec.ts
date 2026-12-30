@@ -287,3 +287,48 @@ test("season previews repaint the world and reset on reload", async ({
     "spring",
   );
 });
+
+test("preview companions, save a tabby and soft eyes, and cancel a swap", async ({
+  page,
+  hasTouch,
+}) => {
+  await page.goto("/");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  async function choose(name: string) {
+    if (hasTouch) {
+      await button(name).tap();
+    } else {
+      await button(name).click();
+    }
+  }
+  await choose("Wardrobe");
+  await choose("Face");
+  await choose("Almond");
+  const preview = page.locator("#portrait canvas");
+  const up = await preview.screenshot();
+  await choose("Soft");
+  expect(await preview.screenshot()).not.toEqual(up);
+  await choose("Pets");
+  const cream = await preview.screenshot();
+  await choose("Black Sapsali");
+  const black = await preview.screenshot();
+  expect(black).not.toEqual(cream);
+  await choose("Ginger tabby");
+  expect(await preview.screenshot()).not.toEqual(black);
+  await choose("Save look");
+  await page.reload();
+  await choose("Wardrobe");
+  await choose("Face");
+  await expect(button("Soft")).toHaveAttribute("aria-pressed", "true");
+  await choose("Pets");
+  await expect(button("Ginger tabby")).toHaveAttribute("aria-pressed", "true");
+  await choose("Cream Sapsali");
+  await choose("Cancel");
+  await choose("Wardrobe");
+  await expect(button("Ginger tabby")).toHaveAttribute("aria-pressed", "true");
+  await choose("Cancel");
+  await page.keyboard.down("d");
+  await expect(page.locator("#hint")).toBeHidden();
+  await page.keyboard.up("d");
+});

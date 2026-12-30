@@ -1,6 +1,6 @@
 import { seasons } from "./seasons";
 import { languagePicker } from "./language";
-import { puppyTrail } from "./companion";
+import { companionTrail } from "./companion";
 import { controls } from "./input";
 import { walkingScene } from "./scene";
 import { createWalker, walk } from "./walk";
@@ -22,7 +22,7 @@ if (!canvas || !notice || !hint || !dialog) {
   throw new Error("Missing walking canvas or control hint");
 }
 const player = createWalker();
-const companion = puppyTrail();
+const companion = companionTrail();
 let saved = null;
 try {
   saved = localStorage.getItem(saveKey);
@@ -76,7 +76,7 @@ function frame(now: number) {
   companion.follow(player, dt);
   ambient(dt);
   time += dt;
-  scene.draw(player, moving, yaw, time, companion.dog);
+  scene.draw(player, moving, yaw, time, companion.follower);
 }
 function resume() {
   cancelAnimationFrame(request);

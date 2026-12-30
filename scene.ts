@@ -1,8 +1,8 @@
 import { scenery, type Season } from "./seasons";
-import { puppy } from "./puppy";
-import type { puppyTrail } from "./companion";
+import { petModel } from "./pet";
+import type { companionTrail } from "./companion";
 import { courtyard } from "./courtyard";
-import type { Appearance } from "./appearance";
+import type { PreviewMode, Appearance } from "./appearance";
 import { walker } from "./character";
 import * as T from "three";
 import type { createWalker } from "./walk";
@@ -80,7 +80,7 @@ export function walkingScene(canvas: HTMLCanvasElement, look: Appearance) {
   sun.position.set(-5, 8, 3);
   const ground = groundPlane();
   const yard = courtyard();
-  const pet = puppy();
+  let pet = petModel(look.pet);
   yard.group.add(pet.mesh);
   scene.add(yard.group);
   let model = walker(look);
@@ -108,6 +108,16 @@ export function walkingScene(canvas: HTMLCanvasElement, look: Appearance) {
   closeCamera.position.y += 0.53;
   closeCamera.zoom = 1.94;
   closeCamera.updateProjectionMatrix();
+  const petCamera = portrait.clone();
+  petCamera.position.y -= 0.71;
+  petCamera.zoom = 2.32;
+  petCamera.updateProjectionMatrix();
+  function choosePet(id: Appearance["pet"]) {
+    if (id !== pet.id) {
+      pet.dispose();
+      pet = petModel(id);
+    }
+  }
   let wearing = look;
   function dress(next: Appearance) {
     if (wearing === next) {
@@ -118,7 +128,19 @@ export function walkingScene(canvas: HTMLCanvasElement, look: Appearance) {
     model.dispose();
     model = walker(next);
   }
-  function preview(next: Appearance, angle: number, closeUp: boolean) {
+  function preview(next: Appearance, angle: number, mode: PreviewMode) {
+    if (canvas.width !== 180 || canvas.height !== 180) {
+      renderer.setSize(180, 180, false);
+    }
+    if (mode === "pet") {
+      model.body.removeFromParent();
+      choosePet(next.pet);
+      studio.add(pet.mesh);
+      pet.pose(angle);
+      renderer.render(studio, petCamera);
+      return;
+    }
+    yard.group.add(pet.mesh);
     dress(next);
     model.body.position.y = 0;
     model.body.scale.y = 1;
@@ -127,18 +149,17 @@ export function walkingScene(canvas: HTMLCanvasElement, look: Appearance) {
     });
     model.body.rotation.y = angle;
     studio.add(model.body);
-    if (canvas.width !== 180 || canvas.height !== 180) {
-      renderer.setSize(180, 180, false);
-    }
-    renderer.render(studio, closeUp ? closeCamera : portrait);
+    renderer.render(studio, mode === "face" ? closeCamera : portrait);
   }
   function restore(next: Appearance) {
+    choosePet(next.pet);
+    yard.group.add(pet.mesh);
     dress(next);
     scene.add(model.body);
     resize();
   }
   function resize() {
-    if (model.body.parent === studio) {
+    if (model.body.parent === studio || pet.mesh.parent === studio) {
       return;
     }
     const aspect = innerWidth / innerHeight;
@@ -158,7 +179,7 @@ export function walkingScene(canvas: HTMLCanvasElement, look: Appearance) {
     moving: boolean,
     yaw: number,
     time: number,
-    dog: ReturnType<typeof puppyTrail>["dog"],
+    follower: ReturnType<typeof companionTrail>["follower"],
   ) {
     if (yaw !== lastYaw) {
       // Leave space above the walker for the rooflines.
@@ -169,7 +190,7 @@ export function walkingScene(canvas: HTMLCanvasElement, look: Appearance) {
     // Scroll the ground under the camera so a long walk never reaches an edge.
     ground.position.set(-player.x % 16, 0, -player.z % 16);
     yard.place(player, camera);
-    pet.place(dog, time);
+    pet.place(follower, time);
     const { body, feet } = model;
     body.rotation.y = player.facing;
     const step = moving ? Math.sin(player.distance * 4.5) : 0;

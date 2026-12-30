@@ -292,9 +292,10 @@ function addFace(
       case "round":
         oval(head, ink, x, -0.042, 0.451, 0.056, 0.086, 0.043, true);
         break;
+      case "soft":
       case "almond":
         oval(head, ink, x, -0.044, 0.453, 0.076, 0.048, 0.04, true).rotation.z =
-          s * 0.19;
+          s * (look.eyes === "soft" ? -0.19 : 0.19);
         break;
       case "happy":
         for (const side of [-1, 1]) {

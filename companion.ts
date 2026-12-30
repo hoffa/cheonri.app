@@ -5,8 +5,8 @@ export const followDistance = 2;
 
 // Follow a short history of positions that the player actually reached.
 // Sampling by distance bounds storage even with very slow touch drags.
-export function puppyTrail() {
-  const dog = {
+export function companionTrail() {
+  const follower = {
     x: -followDistance * Math.cos(0.27),
     z: followDistance * Math.sin(0.27),
     facing: 0.41,
@@ -28,8 +28,8 @@ export function puppyTrail() {
       if (!target) {
         break;
       }
-      const dx = target.x - dog.x;
-      const dz = target.z - dog.z;
+      const dx = target.x - follower.x;
+      const dz = target.z - follower.z;
       const length = Math.hypot(dx, dz);
       if (length <= travel) {
         path.shift();
@@ -38,13 +38,13 @@ export function puppyTrail() {
         continue;
       }
       const move = Math.min(length, travel);
-      dog.x += (dx * move) / length;
-      dog.z += (dz * move) / length;
-      dog.distance += move;
-      dog.facing = Math.atan2(dx, dz);
+      follower.x += (dx * move) / length;
+      follower.z += (dz * move) / length;
+      follower.distance += move;
+      follower.facing = Math.atan2(dx, dz);
       pending -= move;
       travel -= move;
     }
   }
-  return { dog, follow };
+  return { follower, follow };
 }

@@ -1,3 +1,5 @@
+import { petModel } from "../pet.ts";
+import { pets } from "../appearance.ts";
 import { fixtureGeometry } from "../furnishings.ts";
 import { furnishings } from "../layout.ts";
 import { treeGeometry } from "../trees.ts";
@@ -9,7 +11,7 @@ import assert from "node:assert/strict";
 import { fixedRate, frameClock } from "../clock.ts";
 import { walk, createWalker } from "../walk.ts";
 import { houses, sites, obstacles, pond } from "../layout.ts";
-import { followDistance, puppyTrail } from "../companion.ts";
+import { followDistance, companionTrail } from "../companion.ts";
 
 await test("world ticks independently at idle, active and high display rates", () => {
   for (const fps of [20, 30, 60, 120]) {
@@ -91,15 +93,18 @@ await test("each house style makes a single colored mesh within its triangle bud
 
 await test("the shoreline blocks movement and the puppy follows the walk around it", () => {
   const player = createWalker();
-  const { dog, follow } = puppyTrail();
-  assert.ok(Math.abs(Math.hypot(dog.x, dog.z) - followDistance) < 1e-6);
+  const { follower, follow } = companionTrail();
+  assert.ok(
+    Math.abs(Math.hypot(follower.x, follower.z) - followDistance) < 1e-6,
+  );
   function travel(x: number, z: number, frames: number) {
     for (let i = 0; i < frames; i++) {
       walk(player, { x, z }, 1 / 30, 0, obstacles);
       follow(player, 1 / 30);
       for (const b of obstacles) {
         assert.ok(
-          Math.abs(dog.x - b.x) > b.halfX || Math.abs(dog.z - b.z) > b.halfZ,
+          Math.abs(follower.x - b.x) > b.halfX ||
+            Math.abs(follower.z - b.z) > b.halfZ,
         );
       }
     }
@@ -110,11 +115,11 @@ await test("the shoreline blocks movement and the puppy follows the walk around 
   travel(0, 1, 64);
   travel(1, 0, 40);
   travel(0, 0, 25);
-  assert.ok(dog.z > Math.max(...pond.map((b) => b.z + b.halfZ)));
-  assert.ok(Math.abs(dog.x - player.x + followDistance) < 0.1);
-  const distance = dog.distance;
+  assert.ok(follower.z > Math.max(...pond.map((b) => b.z + b.halfZ)));
+  assert.ok(Math.abs(follower.x - player.x + followDistance) < 0.1);
+  const distance = follower.distance;
   travel(0, 0, 10);
-  assert.equal(dog.distance, distance);
+  assert.equal(follower.distance, distance);
 });
 
 await test("tree species produce finite colored geometry and trunks block movement", () => {
@@ -140,5 +145,19 @@ await test("courtyard props share one finite mesh and block walking at their foo
     const p = { ...createWalker(), x: prop.x, z: prop.z + prop.halfZ + 1 };
     walk(p, { x: 0, z: -1 }, 0.35, 0, obstacles);
     assert.ok(Math.abs(p.z - prop.z - prop.halfZ - 0.5) < 1e-6);
+  }
+});
+await test("all companions share the same trail and keep finite walk and preview poses", () => {
+  const { follower, follow } = companionTrail();
+  follow({ x: 0, z: 1 }, 0.1);
+  for (const id of pets) {
+    const model = petModel(id);
+    model.pose(0.4);
+    model.place(follower, 1);
+    assert.equal(model.mesh.position.x, follower.x);
+    assert.equal(model.mesh.position.z, follower.z);
+    assert.equal(model.mesh.rotation.y, follower.facing);
+    assert.ok(model.mesh.instanceMatrix.array.every(Number.isFinite));
+    model.dispose();
   }
 });

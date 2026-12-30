@@ -15,7 +15,7 @@ export function breeze() {
   const pose = new T.Object3D();
   const tint = new T.Color();
   let season: Season = "spring";
-  function update(time: number) {
+  function update(time: number, center = 0) {
     let n = 0;
     function mote(
       x: number,
@@ -35,7 +35,10 @@ export function breeze() {
       for (let i = 0; i < flakes; i++) {
         const phase = time * 0.73 + i * 0.387;
         mote(
-          ((i * 13.63) % 94) - 47 + Math.sin(phase),
+          ((i * 13.63 - (center % 94) + 94) % 94) -
+            47 +
+            center +
+            Math.sin(phase),
           6 - (phase % 6),
           ((i * 8.39) % 34) - 17,
           0.055,
@@ -45,6 +48,9 @@ export function breeze() {
       }
     } else {
       for (const [i, t] of plums.entries()) {
+        if (Math.abs(t.x - center) > 35) {
+          continue;
+        }
         if (season === "summer") {
           const a = time * 0.74 + i * 3.37;
           const x = t.x + Math.cos(a) * 1.82;
@@ -84,7 +90,7 @@ export function breeze() {
     season = next;
     update(time);
     const [a, b] = shades[season];
-    for (let i = 0; i < mesh.count; i++) {
+    for (let i = 0; i < mesh.instanceMatrix.count; i++) {
       mesh.setColorAt(i, tint.set(i % 2 ? a : b));
     }
     if (mesh.instanceColor) {

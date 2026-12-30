@@ -1,3 +1,4 @@
+import { elevation } from "./crossings.ts";
 import { turn } from "./motion";
 import { activities, type Activity } from "./content/catalog";
 import { wheelTop } from "./furnishings";
@@ -52,7 +53,7 @@ export function residents(group: T.Group, life: Life, shadow: T.Mesh) {
   group.add(wheel);
   const views = life.actors.map((actor) => {
     const root = new T.Group();
-    root.position.set(actor.pose.x, 0, actor.pose.z);
+    root.position.set(actor.pose.x, elevation(actor.pose), actor.pose.z);
     group.add(root);
     let wearing = actor.look;
     let model = walker(wearing);
@@ -66,7 +67,7 @@ export function residents(group: T.Group, life: Life, shadow: T.Mesh) {
         model = walker(wearing);
         root.add(model.body);
       }
-      root.position.set(actor.pose.x, 0, actor.pose.z);
+      root.position.set(actor.pose.x, elevation(actor.pose), actor.pose.z);
       const job = life.working(actor);
       const task = job && activities[job].motion;
       if (task === "pottery") {

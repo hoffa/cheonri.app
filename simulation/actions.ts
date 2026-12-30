@@ -1,3 +1,5 @@
+import type { Parcel } from "../content/errands.ts";
+import { accept, deliver } from "./deliveries.ts";
 import {
   activities,
   products,
@@ -5,10 +7,19 @@ import {
   type Good,
   type Memory,
 } from "../content/catalog.ts";
-import { buy, consume, price, useBowl, type Transfer } from "./inventory.ts";
+import {
+  buy,
+  earn,
+  consume,
+  price,
+  useBowl,
+  type Transfer,
+} from "./inventory.ts";
 import { day, minutesPerDay, type Line, type Save } from "./story.ts";
 
 export type Condition =
+  | "onDelivery"
+  | { parcel: Parcel }
   | "made"
   | "carrying"
   | "displayed"
@@ -23,14 +34,23 @@ export type Condition =
   | { any: readonly Condition[] }
   | { all: readonly Condition[] };
 export type Effect =
+  | { accept: Parcel }
+  | { deliver: Parcel }
+  | { elapse: number }
+  | { earn: number }
   | { remember: Memory }
+  | { forget: Memory }
   | { take: Good }
   | { grant: Good }
   | { buy: Good }
   | { bowl: Transfer }
   | { advance: number }
   | { if: Condition; then: readonly Effect[] };
-export type Route<Id extends string = string> = { to: Id; when?: Condition };
+export type Route<Id extends string = string> = {
+  to: Id;
+  when?: Condition;
+  guided?: boolean;
+};
 export type Option<Id extends string = string> = {
   command: string;
   label: Line | "sale";
@@ -47,7 +67,11 @@ export type Dialogue<Id extends string = string> = {
   greetings?: readonly { when?: Condition; line: Line }[];
   choices?: readonly Option<Id>[];
 };
-export type Context = { state: Save; activity?: Activity | undefined };
+export type Context = {
+  resident?: string;
+  state: Save;
+  activity?: Activity | undefined;
+};
 
 export function matches(ctx: Context, test?: Condition): boolean {
   const { inventory: bag, memories, minutes } = ctx.state;
@@ -56,6 +80,8 @@ export function matches(ctx: Context, test?: Condition): boolean {
   }
   if (typeof test === "string") {
     switch (test) {
+      case "onDelivery":
+        return ctx.state.parcel !== undefined;
       case "made":
         return bag.made > 0;
       case "carrying":
@@ -67,6 +93,9 @@ export function matches(ctx: Context, test?: Condition): boolean {
       case "dayAfterCraft":
         return bag.firstDay > 0 && bag.firstDay + 1 === day(minutes);
     }
+  }
+  if ("parcel" in test) {
+    return ctx.state.parcel === test.parcel;
   }
   if ("at" in test) {
     return ctx.activity === test.at;
@@ -110,6 +139,26 @@ export function applyEffects(ctx: Context, effects: readonly Effect[]) {
         !matches({ ...ctx, state: draft }, effect.if) || effect.then.every(run)
       );
     }
+    if ("earn" in effect) {
+      return earn(bag, effect.earn);
+    }
+    if ("elapse" in effect) {
+      if (
+        !Number.isSafeInteger(effect.elapse) ||
+        effect.elapse < 1 ||
+        effect.elapse >= minutesPerDay
+      ) {
+        return false;
+      }
+      draft.minutes += effect.elapse;
+      return true;
+    }
+    if ("accept" in effect) {
+      return accept(draft, ctx.resident, effect.accept);
+    }
+    if ("deliver" in effect) {
+      return deliver(draft, ctx.resident, effect.deliver);
+    }
     if ("buy" in effect) {
       return buy(bag, effect.buy);
     }
@@ -132,6 +181,10 @@ export function applyEffects(ctx: Context, effects: readonly Effect[]) {
       }
       const start = (day(draft.minutes) - 1) * minutesPerDay;
       draft.minutes = Math.max(draft.minutes, start + effect.advance * 60);
+      return true;
+    }
+    if ("forget" in effect) {
+      draft.memories[effect.forget] = undefined;
       return true;
     }
     draft.memories[effect.remember] = day(draft.minutes);

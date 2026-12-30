@@ -1,3 +1,4 @@
+import { printerStory, teacherStory } from "./road.ts";
 import type { ResidentId } from "./village.ts";
 import { stock } from "../simulation/actions.ts";
 import { fishGifts, fishToday, fisherStory } from "./fisherman.ts";
@@ -48,6 +49,8 @@ const canDine: Condition = {
   all: [{ not: ate }, { any: [evening, "made", sweet, fishToday] }],
 };
 export const dialogues = {
+  printer: printerStory,
+  teacher: teacherStory,
   fisherman: fisherStory,
   mother: {
     greetings: [
@@ -57,10 +60,23 @@ export const dialogues = {
     choices: [
       ...fishGifts,
       {
+        command: "work",
+        label: {
+          en: "Who needs help on the road?",
+          ko: "심부름할 곳이 있을까요?",
+        },
+        when: { not: "onDelivery" },
+        effects: [{ remember: "workHint" }],
+        reply: {
+          en: "Yeon makes paper just east of the kiln. She pays for sorting it or carrying it across the river.",
+          ko: "가마 동쪽에서 연이가 한지를 뜬단다. 종이를 고르거나 강 건너로 전해 주면 품삯을 줄 게야.",
+        },
+      },
+      {
         command: "invite",
         when: { not: "made" },
         label: words.invitation,
-        effects: [{ remember: "invited" }],
+        effects: [{ remember: "invited" }, { forget: "workHint" }],
         reply: words.directions,
       },
       {
@@ -91,6 +107,7 @@ export const dialogues = {
       },
     ],
   },
+
   father: {
     greetings: [
       { when: { all: [wheel, "carrying"] }, line: lines.market },
@@ -151,6 +168,17 @@ export const dialogues = {
 } satisfies Partial<Record<ResidentId, Dialogue<ResidentId>>>;
 
 export const routes: Route<ResidentId>[] = [
+  {
+    when: {
+      all: [
+        { memory: "workHint", when: "today" },
+        { not: { memory: "paperPaid", when: "today" } },
+        { not: { memory: "sorted", when: "today" } },
+      ],
+    },
+    to: "printer",
+    guided: true,
+  },
   { when: { all: [ate, { not: "carrying" }] }, to: "father" },
   {
     when: {

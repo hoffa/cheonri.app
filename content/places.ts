@@ -1,6 +1,25 @@
 import type { Place } from "../simulation/story.ts";
 import { kiln } from "../layout.ts";
 export const places = {
+  paper: {
+    x: 17,
+    z: -1.4,
+    facing: 0.1,
+    name: { en: "Paper yard", ko: "한지 공방" },
+  },
+  eastGate: {
+    x: 15,
+    z: -1.45,
+    facing: 0.3,
+    name: { en: "East gate", ko: "동쪽 어귀" },
+  },
+  school: {
+    x: 130,
+    z: -1.25,
+    facing: 0.2,
+    name: { en: "Seodang", ko: "서당" },
+  },
+  study: { x: 132, z: -1.35, facing: 0.3, name: { en: "Study", ko: "사랑방" } },
   landing: {
     x: 4.8,
     z: 5.6,

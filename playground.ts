@@ -1,3 +1,4 @@
+import { pineBridge, halfRun } from "./crossings.ts";
 import { day, minutesPerDay, startTime } from "./simulation/story";
 import type { Life } from "./simulation/life";
 import type { Direction } from "./walk";
@@ -6,7 +7,7 @@ export function storyPlayground(
   life: Life,
   save: () => void,
   story: { begin: () => void; show: () => void },
-  visitActor: (position: Direction) => void,
+  visitActor: (position: Direction, offset?: number) => void,
 ) {
   const tools = document.querySelector<HTMLDetailsElement>("#playground");
   if (!tools) {
@@ -107,6 +108,14 @@ export function storyPlayground(
     if (mother) {
       visitActor(mother.pose);
     }
+  });
+  jump("Bridge steps", () => {
+    life.end();
+    visitActor({ x: pineBridge.x - halfRun(pineBridge), z: pineBridge.z }, 0);
+  });
+  jump("Pine bridge", () => {
+    life.end();
+    visitActor(pineBridge, 0);
   });
   for (const actor of life.actors) {
     for (const visit of actor.person.schedule) {

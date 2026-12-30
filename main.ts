@@ -1,3 +1,5 @@
+import { roadControl } from "./road-ui";
+import { roadWalk, restorePosition } from "./travel";
 import { seats } from "./content/dialogue";
 import { storyPlayground } from "./playground";
 import { village } from "./content/village";
@@ -10,7 +12,7 @@ import { languagePicker } from "./language";
 import { companionTrail } from "./companion";
 import { controls } from "./input";
 import { walkingScene, resolutions } from "./scene";
-import { createWalker, walk } from "./walk";
+
 import { obstacles } from "./layout";
 import { frameClock, fixedRate } from "./clock";
 
@@ -32,15 +34,23 @@ const notice = document.querySelector("output");
 if (!canvas || !notice || !hint || !dialog) {
   throw new Error("Missing walking canvas or control hint");
 }
-const player = createWalker();
-let companion = companionTrail();
+
 const playground = new URLSearchParams(location.search).has("playground");
 const saves = storage(playground);
+const positionKey = "cheonri.position";
+const player = restorePosition(saves.load(positionKey), obstacles);
+let companion = companionTrail(player);
+const guide = roadWalk();
 const storyKey = "cheonri.day";
 const life = villageLife(village, obstacles, saves.load(storyKey));
+const updateRoad = roadControl(player, guide);
 const look = decodeLook(saves.load(saveKey));
 const saveStory = () => {
-  notice.hidden = saves.write(storyKey, life.serialize());
+  const positionSaved = saves.write(
+    positionKey,
+    JSON.stringify({ x: player.x, z: player.z, facing: player.facing }),
+  );
+  notice.hidden = saves.write(storyKey, life.serialize()) && positionSaved;
 };
 window.addEventListener("pagehide", saveStory);
 document.addEventListener("visibilitychange", () => {
@@ -74,10 +84,11 @@ const story = storyUI(life, language, player, saveStory, input.clear, () => {
   companion = companionTrail(player);
 });
 if (playground) {
-  storyPlayground(life, saveStory, story, (position) => {
+  storyPlayground(life, saveStory, story, (position, offset = 1.65) => {
+    guide.stop();
     // Stand on the courtyard side of each authored stop.
     const distance = Math.hypot(position.x, position.z);
-    const scale = distance > 1.65 ? 1 - 1.65 / distance : 0;
+    const scale = distance > offset ? 1 - offset / distance : 0;
     player.x = position.x * scale;
     player.z = position.z * scale;
     companion = companionTrail(player);
@@ -129,18 +140,23 @@ let request = 0;
 function frame(now: number) {
   request = requestAnimationFrame(frame);
   const { direction, yaw } = input.read();
-  const active = direction.x !== 0 || direction.z !== 0 || yaw !== lastYaw;
+  if (life.talking) {
+    guide.stop();
+  }
+  const active =
+    guide.active || direction.x !== 0 || direction.z !== 0 || yaw !== lastYaw;
   const dt = clock(now, active || sceneMoving ? 60 : 20);
   if (dt === undefined) {
     return;
   }
   lastYaw = yaw;
-  const moving = walk(player, direction, dt, yaw, obstacles);
+  const moving =
+    !life.talking && guide.step(player, direction, dt, yaw, obstacles);
   if (moving && hint && !hint.hidden) {
     hint.hidden = true;
   }
   life.tick(dt);
-  story.update(yaw);
+  story.update(yaw, updateRoad);
   if (!life.eating) {
     companion.follow(player, dt);
   }
@@ -164,6 +180,7 @@ wardrobe(
       notice.hidden = saves.write(saveKey, JSON.stringify(next));
     },
     pause() {
+      guide.stop();
       input.clear();
       cancelAnimationFrame(request);
     },

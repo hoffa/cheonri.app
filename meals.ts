@@ -1,3 +1,4 @@
+import { elevation } from "./crossings.ts";
 import * as T from "three";
 import { Model } from "./model";
 import type { Life } from "./simulation/life";
@@ -63,7 +64,7 @@ export function meals(group: T.Group, life: Life) {
     if (food.visible) {
       food.position.set(
         follower.x + Math.sin(follower.facing) * 0.56,
-        0,
+        elevation(follower),
         follower.z + Math.cos(follower.facing) * 0.56,
       );
     }

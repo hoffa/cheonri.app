@@ -1,3 +1,4 @@
+import { elevation } from "./crossings.ts";
 import * as T from "three";
 import { furnishings } from "./layout.ts";
 import { Model } from "./model.ts";
@@ -53,8 +54,8 @@ export function lanterns(scene: T.Scene, camera: T.Camera) {
   scene.add(paper, glow);
   const stamp = new T.Object3D();
   const tint = new T.Color();
-  function add(x: number, y: number, z: number, amount: number) {
-    stamp.position.set(x, 0.025, z);
+  function add(x: number, y: number, z: number, amount: number, base = 0) {
+    stamp.position.set(x, base + 0.025, z);
     stamp.rotation.set(-Math.PI / 2, 0, 0);
     stamp.scale.setScalar(6.1);
     stamp.updateMatrix();
@@ -63,7 +64,7 @@ export function lanterns(scene: T.Scene, camera: T.Camera) {
       glow.count++,
       tint.set(0xffad49).multiplyScalar(amount * 0.15),
     );
-    stamp.position.y = y;
+    stamp.position.y = base + y;
     stamp.quaternion.copy(camera.quaternion);
     // Keep the luminous paper just in front of the opaque lantern housing.
     stamp.translateZ(0.41);
@@ -102,7 +103,7 @@ export function lanterns(scene: T.Scene, camera: T.Camera) {
         const x = post.x - player.x;
         const z = post.z - player.z;
         if (x * x + z * z < 900) {
-          add(x, 1.59, z, strength);
+          add(x, 1.59, z, strength, -elevation(player));
         }
       }
     }

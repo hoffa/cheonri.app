@@ -1,3 +1,5 @@
+import { road, roadTiles, crossings, elevation } from "./crossings.ts";
+import { bridgeGeometry } from "./bridge.ts";
 import { visibleMotion } from "./motion";
 import { occlusionFade } from "./visibility";
 import { breeze } from "./breeze";
@@ -12,7 +14,7 @@ import type { Direction } from "./walk";
 
 const width = 96;
 const depth = 36;
-function yardTexture(season: Season) {
+function yardTexture(season: Season, center: number) {
   const palette = scenery[season];
   const tile = document.createElement("canvas");
   const pixelsPerMetre = 16;
@@ -24,7 +26,7 @@ function yardTexture(season: Season) {
   }
   let seed = 21;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  c.translate(tile.width / 2, tile.height / 2);
+  c.translate(tile.width / 2 - center * pixelsPerMetre, tile.height / 2);
   c.scale(pixelsPerMetre, pixelsPerMetre);
   c.fillStyle = palette.path;
   c.beginPath();
@@ -41,22 +43,21 @@ function yardTexture(season: Season) {
   }
   // Narrow paths fan out from the packed earth into the gardens.
   c.strokeStyle = palette.path;
-  c.lineWidth = 2.2;
   c.lineCap = "round";
   c.beginPath();
-  c.moveTo(-43, 0);
-  c.lineTo(43, 0);
-  c.lineWidth = 3.1;
+  c.moveTo(road.west, road.z);
+  c.lineTo(road.east, road.z);
+  c.lineWidth = road.width;
   c.stroke();
   c.lineWidth = 2.1;
-  for (const x of [-27.5, 29]) {
+  for (const x of road.clearings) {
     c.beginPath();
-    c.ellipse(x, 0, 7, 3.34, 0, 0, 2 * Math.PI);
+    c.ellipse(x, road.z, 7, 3.34, 0, 0, 2 * Math.PI);
     c.fill();
   }
   for (const house of sites) {
     c.beginPath();
-    c.moveTo(house.x, 0);
+    c.moveTo(house.x, road.z);
     c.lineTo(house.x, house.z);
     c.stroke();
   }
@@ -68,7 +69,7 @@ function yardTexture(season: Season) {
   for (let i = 0; i < 17500; i++) {
     c.fillStyle = i % 2 ? "#eed2a054" : "#9165453a";
     c.fillRect(
-      rand() * width - width / 2,
+      center + rand() * width - width / 2,
       rand() * 22 - 10,
       rand() * 0.22 + 0.07,
       0.081,
@@ -111,6 +112,38 @@ function yardTexture(season: Season) {
     c.fillRect(x - 0.48, z - 0.07, 0.92, 0.43);
   }
   paintPond(c, season);
+  for (const river of crossings) {
+    const left = river.x - river.span / 2;
+    const top = river.z - river.bankLength / 2;
+    c.fillStyle = season === "winter" ? "#84afb3" : "#438a89";
+    c.fillRect(left, top, river.span, river.bankLength);
+    for (const side of [-1, 1]) {
+      const bank = river.x + (side * river.span) / 2;
+      for (let i = 0; i < river.bankLength * 2; i++) {
+        const z = top + i / 2;
+        c.fillStyle = "#73af9c";
+        c.fillRect(bank - side * 1.7, z, side * (1.7 + rand() * 0.65), 0.51);
+        c.fillStyle = i % 3 ? "#887f72" : "#ada08a";
+        c.fillRect(bank - 0.42, z, 0.6 + rand() * 0.4, 0.48);
+      }
+    }
+    for (let i = 0; i < 290; i++) {
+      c.fillStyle = i % 4 === 0 ? "#cde2c6" : "#66a9a4";
+      c.fillRect(
+        left + 1 + rand() * (river.span - 2),
+        top + rand() * (river.bankLength - 1),
+        0.07,
+        0.15 + rand() * 0.46,
+      );
+    }
+    c.fillStyle = "#17383475";
+    c.fillRect(
+      left,
+      river.z - river.width / 2 - 0.45,
+      river.span,
+      river.width + 0.5,
+    );
+  }
   for (const t of trees) {
     c.save();
     c.translate(t.x, t.z);
@@ -137,25 +170,25 @@ function yardTexture(season: Season) {
   texture.magFilter = T.NearestFilter;
   return texture;
 }
-function yard() {
+function yard(center: number, tint: T.Color) {
   const patch = new T.Mesh(
     new T.PlaneGeometry(width, depth),
     new T.MeshBasicMaterial({
-      map: yardTexture("spring"),
+      map: yardTexture("spring", center),
       transparent: true,
       depthWrite: false,
     }),
   );
   patch.rotation.x = -Math.PI / 2;
-  patch.position.y = 0.005;
+  patch.material.color = tint;
+  patch.position.set(center, 0.005, 0);
   patch.renderOrder = -1;
   return patch;
 }
 
 export function courtyard() {
   const group = new T.Group();
-  const patch = yard();
-  group.add(patch);
+  const pathTint = new T.Color();
   const models = new Map<Style, T.BufferGeometry>();
   const solid = new T.MeshLambertMaterial({ vertexColors: true });
   // Long village blocks have loose bounding spheres. Test their boxes
@@ -167,6 +200,16 @@ export function courtyard() {
     const bounds = new T.Box3().setFromObject(mesh);
     sceneryMeshes.push({ mesh, bounds });
     return bounds;
+  }
+  const patches = roadTiles(width).map((center) => {
+    const patch = yard(center, pathTint);
+    placeStatic(patch);
+    return patch;
+  });
+  for (const c of crossings) {
+    const bridge = new T.Mesh(bridgeGeometry(c), solid);
+    bridge.position.set(c.x, 0, c.z);
+    placeStatic(bridge);
   }
   placeStatic(new T.Mesh(bankGeometry(), solid));
   const blocks = new Map<number, typeof furnishings>();
@@ -216,7 +259,7 @@ export function courtyard() {
   let time = 0;
   function updateAmbient(dt: number) {
     time += dt;
-    wind.update(time);
+    wind.update(time, -group.position.x);
     stacks.forEach(({ position }, i) => {
       for (let j = 0; j < 5; j++) {
         const age = (time * 0.275 + i * 0.37 + j * 0.2) % 1;
@@ -242,8 +285,9 @@ export function courtyard() {
   const sight = new T.Ray();
   const hit = new T.Vector3();
   function place(player: Direction, camera: T.Camera, dt: number) {
-    group.position.set(-player.x, 0, -player.z);
-    sight.origin.set(player.x, 1.08, player.z);
+    const y = elevation(player);
+    group.position.set(-player.x, -y, -player.z);
+    sight.origin.set(player.x, 1.08 + y, player.z);
     camera.getWorldDirection(sight.direction).negate();
     projection.multiplyMatrices(
       camera.projectionMatrix,
@@ -273,15 +317,17 @@ export function courtyard() {
     }
   }
   function setSeason(season: Season) {
-    const old = patch.material.map;
-    patch.material.map = yardTexture(season);
-    old?.dispose();
+    for (const patch of patches) {
+      const old = patch.material.map;
+      patch.material.map = yardTexture(season, patch.position.x);
+      old?.dispose();
+    }
     forest.setSeason(season);
     wind.change(season, time);
   }
   return {
     visibleMotion: visibleMotion(frustum),
-    pathTint: patch.material.color,
+    pathTint,
     setSeason,
     group,
     place,

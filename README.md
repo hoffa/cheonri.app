@@ -2,7 +2,17 @@
 
 [cheonri.app](https://cheonri.app) · [Design notes](DESIGN.md)
 
-Walk around a courtyard with a tiled house and two thatched cottages. Use WASD or the arrow keys to walk and drag horizontally with the mouse to rotate. On touchscreens, drag with one finger to walk and two to rotate. Walking follows the camera. Reload to reset your position.
+Explore a village, a forest road and a riverside school. Use WASD or the arrow keys to walk and drag horizontally with the mouse to rotate. On touchscreens, drag with one finger to walk and two to rotate. Walking follows the camera. Reload to reset your position.
+
+## Work and travel
+
+Ask Mother **Who needs help on the road?** Follow the lane east to Yeon just past the kiln. At the paper yard, sort sheets between 07:00 and 17:00 for two coins and an hour of game time. Carry paper to Yun at the seodang for five coins, then bring practice sheets back to Yeon for three. Each job pays once per game day. A parcel stays with you overnight.
+
+Follow the arrow or use the walk button near the lane. A tap starts an ordinary walk, so you can turn the camera, stop, or steer manually. The companion follows your trail. The world clock keeps running. Reloading restores your position and your parcel, with guided walking paused. Try **Bridge steps**, **Pine bridge**, **Yeon 7h** and **Yun 6h** in the playground.
+
+- `crossings.ts` defines the east–west road, surface height, stair dimensions and barriers. `bridge.ts` builds a single mesh from the same dimensions. The camera follows a continuous slope through the tread centres. Characters sample the surface at their own positions.
+- `travel.ts` handles position validation and assisted movement on this straight lane. The whole area stays resident. The renderer culls individual terrain patches, buildings, tree instances and fixture groups. More distant regions would need measured memory and simulation budgets before extending this indefinitely.
+- `content/errands.ts` defines the sender, recipient, pay, completion memory and bilingual text. `content/road.ts` generates choices for the participants. `simulation/deliveries.ts` checks ownership, participants and payout day inside the same transaction as other effects.
 
 ## Extending the courtyard
 

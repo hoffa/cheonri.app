@@ -2,6 +2,17 @@ import { goods, products, type Good } from "../content/catalog.ts";
 import { collapseLimit, quality, type Profile } from "./pottery.ts";
 
 type Goods = Partial<Record<Good, boolean>>;
+export function earn(bag: Inventory, amount: number) {
+  if (
+    !Number.isSafeInteger(amount) ||
+    amount <= 0 ||
+    !Number.isSafeInteger(bag.coins + amount)
+  ) {
+    return false;
+  }
+  bag.coins += amount;
+  return true;
+}
 export function spend(bag: Inventory, amount: number) {
   if (!Number.isSafeInteger(amount) || amount < 0 || bag.coins < amount) {
     return false;
@@ -149,7 +160,9 @@ export function useBowl(state: Inventory, id: number, action: Transfer) {
       state.displayed = bowl;
       break;
     case "sell":
-      state.coins += price(bowl);
+      if (!earn(state, price(bowl))) {
+        return false;
+      }
       break;
   }
   delete state.carried;

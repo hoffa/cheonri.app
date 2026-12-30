@@ -42,7 +42,7 @@ await test("the market, kiln and meal share durable ownership, independent of th
   shape(life);
   life.choose("sell");
   assert.ok(life.inventory.carried);
-  assert.equal(life.destination, "merchant");
+  assert.equal(life.route?.to, "merchant");
   visit(life, "merchant");
   choose(life, "sell");
   life.choose("sell");
@@ -55,7 +55,7 @@ await test("the market, kiln and meal share durable ownership, independent of th
   life = villageLife(village, obstacles, life.serialize());
   assert.ok(!life.feed());
   assert.equal(life.minutes, 1125);
-  assert.equal(life.destination, "mother");
+  assert.equal(life.route?.to, "mother");
   visit(life, "mother");
   choose(life, "sweet");
   assert.equal(life.inventory.goods.yakgwa, false);

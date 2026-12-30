@@ -1,3 +1,4 @@
+import { printer, teacher } from "./road.ts";
 import { fisherman } from "./fisherman.ts";
 import { dialogues, routes } from "./dialogue.ts";
 import { places } from "./places.ts";
@@ -113,7 +114,14 @@ export const mother = {
     },
   },
 } satisfies Resident;
-const residents = [mother, father, merchant, fisherman] as const;
+const residents = [
+  mother,
+  father,
+  merchant,
+  fisherman,
+  printer,
+  teacher,
+] as const;
 export type ResidentId = (typeof residents)[number]["id"];
 
 export const village: Village = {

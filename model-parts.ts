@@ -1,8 +1,10 @@
+import { fabricMap, mapCloth } from "./fabric-map.ts";
+import { dyes, type Appearance } from "./appearance.ts";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 // Batch the static parts after posing them. Feet remain separate for animation.
-export function modelParts() {
+export function modelParts(look: Appearance) {
   const body = new T.Group();
   const details: { pose: T.Object3D; color: number }[] = [];
   const large: typeof details = [];
@@ -26,9 +28,12 @@ export function modelParts() {
     parent.add(mesh);
     return mesh;
   }
+  const patterned =
+    look.jacketPattern !== "plain" || look[`${look.cut}Pattern`] !== "plain";
+  const map = patterned ? fabricMap(look) : null;
   const surfaces: T.BufferGeometry[] = [];
   // Revolve a colored outline for garments, brims and other rigid details.
-  function surface(rows: [number, number, number][]) {
+  function surface(rows: [number, number, number][], garment?: "skirt") {
     const segments = 20;
     const geometry = new T.LatheGeometry(
       rows.map(([r, y]) => new T.Vector2(r, y)),
@@ -42,10 +47,42 @@ export function modelParts() {
       }
     }
     geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+    if (garment && look.skirtPattern !== "plain") {
+      mapCloth(geometry, garment);
+    } else if (map) {
+      geometry.getAttribute("uv").array.fill(0);
+    }
     surfaces.push(geometry);
     return geometry;
   }
 
+  function cloth(
+    part: "jacket" | "pants",
+    x: number,
+    y: number,
+    z: number,
+    rx: number,
+    ry: number,
+    rz: number,
+    angle = 0,
+  ) {
+    if (look[`${part}Pattern`] === "plain") {
+      oval(body, dyes[look[part]].color, x, y, z, rx, ry, rz).rotation.z =
+        angle;
+      return;
+    }
+    const geometry = new T.SphereGeometry(1, 14, 10);
+    geometry.setAttribute(
+      "color",
+      new T.Float32BufferAttribute(
+        new Float32Array(geometry.getAttribute("position").count * 3),
+        3,
+      ),
+    );
+    mapCloth(geometry, part);
+    geometry.scale(rx, ry, rz).rotateZ(angle).translate(x, y, z);
+    surfaces.push(geometry);
+  }
   function bake() {
     if (surfaces.length) {
       const combined = mergeGeometries(surfaces);
@@ -55,7 +92,11 @@ export function modelParts() {
       body.add(
         new T.Mesh(
           combined,
-          new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
+          new T.MeshLambertMaterial({
+            map,
+            vertexColors: true,
+            side: T.DoubleSide,
+          }),
         ),
       );
     }
@@ -75,6 +116,7 @@ export function modelParts() {
     batch(details, smallSphere);
   }
   function dispose() {
+    map?.dispose();
     body.traverse((part) => {
       if (part instanceof T.InstancedMesh) {
         part.dispose();
@@ -90,5 +132,5 @@ export function modelParts() {
     });
   }
 
-  return { body, oval, surface, smallSphere, bake, dispose };
+  return { body, oval, cloth, surface, smallSphere, bake, dispose };
 }

@@ -1,12 +1,15 @@
+import { textile } from "./fabric";
 import {
-  jackets,
-  bottoms,
+  cuts,
+  dyes,
+  patterns,
+  type Dye,
+  type Pattern,
   styles,
   pins,
   hats,
   ornaments,
   tones,
-  outfits,
   type Appearance,
 } from "./appearance";
 
@@ -19,22 +22,6 @@ type Editor = {
 
 function color(n: number) {
   return "#" + n.toString(16).padStart(6, "0");
-}
-
-// Miniatures use the same dyes and garment cuts as the player.
-function miniature(look: Pick<Appearance, "jacket" | "bottom">) {
-  const fabric = bottoms[look.bottom];
-  const hem =
-    fabric.cut === "chima"
-      ? "M17 17H31L39 41Q24 46 9 41Z"
-      : "M14 18H34L36 34L32 42H26L24 28L22 42H16L12 34Z";
-  return `<svg viewBox="0 0 48 48" aria-hidden="true" stroke="#51312b" stroke-width="1.4" stroke-linejoin="round">
-   <path fill="${color(fabric.color)}" d="${hem}"/>
-   <path d="M19 25L17 40M29 25L31 40" opacity=".25" fill="none"/>
-   <path fill="${color(jackets[look.jacket].color)}" d="M17 5H31L45 13L40 23L33 19V22H15V19L8 23L3 13Z"/>
-   <path fill="none" stroke="#fff6dd" stroke-width="3" d="M18 6L25 15L30 6"/>
-   <path fill="none" stroke="#972f3c" stroke-width="2.5" d="M20 17H31M26 16L30 26"/>
-  </svg>`;
 }
 
 function element(selector: string) {
@@ -80,19 +67,51 @@ export function wardrobe(
       button.setAttribute("aria-pressed", String(selected()));
     });
     element("#" + group).append(button);
+    return button;
   }
-  for (const outfit of outfits) {
-    const { jacket, bottom, name } = outfit;
-    option(
-      "sets",
-      name,
-      miniature(outfit) + name,
-      () => draft.jacket === jacket && draft.bottom === bottom,
-      () => {
-        draft = { ...draft, jacket, bottom };
-      },
-    );
+  for (const part of ["jacket", "skirt", "pants"] as const) {
+    const patternKey = `${part}Pattern` as const;
+    const label = part.charAt(0).toUpperCase() + part.slice(1);
+    for (const id of Object.keys(dyes) as Dye[]) {
+      const dye = dyes[id];
+      const swatch = option(
+        part,
+        label + " · " + dye.name,
+        '<i style="background:' + color(dye.color) + '"></i>',
+        () => draft[part] === id,
+        () => {
+          draft = { ...draft, [part]: id };
+        },
+      );
+      swatch.title = dye.name;
+    }
+    for (const id of Object.keys(patterns) as Pattern[]) {
+      const button = option(
+        patternKey,
+        label + " · " + patterns[id],
+        '<canvas width="16" height="16" aria-hidden="true"></canvas>' +
+          patterns[id],
+        () => draft[patternKey] === id,
+        () => {
+          draft = { ...draft, [patternKey]: id };
+        },
+      );
+      const ctx = button.querySelector("canvas")?.getContext("2d");
+      let dye: Dye | undefined;
+      updates.push(() => {
+        if (ctx && dye !== draft[part]) {
+          dye = draft[part];
+          ctx.putImageData(new ImageData(textile(dye, id), 16), 0, 0);
+        }
+      });
+    }
   }
+  updates.push(() => {
+    element("#skirt-panel").hidden = draft.cut !== "skirt";
+    element("#pants-panel").hidden = draft.cut !== "pants";
+    element("#jacket-name").textContent = dyes[draft.jacket].name;
+    element("#bottom-name").textContent = dyes[draft[draft.cut]].name;
+  });
   function choices<K extends keyof Appearance>(
     key: K,
     items: Record<Appearance[K], string | { name: string; color: number }>,
@@ -115,8 +134,7 @@ export function wardrobe(
       );
     }
   }
-  choices("jacket", jackets);
-  choices("bottom", bottoms);
+  choices("cut", cuts);
   choices("hair", styles);
   choices("skin", tones);
   choices("pin", pins);

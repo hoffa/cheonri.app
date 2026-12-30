@@ -7,7 +7,7 @@ import { frameClock, fixedRate } from "./clock";
 
 import { wardrobe } from "./wardrobe";
 import { decodeLook, saveKey } from "./appearance";
-const canvas = document.querySelector("canvas");
+const canvas = document.querySelector<HTMLCanvasElement>("body > canvas");
 const hint = document.querySelector<HTMLElement>("#hint");
 const dialog = document.querySelector("dialog");
 const notice = document.querySelector("output");

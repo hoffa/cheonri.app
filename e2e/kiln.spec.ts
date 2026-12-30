@@ -1,5 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
+test.use({ reducedMotion: "reduce" });
+
 function inputs(page: Page, touch: boolean) {
   const hit = async (name: string | RegExp) => {
     const button = page.getByRole("button", { name, exact: true });

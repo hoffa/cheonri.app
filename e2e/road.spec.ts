@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 
+test.use({ reducedMotion: "reduce" });
+
 test("work, cross the steps, resume on the bridge and complete both errands", async ({
   page,
   hasTouch,

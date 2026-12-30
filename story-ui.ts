@@ -1,3 +1,5 @@
+import { dialogueUI } from "./dialogue-ui";
+import type { storage } from "./storage";
 import type { roadControl } from "./road-ui";
 import { lines } from "./content/market";
 import { goods, products } from "./content/catalog";
@@ -12,6 +14,7 @@ export function storyUI(
   life: Life,
   language: ReturnType<typeof languagePicker>,
   player: Direction,
+  saves: ReturnType<typeof storage>,
   save: () => void,
   clear: () => void,
   sit: () => void,
@@ -36,7 +39,7 @@ export function storyUI(
   };
   const clock = element("#village-time", HTMLElement);
   const responses = element("#responses", HTMLElement);
-  const text = element("#line", HTMLElement);
+  const dialogue = dialogueUI(box, responses, language, saves);
   const name = element("#speaker", HTMLElement);
   const journal = element("#journey", HTMLElement);
   const wheel = wheelUI(life, element("#wheel", HTMLElement), () => {
@@ -51,7 +54,8 @@ export function storyUI(
     responses.append(button);
     return button;
   }
-  function show() {
+  let greeting: string | undefined;
+  function show(repeated = false) {
     const current = life.conversation();
     if (!current) {
       return;
@@ -59,7 +63,7 @@ export function storyUI(
     const lang = language.current;
     const ui = language.messages.ui;
     name.textContent = current.person.name[lang];
-    text.textContent = current.line[lang];
+
     responses.replaceChildren();
     box.scrollTop = 0;
     const label = bowlLabel(life.inventory)[lang];
@@ -70,7 +74,7 @@ export function storyUI(
         (lang === "en" ? " coins" : "문");
     }
     if (life.session) {
-      text.textContent = words.lesson[lang];
+      dialogue.show(words.lesson[lang], true);
       wheel.start(lang);
       action(
         ui.goodbye,
@@ -80,6 +84,11 @@ export function storyUI(
         "leave",
       );
       return;
+    }
+    const line = current.line[lang];
+    dialogue.show(line, repeated && line === greeting);
+    if (!current.reply) {
+      greeting = line;
     }
     if (label) {
       name.textContent += " · " + label;
@@ -97,7 +106,7 @@ export function storyUI(
     if (current.reply) {
       action(ui.more, () => {
         life.more();
-        show();
+        show(true);
       });
     } else {
       for (const option of current.choices) {
@@ -130,7 +139,7 @@ export function storyUI(
     if (!box.open) {
       box.showModal();
     }
-    text.focus();
+    dialogue.focus();
   }
   function begin() {
     clear();
@@ -140,6 +149,8 @@ export function storyUI(
   // Clear the paused simulation synchronously so a touch immediately after
   // dismissal can start a new walk. The native close event arrives later.
   function close() {
+    dialogue.cancel();
+    greeting = undefined;
     wheel.stop();
     life.end();
     clear();

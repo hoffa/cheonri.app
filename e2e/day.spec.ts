@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+
+test.use({ reducedMotion: "reduce" });
 test("feed, trade, return at dusk and share the market treats with both parents", async ({
   page,
   hasTouch,

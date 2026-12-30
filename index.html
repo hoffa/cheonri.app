@@ -166,8 +166,14 @@
       <summary>Story playground</summary>
     </details>
     <dialog id="conversation" aria-labelledby="speaker">
-      <strong id="speaker"></strong>
-      <div id="line" tabindex="-1" aria-live="polite"></div>
+      <div class="dialogue-heading">
+        <strong id="speaker"></strong>
+        <select id="text-speed" data-label="textSpeed"></select>
+      </div>
+      <div id="line" tabindex="-1" role="group">
+        <span id="spoken" aria-hidden="true"></span>
+        <button id="reveal" data-label="reveal" hidden>▸▸</button>
+      </div>
       <div id="wheel" hidden>
         <svg viewBox="0 0 280 174" aria-hidden="true">
           <ellipse cx="140" cy="113" rx="92" ry="15" fill="#643823" />

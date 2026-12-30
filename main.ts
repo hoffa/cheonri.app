@@ -79,10 +79,18 @@ if (lantern) {
     saves.write("cheonri.lantern", String(on));
   };
 }
-const story = storyUI(life, language, player, saveStory, input.clear, () => {
-  Object.assign(player, seats.player);
-  companion = companionTrail(player);
-});
+const story = storyUI(
+  life,
+  language,
+  player,
+  saves,
+  saveStory,
+  input.clear,
+  () => {
+    Object.assign(player, seats.player);
+    companion = companionTrail(player);
+  },
+);
 if (playground) {
   storyPlayground(life, saveStory, story, (position, offset = 1.65) => {
     guide.stop();

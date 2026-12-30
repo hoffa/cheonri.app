@@ -11,7 +11,15 @@ export const ko: Messages = {
     gourd: "호리병",
   },
   resolutions: { classic: "기본 픽셀", fine: "고운 픽셀", native: "픽셀 끄기" },
+  speeds: {
+    slow: "글자 · 느리게",
+    normal: "글자 · 보통",
+    fast: "글자 · 빠르게",
+    instant: "글자 · 한 번에",
+  },
   ui: {
+    textSpeed: "대화 속도",
+    reveal: "대사 전체 보기",
     talk: "대화",
     more: "더 이야기하기",
     give: "선물하기",

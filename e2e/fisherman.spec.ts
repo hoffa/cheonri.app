@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+
+test.use({ reducedMotion: "reduce" });
 test("take Dalsu’s free catch home for supper across a reload", async ({
   page,
   hasTouch,

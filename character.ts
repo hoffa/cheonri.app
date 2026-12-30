@@ -1,3 +1,5 @@
+import { winterCap, hairOrnament } from "./headwear.ts";
+import { pendant } from "./norigae.ts";
 import * as T from "three";
 import { modelParts } from "./model-parts.ts";
 import {
@@ -25,7 +27,9 @@ export function walker(look: Appearance = initialLook) {
   const sash = look.cut === "skirt" ? bottom.color : 0xae3944;
   oval(head, hair, 0, 0.068, -0.09, 0.536, 0.495, 0.46);
   oval(head, skin, 0, -0.025, 0.075, 0.492, 0.423, 0.412);
-  if (look.hat !== "none") {
+  if (look.hat === "jobawi" || look.hat === "ayam") {
+    winterCap(look.hat, head, { oval, surface });
+  } else if (look.hat !== "none") {
     const black = 0x171826;
     const rim = 0x474252;
     const straw = 0xe6ad54;
@@ -87,22 +91,7 @@ export function walker(look: Appearance = initialLook) {
     oval(head, skin, s * 0.466, -0.104, 0.093, 0.083, 0.092, 0.09);
   }
   addFace(look, head, oval);
-  if (look.pin !== "none") {
-    for (let i = 0; i < 5; i++) {
-      const a = (i * Math.PI * 2) / 5;
-      oval(
-        head,
-        look.pin === "gold" ? 0xffb637 : 0xff6284,
-        0.416 + 0.091 * Math.sin(a),
-        0.219 + 0.091 * Math.cos(a),
-        0.31,
-        0.069,
-        0.07,
-        0.058,
-      );
-    }
-    oval(head, 0xffcd54, 0.416, 0.219, 0.36, 0.053, 0.055, 0.042);
-  }
+  hairOrnament(look, head, oval);
   if (look.cut === "skirt") {
     // Flared skirt with a narrow woven border, in one draw.
     const dye = bottom.color;
@@ -203,7 +192,7 @@ function addOrnament(
   body.add(ornament);
   const gold = 0xffbd3e;
   const red = 0xaf243b;
-  if (look.ornament !== "none") {
+  if (look.ornament !== "none" && look.ornament !== "norigae") {
     oval(
       ornament,
       accents[look[`${look.ornament}Color`]].color,
@@ -217,20 +206,17 @@ function addOrnament(
   }
   switch (look.ornament) {
     case "norigae":
-      oval(ornament, gold, 0, -0.181, 0, 0.087, 0.099, 0.04);
-      oval(ornament, 0x16bfb3, 0, -0.181, 0.028, 0.066, 0.076, 0.032);
-      oval(ornament, red, 0, -0.291, 0, 0.045, 0.044, 0.044);
-      for (const side of [-1, 0, 1]) {
+      for (const { tone, x, y, z, rx, ry, angle } of pendant(look.norigae)) {
         oval(
           ornament,
-          accents[look.norigaeColor].color,
-          side * 0.037,
-          -0.425,
-          0,
-          0.025,
-          0.131,
-          0.029,
-        ).rotation.z = side * 0.16;
+          tone,
+          x / 1000,
+          -y / 1000,
+          z / 1000,
+          rx / 1000,
+          ry / 1000,
+          Math.min(rx, ry, 26) / 1000,
+        ).rotation.z = angle;
       }
       break;
     case "pouch":

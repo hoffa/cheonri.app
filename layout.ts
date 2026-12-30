@@ -1,5 +1,8 @@
 // Houses face +Z before rotation. Width and depth include the veranda.
 export const houses = {
+  jeongja: { width: 5.6, depth: 4.4, bays: 2, height: 3.03 },
+  produce: { width: 4.1, depth: 2, bays: 1, height: 2.57 },
+  cloth: { width: 4.1, depth: 2, bays: 1, height: 2.57 },
   giwa: { width: 7.6, depth: 4, bays: 4, height: 3.13 },
   choga: { width: 5.6, depth: 3.6, bays: 3, height: 2.68 },
 };
@@ -17,9 +20,18 @@ function house(style: Style, x: number, z: number, turns: 0 | 1 | 2 | 3) {
   };
 }
 export const sites = [
-  house("giwa", 0, -6.8, 0),
-  house("choga", -10.55, -0.6, 1),
-  house("choga", 10.95, 2.8, 3),
+  house("giwa", 0, -7.55, 0),
+  house("choga", -14.8, -5.6, 0),
+  house("choga", 14.65, -5.6, 0),
+  house("produce", -24, -4, 0),
+  house("cloth", -31, -4, 0),
+  house("choga", -40, -6.5, 0),
+  house("giwa", -34, 9, 2),
+  house("choga", -19, 10, 2),
+  house("jeongja", 29, -5.45, 0),
+  house("giwa", 40, -7.8, 0),
+  house("choga", 35, 10.65, 2),
+  house("jeongja", 18, 10.55, 2),
 ];
 
 // A low detached flue beside each thatched house.
@@ -76,9 +88,28 @@ export const trees = [
   tree("plum", -2.95, 10.4, 1.22, 0.24),
   tree("pine", 7.55, 11.7, 1.13, 1.67),
   tree("pine", 0.35, 14.7, 0.93, 0.73),
+  ...[-1, 1].flatMap((side) => [
+    tree("pine", side * 11.2, -8.8, 1.14, 0.6),
+    tree("plum", side * 14.1, 5.75, 1.02, 1.2),
+    tree("pine", side * 18.9, -6.4, 1.3, 1.7),
+    tree("pine", side * 22.65, 6.17, 1.08, 0.36),
+    tree("plum", side * 24.1, 8.46, 0.94, 1.86),
+    tree("pine", side * 27.4, -9.49, 1.28, 1.9),
+    tree("plum", side * 32.6, -10.84, 1.13, 1.14),
+    tree("pine", side * 36.3, -5.1, 1.22, 0.1),
+    tree("plum", side * 40, 5.65, 1.32, 1.14),
+    tree("pine", side * 43.9, 2.4, 0.96, 0.88),
+    tree("pine", side * 44.1, -6.6, 1.27, 0.58),
+    tree("pine", side * 30.1, 12.9, 1.03, 2.35),
+  ]),
+  tree("plum", 24.3, -4.6, 1.24, 1.81),
+  tree("plum", 33.86, -3.85, 1.15, 2.15),
+  tree("plum", 29.8, 4.72, 0.92, 0.42),
 ];
 
 const footprints = {
+  well: [1.98, 1.98],
+  lantern: [0.4, 0.4],
   jangdokdae: [2.66, 1.6],
   pyeongsang: [2.6, 1.55],
   wall: [3.2, 0.41],
@@ -90,12 +121,22 @@ function fixture(kind: Fixture, x: number, z: number) {
 }
 export const furnishings = [
   fixture("jangdokdae", -5.57, -2.8),
-  fixture("pyeongsang", 5.05, 2.09),
+  fixture("pyeongsang", 7.9, 3.56),
   fixture("pyeongsang", -7.2, 9.5),
   fixture("wall", -7.85, -5.06),
   fixture("wall", 7.92, -4.94),
   fixture("wall", -10.3, 11.92),
   fixture("wall", -7.1, 11.92),
+  fixture("well", -27.8, 4.56),
+  fixture("well", 17.6, 4.55),
+  fixture("pyeongsang", 25.9, 4.41),
+  fixture("jangdokdae", -39.3, 5.6),
+  fixture("jangdokdae", 40.3, -2.63),
+  ...[-1, 1].flatMap((side) => [
+    fixture("lantern", side * 10.8, 2.14),
+    fixture("lantern", side * 20.85, -1.97),
+    fixture("lantern", side * 35.12, 2.24),
+  ]),
 ];
 export const obstacles = [
   ...sites,

@@ -1,3 +1,4 @@
+import { courtyardMusic } from "./music";
 import { seasons } from "./seasons";
 import { languagePicker } from "./language";
 import { companionTrail } from "./companion";
@@ -14,6 +15,10 @@ if (!selector) {
   throw new Error("Missing language picker");
 }
 const language = languagePicker(selector);
+const music = document.querySelector<HTMLButtonElement>("#music");
+if (music) {
+  courtyardMusic(music);
+}
 const canvas = document.querySelector<HTMLCanvasElement>("body > canvas");
 const hint = document.querySelector<HTMLElement>("#hint");
 const dialog = document.querySelector("dialog");

@@ -4,7 +4,15 @@ export const ko: Messages = {
   language: "한국어",
   seasons: { spring: "봄", summer: "여름", autumn: "가을", winter: "겨울" },
   pet: { cream: "황삽살개", black: "흑삽살개", tabby: "치즈 고양이" },
+  norigae: {
+    jade: "옥가락지",
+    plum: "매화",
+    butterfly: "나비",
+    gourd: "호리병",
+  },
   ui: {
+    music: "배경 음악",
+    design: "노리개 문양",
     pets: "동물",
     companion: "함께 걸을 친구",
     season: "계절",
@@ -70,8 +78,20 @@ export const ko: Messages = {
     short: "짧은 머리",
     sangtu: "상투",
   },
-  pin: { blossom: "꽃 장식", gold: "금꽃 장식", none: "없음" },
-  hat: { none: "없음", gat: "갓", satgat: "삿갓" },
+  pin: {
+    binyeo: "비녀",
+    daenggi: "댕기",
+    blossom: "꽃 장식",
+    gold: "금꽃 장식",
+    none: "없음",
+  },
+  hat: {
+    none: "없음",
+    gat: "갓",
+    satgat: "삿갓",
+    jobawi: "조바위",
+    ayam: "아얌",
+  },
   ornament: {
     none: { name: "없음", description: "허리 장신구를 달지 않아요" },
     norigae: { name: "노리개", description: "매듭에 비단 술을 단 장식" },

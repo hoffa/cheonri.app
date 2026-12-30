@@ -55,7 +55,7 @@ Choose a jacket (jeogori) and either a skirt (chima) or pants (baji). Each piece
 
 `appearance.ts` holds stable item IDs. Add dyes there and define new motifs in `fabric.ts`. The editor swatches and 3D fabric share a 16-pixel repeat. The editor accepts an initial look and preview, save and lifecycle callbacks. Only selected IDs go into `cheonri.appearance.v1`. Older combined bottom IDs are read as a cut and dye. Missing or retired IDs fall back individually.
 
-**Items** includes a black gat and woven satgat. A hat covers the bun while preserving your hairstyle. Pick one waist accessory independently of the outfit. Each tassel, pouch and sheath remembers its own color. The palettes in `appearance.ts` control both swatches and save validation. The norigae, bokjumeoni and sheathed jangdo are cosmetic and available to every character. These designs take inspiration from Joseon dress and simplify the construction and social conventions.
+**Items** includes a black gat, woven satgat and two winter caps, jobawi and ayam. Both caps cover hair ornaments. Choosing a binyeo or daenggi removes headwear and turns the preview to show the back. A hat covers the bun while preserving your hairstyle. Pick one waist accessory independently of the outfit. Choose a complete jade, plum blossom, butterfly or gourd norigae. The miniature and worn ornament use the same layered design in `norigae.ts`. Older tassel colors map to matching designs. Each pouch and sheath remembers its own color. The palettes in `appearance.ts` control both swatches and save validation. The norigae, bokjumeoni and sheathed jangdo are cosmetic and available to every character. These designs take inspiration from Joseon dress and simplify the construction and social conventions.
 
 **Pets** lets you preview and save a cream or black Sapsali or a ginger tabby. The selected companion follows a short trail of player positions. The pond south of the starting point uses the same layout bounds for the water texture and collisions. Both stay in the courtyard during wardrobe changes.
 
@@ -71,4 +71,8 @@ To add a language, copy `locales/ko.ts`, translate its messages and register the
 
 Use the demo season picker to switch scenery without resetting the walk. Spring returns on reload. A future calendar can call `scene.setSeason` directly. The field and courtyard textures and shared tree geometry change only when the season changes. The pond blooms in summer and freezes in winter. Its walking boundary stays the same.
 
-Place a jangdokdae (장독대), pyeongsang (평상) or tiled wall in `layout.ts`. Each placement supplies a collision footprint and a ground shadow. The builders in `furnishings.ts` combine all placements into one static mesh. These are scenery for now.
+Place a jangdokdae (장독대), pyeongsang (평상) or tiled wall in `layout.ts`. Each placement supplies a collision footprint and a ground shadow. The builders in `furnishings.ts` combine nearby placements into static meshes. Walk west along the lantern road to the market and east to the pavilion. The buildings and props are scenery for now. Seasonal petals, leaves, butterflies and snow share one instanced draw at the 10 Hz ambient rate.
+
+## Music
+
+Tap the music note to start **After the Rain**, an original plucked-string loop inspired by gayageum playing. This is a synthesized piece. Playback pauses in hidden tabs and the audio downloads only after you enable it. To edit the melody or timbre, change `music/render.mjs` and run `node music/render.mjs` with FFmpeg installed. The committed MP3 keeps synthesis out of the browser and FFmpeg out of routine builds.

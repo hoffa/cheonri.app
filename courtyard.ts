@@ -1,3 +1,4 @@
+import { breeze } from "./breeze";
 import { fixtureGeometry } from "./furnishings";
 import { scenery, type Season } from "./seasons";
 import { grove } from "./trees";
@@ -7,13 +8,14 @@ import { houseGeometry } from "./hanok";
 import { furnishings, sites, houses, flues, trees, type Style } from "./layout";
 import type { Direction } from "./walk";
 
-const extent = 36;
+const width = 96;
+const depth = 36;
 function yardTexture(season: Season) {
   const palette = scenery[season];
   const tile = document.createElement("canvas");
   const pixelsPerMetre = 16;
-  tile.height = extent * pixelsPerMetre;
-  tile.width = extent * pixelsPerMetre;
+  tile.height = depth * pixelsPerMetre;
+  tile.width = width * pixelsPerMetre;
   const c = tile.getContext("2d");
   if (!c) {
     throw new Error("Canvas 2D is unavailable");
@@ -39,9 +41,20 @@ function yardTexture(season: Season) {
   c.strokeStyle = palette.path;
   c.lineWidth = 2.2;
   c.lineCap = "round";
+  c.beginPath();
+  c.moveTo(-43, 0);
+  c.lineTo(43, 0);
+  c.lineWidth = 3.1;
+  c.stroke();
+  c.lineWidth = 2.1;
+  for (const x of [-27.5, 29]) {
+    c.beginPath();
+    c.ellipse(x, 0, 7, 3.34, 0, 0, 2 * Math.PI);
+    c.fill();
+  }
   for (const house of sites) {
     c.beginPath();
-    c.moveTo(0, 0);
+    c.moveTo(house.x, 0);
     c.lineTo(house.x, house.z);
     c.stroke();
   }
@@ -50,9 +63,14 @@ function yardTexture(season: Season) {
   c.bezierCurveTo(-0.25, 5, -3.6, 6.3, -4.55, 9.4);
   c.stroke();
   c.globalCompositeOperation = "source-atop";
-  for (let i = 0; i < 5600; i++) {
+  for (let i = 0; i < 17500; i++) {
     c.fillStyle = i % 2 ? "#eed2a054" : "#9165453a";
-    c.fillRect(rand() * 24 - 12, rand() * 20 - 9, rand() * 0.22 + 0.07, 0.081);
+    c.fillRect(
+      rand() * width - width / 2,
+      rand() * 22 - 10,
+      rand() * 0.22 + 0.07,
+      0.081,
+    );
   }
   c.globalCompositeOperation = "source-over";
   for (const b of [...sites, ...furnishings]) {
@@ -112,13 +130,14 @@ function yardTexture(season: Season) {
   }
   const texture = new T.CanvasTexture(tile);
   texture.colorSpace = T.SRGBColorSpace;
+  texture.generateMipmaps = false;
   texture.minFilter = T.NearestFilter;
   texture.magFilter = T.NearestFilter;
   return texture;
 }
 function yard() {
   const patch = new T.Mesh(
-    new T.PlaneGeometry(extent, extent),
+    new T.PlaneGeometry(width, depth),
     new T.MeshBasicMaterial({
       map: yardTexture("spring"),
       transparent: true,
@@ -137,8 +156,27 @@ export function courtyard() {
   group.add(patch);
   const models = new Map<Style, T.BufferGeometry>();
   const solid = new T.MeshLambertMaterial({ vertexColors: true });
-  group.add(new T.Mesh(bankGeometry(), solid));
-  group.add(new T.Mesh(fixtureGeometry(), solid));
+  // Long village blocks have loose bounding spheres. Test their boxes
+  // alongside houses using the same local frustum as the trees.
+  const sceneryMeshes: { mesh: T.Mesh; bounds: T.Box3 }[] = [];
+  function placeStatic(mesh: T.Mesh) {
+    group.add(mesh);
+    mesh.frustumCulled = false;
+    const bounds = new T.Box3().setFromObject(mesh);
+    sceneryMeshes.push({ mesh, bounds });
+    return bounds;
+  }
+  placeStatic(new T.Mesh(bankGeometry(), solid));
+  const blocks = new Map<number, typeof furnishings>();
+  for (const item of furnishings) {
+    const key = Math.round(item.x / 24);
+    const block = blocks.get(key) ?? [];
+    block.push(item);
+    blocks.set(key, block);
+  }
+  for (const placements of blocks.values()) {
+    placeStatic(new T.Mesh(fixtureGeometry(placements), solid));
+  }
   const cutaway = new T.MeshLambertMaterial({
     vertexColors: true,
     transparent: true,
@@ -153,14 +191,7 @@ export function courtyard() {
     const mesh = new T.Mesh(models.get(site.style), solid);
     mesh.position.set(site.x, 0, site.z);
     mesh.rotation.y = site.yaw;
-    group.add(mesh);
-    const bounds = new T.Box3();
-    mesh.geometry.computeBoundingBox();
-    mesh.updateMatrix();
-    if (!mesh.geometry.boundingBox) {
-      throw new Error("Missing house bounds");
-    }
-    bounds.copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrix);
+    const bounds = placeStatic(mesh);
     return { mesh, site, bounds };
   });
   // Short stone flues beside each cottage, with one shared set of smoke puffs.
@@ -183,10 +214,13 @@ export function courtyard() {
     stacks.length * 5,
   );
   group.add(puffs);
+  const wind = breeze();
+  group.add(wind.mesh);
   const puff = new T.Object3D();
   let time = 0;
   function updateAmbient(dt: number) {
     time += dt;
+    wind.update(time);
     stacks.forEach(({ position }, i) => {
       for (let j = 0; j < 5; j++) {
         const age = (time * 0.275 + i * 0.37 + j * 0.2) % 1;
@@ -207,14 +241,29 @@ export function courtyard() {
   if (puffs.boundingSphere) {
     puffs.boundingSphere.radius += 4;
   }
+  const frustum = new T.Frustum();
+  const projection = new T.Matrix4();
   const sight = new T.Ray();
   const hit = new T.Vector3();
   function place(player: Direction, camera: T.Camera) {
     group.position.set(-player.x, 0, -player.z);
     sight.origin.set(player.x, 1.08, player.z);
     camera.getWorldDirection(sight.direction).negate();
-    forest.reveal(sight);
+    projection.multiplyMatrices(
+      camera.projectionMatrix,
+      camera.matrixWorldInverse,
+    );
+    group.updateMatrix();
+    projection.multiply(group.matrix);
+    frustum.setFromProjectionMatrix(projection);
+    forest.reveal(sight, frustum);
+    for (const { mesh, bounds } of sceneryMeshes) {
+      mesh.visible = frustum.intersectsBox(bounds);
+    }
     for (const { mesh, bounds, site } of buildings) {
+      if (!mesh.visible) {
+        continue;
+      }
       // A roof overhang may include the player even when the house is behind them.
       const inFront =
         (site.x - player.x) * sight.direction.x +
@@ -229,6 +278,7 @@ export function courtyard() {
     patch.material.map = yardTexture(season);
     old?.dispose();
     forest.setSeason(season);
+    wind.change(season, time);
   }
   return { setSeason, group, place, updateAmbient };
 }

@@ -1,8 +1,9 @@
+import { designs, pendant } from "./norigae";
 import type { Messages } from "./locales/en";
 import type { languagePicker } from "./language";
 import { textile } from "./fabric";
 import {
-  accessories,
+  dyeable,
   accents,
   palettes,
   pets,
@@ -65,6 +66,19 @@ export function wardrobe(
     const button = document.createElement("button");
     button.onclick = () => {
       draft = { ...draft, [key]: id };
+      if (key === "pin") {
+        const back = id === "binyeo" || id === "daenggi";
+        if (
+          back ||
+          (id !== "none" && (draft.hat === "jobawi" || draft.hat === "ayam"))
+        ) {
+          draft = { ...draft, hat: "none" };
+        }
+        angle = back ? Math.PI * 0.85 : 0;
+      }
+      if (key === "hat") {
+        angle = 0;
+      }
       refresh();
     };
     updates.push(() => {
@@ -189,7 +203,37 @@ export function wardrobe(
       button.setAttribute("aria-description", item.description);
     });
   }
-  for (const item of accessories) {
+  for (const id of designs) {
+    const button = option("norigae", id);
+    const icon = document.createElement("canvas");
+    icon.width = 32;
+    icon.height = 58;
+    icon.setAttribute("aria-hidden", "true");
+    const ctx = icon.getContext("2d");
+    if (ctx) {
+      ctx.translate(16, 1);
+      ctx.scale(0.1, 0.1);
+      for (const { tone, x, y, rx, ry, angle } of pendant(id)) {
+        ctx.fillStyle = color(tone);
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx, ry, -angle, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    const name = document.createElement("span");
+    button.append(icon, name);
+    language.bind((t) => {
+      name.textContent = t.norigae[id];
+      button.setAttribute(
+        "aria-label",
+        t.ornament.norigae.name + " · " + t.norigae[id],
+      );
+    });
+  }
+  updates.push(() => {
+    element("#designs").hidden = draft.ornament !== "norigae";
+  });
+  for (const item of dyeable) {
     const key = `${item}Color` as const;
     const panel = document.createElement("div");
     const heading = document.createElement("h3");

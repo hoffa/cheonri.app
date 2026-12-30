@@ -165,9 +165,9 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   await choose("Jangdo");
   await choose("Jangdo · Pine");
   await choose("Norigae");
-  const gold = await preview.screenshot();
-  await choose("Norigae · Iris");
-  expect(await preview.screenshot()).not.toEqual(gold);
+  const jade = await preview.screenshot();
+  await choose("Norigae · Butterfly");
+  expect(await preview.screenshot()).not.toEqual(jade);
   const front = await preview.screenshot();
   await choose("Turn right");
   expect(await preview.screenshot()).not.toEqual(front);
@@ -208,7 +208,7 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   await choose("Items");
   await expect(button("Gat")).toHaveAttribute("aria-pressed", "true");
   await expect(button("Norigae")).toHaveAttribute("aria-pressed", "true");
-  await expect(button("Norigae · Iris")).toHaveAttribute(
+  await expect(button("Norigae · Butterfly")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
@@ -331,4 +331,58 @@ test("preview companions, save a tabby and soft eyes, and cancel a swap", async 
   await page.keyboard.down("d");
   await expect(page.locator("#hint")).toBeHidden();
   await page.keyboard.up("d");
+});
+test("winter caps cover hair ornaments until the player selects a pin", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const choose = async (name: string) => button(name).click();
+  await choose("Wardrobe");
+  await choose("Items");
+  const preview = page.locator("#portrait canvas");
+  await choose("Jobawi");
+  const cap = await preview.screenshot();
+  await choose("Ayam");
+  expect(await preview.screenshot()).not.toEqual(cap);
+  await choose("Character");
+  await choose("Binyeo");
+  const pin = await preview.screenshot();
+  await choose("Daenggi");
+  expect(await preview.screenshot()).not.toEqual(pin);
+  await choose("Items");
+  await expect(button("Bareheaded")).toHaveAttribute("aria-pressed", "true");
+  await choose("Jobawi");
+  await choose("Save look");
+  await page.reload();
+  await choose("Wardrobe");
+  await choose("Items");
+  await expect(button("Jobawi")).toHaveAttribute("aria-pressed", "true");
+  await choose("Character");
+  await expect(button("Daenggi")).toHaveAttribute("aria-pressed", "true");
+});
+test("courtyard music is opt-in, plays and pauses on both control schemes", async ({
+  page,
+  hasTouch,
+}) => {
+  await page.goto("/");
+  const button = page.getByRole("button", { name: "Music" });
+  const audio = page.locator("audio");
+  await expect(audio).not.toHaveAttribute("src", /.+/);
+  const toggle = async () => {
+    if (hasTouch) {
+      await button.tap();
+    } else {
+      await button.click();
+    }
+  };
+  await toggle();
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await expect
+    .poll(() => audio.evaluate((node: HTMLAudioElement) => node.currentTime))
+    .toBeGreaterThan(0);
+  await toggle();
+  await expect(audio).toHaveJSProperty("paused", true);
+  await expect(button).toHaveAttribute("aria-pressed", "false");
 });

@@ -7,7 +7,7 @@ const cylinder = new T.CylinderGeometry(0.5, 0.5, 1, 10).toNonIndexed();
 
 function roof(m: Model, style: Style) {
   const { width, depth, height } = houses[style];
-  const tile = style === "giwa";
+  const tile = style === "giwa" || style === "jeongja";
   const w = width / 2 + 0.76;
   const d = depth / 2 + 0.73;
   const end = w - d * 0.84;
@@ -106,6 +106,103 @@ export function houseGeometry(style: Style) {
   const { width, depth, bays, height } = houses[style];
   const w = width / 2;
   const d = depth / 2;
+  if (style === "jeongja") {
+    m.add(0, 0.23, 0, width, 0.46, depth, 0x99877a);
+    m.add(0, 0.52, 0, width, 0.14, depth, 0xa4623b);
+    m.add(0, 0.14, d + 0.23, 1.8, 0.28, 0.45, 0xbbac93);
+    m.add(0, 0.78, 0.93, 1.2, 0.38, 0.74, 0x723523);
+    m.add(0, 0.99, 0.93, 1.34, 0.09, 0.87, 0xc77d43);
+    m.add(0, 1.18, 0.96, 0.35, 0.34, 0.32, 0x81b5a6, jar);
+    for (const s of [-1, 1]) {
+      m.add(s * 1.21, 0.65, 0.94, 0.79, 0.12, 0.71, 0x297775);
+      m.add(s * 0.4, 1.135, 1.07, 0.18, 0.18, 0.18, 0xffedc4, cylinder);
+      m.add(s * 1.72, 1.15, d - 0.19, 1.58, 0.14, 0.13, 0xc13a25);
+      for (let i = 0; i < 6; i++) {
+        m.add(
+          s * (1 + i * 0.285),
+          0.84,
+          d - 0.19,
+          0.072,
+          0.54,
+          0.072,
+          0x913826,
+        );
+      }
+      for (const end of [-1, 1]) {
+        m.add(
+          s * (w - 0.32),
+          1.74,
+          end * (d - 0.32),
+          0.28,
+          2.62,
+          0.28,
+          0xa33827,
+          cylinder,
+        );
+        m.add(
+          s * (w - 0.32),
+          2.67,
+          end * (d - 0.32),
+          0.53,
+          0.21,
+          0.51,
+          0x18675d,
+        );
+      }
+      for (let i = -5; i <= 5; i++) {
+        m.add(s * (w - 0.26), 0.88, i * 0.33, 0.081, 0.65, 0.081, 0x9b3425);
+      }
+      m.add(s * (w - 0.26), 1.24, 0, 0.16, 0.13, depth - 0.38, 0xb94428);
+      m.add(0, 2.78, s * (d - 0.25), width, 0.22, 0.25, 0x238377);
+      m.add(0, 2.66, s * (d - 0.25), width, 0.056, 0.26, 0xe3bd55);
+      for (let i = -6; i <= 6; i++) {
+        m.add(i * 0.41, 2.79, s * (d - 0.25), 0.13, 0.125, 0.27, 0xffca84);
+      }
+    }
+    roof(m, style);
+    return m.finish();
+  }
+  if (style === "cloth" || style === "produce") {
+    const fabric = style === "cloth";
+    for (const side of [-1, 1]) {
+      m.add(side * (w - 0.12), 1.27, 0, 0.13, 2.54, 0.14, 0x613b23);
+      m.add(0, 0.51, side * 0.69, width - 0.22, 0.86, 0.16, 0x85452c);
+    }
+    m.add(0, 1, 0, width, 0.16, 1.79, 0xc48852);
+    const awning = fabric ? 0x375897 : 0xb54835;
+    for (let i = -5; i <= 5; i++) {
+      const x = i * 0.44;
+      const color = i % 2 ? awning : 0xffe7b0;
+      m.add(x, height, 0, 0.44, 0.13, 2.58, color);
+      m.add(x, height - 0.175, 1.21, 0.437, 0.3, 0.13, color);
+    }
+    for (let i = -2; i <= 2; i++) {
+      const x = i * 0.72;
+      if (fabric) {
+        const tint =
+          [0xe17376, 0xffbd37, 0x298e86, 0x73528c, 0x446091][i + 2] ?? 0xf6ceb1;
+        m.add(x, 1.2, 0, 0.59, 0.26, 1.77, tint);
+        m.add(x, 0.91, 0.92, 0.59, 0.74, 0.1, tint);
+        m.add(x, 0.65, 0.99, 0.59, 0.065, 0.065, 0xffe5ae);
+      } else {
+        m.add(x, 1.17, 0.19, 0.66, 0.25, 0.97, 0xbb7c37);
+        for (let j = 0; j < 6; j++) {
+          m.add(
+            x + ((j % 2) - 0.5) * 0.29,
+            1.36,
+            0.18 + (Math.floor(j / 2) - 1) * 0.294,
+            0.31,
+            0.31,
+            0.3,
+            [0xd53d27, 0xf79227, 0x80ab3f, 0xeec943, 0x94344b][i + 2] ??
+              0xffcc66,
+            jar,
+          );
+        }
+      }
+    }
+    return m.finish();
+  }
   const wood = 0x623727;
   const beam = 0x905331;
   const paper = 0xffdfaa;

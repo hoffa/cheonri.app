@@ -13,7 +13,15 @@ export const en = {
     black: "Black Sapsali",
     tabby: "Ginger tabby",
   },
+  norigae: {
+    jade: "Jade",
+    plum: "Plum",
+    butterfly: "Butterfly",
+    gourd: "Gourd",
+  },
   ui: {
+    music: "Music",
+    design: "Norigae design",
     pets: "Pets",
     companion: "Walking companion",
     season: "Season",
@@ -44,7 +52,7 @@ export const en = {
     bottom: "Lower garment",
     hair: "Hair",
     tone: "Skin tone",
-    pin: "Hair pin",
+    pin: "Hair ornaments",
     cancel: "Cancel",
     save: "Save look",
   },
@@ -79,8 +87,20 @@ export const en = {
     short: "Short",
     sangtu: "Sangtu",
   },
-  pin: { blossom: "Blossom", gold: "Gold", none: "None" },
-  hat: { none: "Bareheaded", gat: "Gat", satgat: "Satgat" },
+  pin: {
+    binyeo: "Binyeo",
+    daenggi: "Daenggi",
+    blossom: "Blossom",
+    gold: "Gold",
+    none: "None",
+  },
+  hat: {
+    none: "Bareheaded",
+    gat: "Gat",
+    satgat: "Satgat",
+    jobawi: "Jobawi",
+    ayam: "Ayam",
+  },
   ornament: {
     none: { name: "None", description: "No waist accessory" },
     norigae: {
@@ -98,6 +118,7 @@ export const en = {
   },
 };
 type Option =
+  | "norigae"
   | "pet"
   | "eyes"
   | "brows"

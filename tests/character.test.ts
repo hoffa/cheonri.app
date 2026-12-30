@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { walker } from "../character.ts";
 
-import { initialLook, decodeLook, patterns } from "../appearance.ts";
+import { initialLook, decodeLook, patterns, hats } from "../appearance.ts";
 
 function isMesh(part: Object3D): part is Mesh {
   return part instanceof Mesh;
@@ -41,7 +41,7 @@ for (const cut of ["skirt", "pants"] as const) {
           hair +
           " keeps independent feet within budget",
         () => {
-          for (const hat of ["none", "gat", "satgat"] as const) {
+          for (const hat of hats) {
             for (const ornament of [
               "none",
               "norigae",
@@ -51,6 +51,7 @@ for (const cut of ["skirt", "pants"] as const) {
               const look = {
                 ...initialLook,
                 cut,
+                norigae: "butterfly" as const,
                 brows: "arched" as const,
                 lips: "crimson" as const,
                 cheeks: "yeonji" as const,
@@ -125,6 +126,14 @@ await test("accessories restore only colors in their own palette", () => {
     decodeLook(
       '{"norigaeColor":"peach","jangdoColor":"peach","pouchColor":"constructor"}',
     ),
-    { ...initialLook, norigaeColor: "peach" },
+    { ...initialLook, norigae: "plum" },
   );
+});
+await test("saved norigae designs supersede legacy tassels and reject unknown IDs", () => {
+  assert.equal(decodeLook('{"norigaeColor":"iris"}').norigae, "butterfly");
+  assert.equal(
+    decodeLook('{"norigaeColor":"gold","norigae":"plum"}').norigae,
+    "plum",
+  );
+  assert.equal(decodeLook('{"norigaeColor":"__proto__"}').norigae, "jade");
 });

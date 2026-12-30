@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Cheonri · 천리</title>
     <link rel="icon" type="image/svg+xml" href="./seal.svg" />
-    <script type="module" crossorigin src="./assets/index-DhkUaduv.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/three-CNMLhw4y.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-CFKTJR3B.css">
+    <script type="module" crossorigin src="./assets/index-sJh_lE5W.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-DZs9Mjvr.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-CjkLl9s7.css">
   </head>
   <body>
     <canvas data-label="walk" aria-describedby="hint"></canvas>
@@ -17,6 +17,23 @@
     <p id="hint">
       <span data-text="desktop"></span><span data-text="touch"></span>
     </p>
+    <button id="music" data-label="music" aria-pressed="false">
+      <svg
+        viewBox="0 0 24 24"
+        width="21"
+        height="21"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M9 5v11a4 3 0 1 0 2 2V9l9-2v7a4 3 0 1 0 2 2V2Z" />
+        <path
+          class="mute"
+          stroke="currentColor"
+          stroke-width="2.5"
+          d="M2 2L22 22"
+        />
+      </svg>
+    </button>
     <nav>
       <select id="season" data-label="season"></select>
       <select id="language" data-label="language"></select>
@@ -90,6 +107,10 @@
             <div id="hat" class="options"></div>
             <h3 data-text="accessory"></h3>
             <div id="ornament" class="options"></div>
+            <div id="designs" hidden>
+              <h3 data-text="design"></h3>
+              <div id="norigae" class="options"></div>
+            </div>
             <div id="accents"></div>
           </div>
           <div id="clothes">

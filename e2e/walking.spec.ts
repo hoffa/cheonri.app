@@ -93,13 +93,17 @@ test("the courtyard renders, rotates and responds to walking", async ({
     await page.mouse.up();
   }
   // Ambient smoke changes a few pixels even when the world is stationary.
-  const difference = async (previous: typeof start) => {
-    const { pixels } = await sample(page);
+  const pixelDifference = (
+    previous: typeof start,
+    { pixels }: typeof start,
+  ) => {
     return (
       pixels.filter((p, i) => p !== previous.pixels[i]).length / pixels.length
     );
   };
-  await expect.poll(() => difference(start)).toBeGreaterThan(0.2);
+  await expect
+    .poll(async () => pixelDifference(start, await sample(page)))
+    .toBeGreaterThan(0.2);
   await expect(hint).toBeVisible();
   const rotated = await sample(page);
   if (hasTouch) {
@@ -109,14 +113,23 @@ test("the courtyard renders, rotates and responds to walking", async ({
     await page.keyboard.down("d");
   }
   await expect(hint).toBeHidden();
-  await expect.poll(() => difference(rotated)).toBeGreaterThan(0.1);
+  await expect
+    .poll(async () => pixelDifference(rotated, await sample(page)))
+    .toBeGreaterThan(0.1);
   if (hasTouch) {
     await touch("touchEnd", []);
   } else {
     await page.keyboard.up("d");
   }
-  const stopped = await sample(page);
-  expect(await difference(stopped)).toBeLessThan(0.05);
+  // The first rendered frame after release can still include the final
+  // movement transition. Check multiple idle frames for continuing motion.
+  await sample(page);
+  let stopped = await sample(page);
+  for (let i = 0; i < 3; i++) {
+    const next = await sample(page);
+    expect(pixelDifference(stopped, next)).toBeLessThan(0.05);
+    stopped = next;
+  }
   expect(errors).toEqual([]);
 });
 

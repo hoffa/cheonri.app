@@ -79,15 +79,20 @@ export function lanterns(scene: T.Scene, camera: T.Camera) {
     player: ReturnType<typeof createWalker>,
     minutes: number,
     held: boolean,
+    dining: boolean,
   ) => {
     const strength = lamplight(minutes);
-    paper.visible = held;
+    paper.visible = held || dining;
     glow.visible = held || strength > 0;
     if (!glow.visible) {
       return;
     }
     glow.count = 0;
-    if (held) {
+    if (dining) {
+      paper.rotation.y = 0;
+      paper.position.set(-1, 0.21, -0.91);
+      add(-1, 0.21, -0.91, 1);
+    } else if (held) {
       paper.rotation.y = player.facing;
       paper.position.set(0.532, 0.415, 0.046).applyQuaternion(paper.quaternion);
       add(paper.position.x, 0.415, paper.position.z, 0.35 + 0.65 * strength);

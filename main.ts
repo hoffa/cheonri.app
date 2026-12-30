@@ -1,3 +1,4 @@
+import { seats } from "./simulation/family";
 import { storyPlayground } from "./playground";
 import { village } from "./content/village";
 import { villageLife } from "./simulation/life";
@@ -35,7 +36,7 @@ const player = createWalker();
 let companion = companionTrail();
 const playground = new URLSearchParams(location.search).has("playground");
 const saves = storage(playground);
-const storyKey = "cheonri.story.v1";
+const storyKey = "cheonri.day";
 const life = villageLife(village, obstacles, saves.load(storyKey));
 const look = decodeLook(saves.load(saveKey));
 const saveStory = () => {
@@ -68,7 +69,10 @@ if (lantern) {
     saves.write("cheonri.lantern", String(on));
   };
 }
-const story = storyUI(life, language, player, saveStory, input.clear);
+const story = storyUI(life, language, player, saveStory, input.clear, () => {
+  Object.assign(player, seats.player);
+  companion = companionTrail(player);
+});
 if (playground) {
   storyPlayground(life, saveStory, story, (position) => {
     // Stand on the courtyard side of each authored stop.
@@ -136,7 +140,9 @@ function frame(now: number) {
   }
   life.tick(dt);
   story.update(yaw);
-  companion.follow(player, dt);
+  if (!life.eating) {
+    companion.follow(player, dt);
+  }
   ambient(dt);
   time += dt;
   scene.draw(player, moving, yaw, time, dt, companion.follower);

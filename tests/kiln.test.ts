@@ -10,11 +10,11 @@ import { obstacles } from "../layout.ts";
 import { villageLife } from "../simulation/life.ts";
 import { wheel, deviation, quality } from "../simulation/pottery.ts";
 import {
-  emptyWorkshop,
-  readWorkshop,
+  emptyInventory,
+  readInventory,
   craft,
   useBowl,
-} from "../simulation/workshop.ts";
+} from "../simulation/inventory.ts";
 
 const kiln = father.schedule[1].place;
 const home = { x: 0, z: 0 };
@@ -29,7 +29,7 @@ await test("the wheel locks each section, rewards accuracy and can collapse imme
   assert.equal(quality([-30, 60, 0]), 70);
 });
 await test("only the owner can spend a bowl, once, and a displayed bowl survives a reload", () => {
-  const shop = emptyWorkshop();
+  const shop = emptyInventory();
   assert.ok(craft(shop, [0, 0, 0], 1));
   assert.ok(!craft(shop, [1, 1, 1], 1));
   assert.ok(!useBowl(shop, 1, "glaze"));
@@ -43,14 +43,14 @@ await test("only the owner can spend a bowl, once, and a displayed bowl survives
   assert.equal(shop.coins, 4);
   assert.ok(useBowl(shop, 2, "display"));
   assert.ok(!useBowl(shop, 2, "sell"));
-  const restored = readWorkshop({ ...shop, carried: shop.displayed }, 1);
+  const restored = readInventory({ ...shop, carried: shop.displayed }, 1);
   assert.deepEqual(restored, shop);
   assert.ok(craft(shop, [10, -10, 50], 2));
   assert.ok(!useBowl(shop, 3, "display"));
-  const broken = readWorkshop(
+  const broken = readInventory(
     {
       ...shop,
-      coins: 2000,
+      coins: -1,
       carried: { ...shop.carried, profile: [3, null, 4] },
     },
     2,
@@ -59,11 +59,11 @@ await test("only the owner can spend a bowl, once, and a displayed bowl survives
   assert.equal(broken.coins, 0);
   assert.deepEqual(broken.displayed, restored.displayed);
 });
-await test("a legacy gift, invitation, unfinished lesson and completed bowl survive only at durable checkpoints", () => {
+await test("a pouch gift, invitation, unfinished lesson and completed bowl survive only at durable checkpoints", () => {
   const original = villageLife(village, obstacles);
   original.talk(home);
-  assert.ok(original.give());
-  original.ask();
+  assert.ok(original.choose("give"));
+  original.more();
   original.choose("invite");
   original.choose("wheel");
   assert.equal(original.session, undefined);
@@ -73,22 +73,22 @@ await test("a legacy gift, invitation, unfinished lesson and completed bowl surv
   original.press(0);
   const life = villageLife(village, obstacles, original.serialize());
   assert.equal(life.gifts, 1);
-  assert.ok(life.workshop.invited);
+  assert.ok(life.memories.invited);
   assert.equal(life.session, undefined);
-  assert.equal(life.workshop.made, 0);
+  assert.equal(life.inventory.made, 0);
   life.talk(kiln);
   life.choose("wheel");
   life.press(100);
   assert.equal(life.conversation()?.line, words.again);
-  life.ask();
+  life.more();
   life.choose("wheel");
   for (const n of [-5, 2, 9, 4]) {
     life.press(n);
   }
-  assert.equal(life.workshop.made, 1);
-  life.ask();
+  assert.equal(life.inventory.made, 1);
+  life.more();
   life.choose("display");
-  assert.ok(life.workshop.carried);
+  assert.ok(life.inventory.carried);
   life.end();
   life.talk(home);
   life.choose("display");
@@ -96,15 +96,15 @@ await test("a legacy gift, invitation, unfinished lesson and completed bowl surv
   assert.equal(next.actors[0]?.look.ornament, "pouch");
   const group = new Group();
   const draw = displayBowl(group);
-  draw(next.workshop.displayed);
-  draw(next.workshop.displayed);
+  draw(next.inventory.displayed);
+  draw(next.inventory.displayed);
   assert.equal(group.children.length, 1);
   next.talk(kiln);
   next.choose("rest");
   next.talk(kiln);
   assert.equal(next.conversation()?.line, words.progress);
   next.reset();
-  draw(next.workshop.displayed);
+  draw(next.inventory.displayed);
   assert.equal(group.children.length, 0);
 });
 await test("Father walks between home and the wheel, and cannot teach en route", () => {

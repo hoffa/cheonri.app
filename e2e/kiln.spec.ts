@@ -113,10 +113,12 @@ test("the isolated workshop can sell, spend, and run a Korean lesson", async ({
     await hit(label);
   };
   await jump("Spawn bowl");
+  await jump("Bori 7h");
+  await hit("Talk · Bori");
+  await hit("Sell for 5 coins");
+  await hit("See you later");
   await jump("Father 6h");
   await hit("Talk · Father");
-  await hit("Sell for 5 coins");
-  await hit("Keep talking");
   await shape();
   await hit("Keep talking");
   await hit("Jade glaze · 2 coins");

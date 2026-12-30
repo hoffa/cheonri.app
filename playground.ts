@@ -24,7 +24,7 @@ export function storyPlayground(
         "Gifts given " +
         String(life.gifts) +
         " · " +
-        JSON.stringify(life.workshop);
+        JSON.stringify({ ...life.inventory, ...life.memories });
     }
   };
   const jump = (label: string, run: () => void) => {
@@ -83,6 +83,30 @@ export function storyPlayground(
   });
   jump("After gift", () => {
     prepare("home");
+  });
+  jump("Market day", () => {
+    prepare("bowl");
+    const vendor = life.actors.find((a) => a.person.id === "merchant");
+    if (vendor) {
+      visitActor(vendor.pose);
+    }
+  });
+  jump("Family supper", () => {
+    prepare("bowl");
+    const vendor = life.actors.find((a) => a.person.id === "merchant");
+    if (!vendor) {
+      return;
+    }
+    life.talk(vendor.pose);
+    for (const command of ["sell", "buy-yakgwa", "buy-tea", "dusk"] as const) {
+      life.choose(command);
+      life.more();
+    }
+    life.end();
+    const mother = life.actors.find((a) => a.person.id === "mother");
+    if (mother) {
+      visitActor(mother.pose);
+    }
   });
   for (const actor of life.actors) {
     for (const visit of actor.person.schedule) {

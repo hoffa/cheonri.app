@@ -3,8 +3,8 @@ import type { Place, Resident } from "../simulation/story.ts";
 import { kiln } from "../layout.ts";
 const workshop: Place = {
   x: kiln.x + 1.3,
-  z: 0,
-  facing: -1.25,
+  z: -0.72,
+  facing: -3.06,
   name: { en: "Kiln", ko: "가마" },
 };
 const home: Place = {

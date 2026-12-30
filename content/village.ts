@@ -1,3 +1,4 @@
+import { merchant } from "./market.ts";
 import { father } from "./father.ts";
 import { initialLook } from "../appearance.ts";
 import type { Gift, Place, Resident, Village } from "../simulation/story.ts";
@@ -63,6 +64,7 @@ export const mother = {
     {
       hour: 9,
       place: jars,
+      activity: "jars",
       greeting: {
         en: "Hold this lid for me, will you? The soy sauce smells sweeter today.",
         ko: "이 뚜껑 좀 들어 줄래? 오늘은 간장에서 단내가 나는구나.",
@@ -133,6 +135,6 @@ export const mother = {
   },
 } satisfies Resident;
 export const village: Village = {
-  residents: [mother, father],
-  inventory: [pouch],
+  residents: [mother, father, merchant],
+  keepsakes: [pouch],
 };

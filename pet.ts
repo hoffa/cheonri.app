@@ -120,9 +120,12 @@ export function petModel(id: Appearance["pet"]) {
   function place(
     follower: ReturnType<typeof companionTrail>["follower"],
     time: number,
+    eating = false,
   ) {
     mesh.position.set(follower.x, 0, follower.z);
+    mesh.rotation.order = "YXZ";
     mesh.rotation.y = follower.facing;
+    mesh.rotation.x = eating ? 0.52 + 0.085 * Math.sin(time * 8) : 0;
     const gait =
       previous === follower.distance
         ? 0

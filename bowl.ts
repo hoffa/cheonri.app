@@ -1,6 +1,6 @@
 import * as T from "three";
 import { stand } from "./layout.ts";
-import type { Bowl } from "./simulation/workshop.ts";
+import type { Bowl } from "./simulation/inventory.ts";
 export function displayBowl(group: T.Group) {
   const material = new T.MeshLambertMaterial();
   let last: Bowl | undefined;

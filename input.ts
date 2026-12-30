@@ -15,7 +15,7 @@ export function controls(canvas: HTMLCanvasElement, blocked: () => boolean) {
   const held = new Set<string>();
   const pointers = new Map<number, PointerEvent>();
   let origin: PointerEvent | undefined;
-  let yaw = 0;
+  let yaw = Math.PI / 12;
   const drag = { x: 0, z: 0 };
   window.addEventListener("keydown", (e) => {
     if (blocked() || !keys[e.code] || e.ctrlKey || e.metaKey || e.altKey) {

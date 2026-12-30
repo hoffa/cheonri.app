@@ -55,9 +55,22 @@ const input = controls(
     document.activeElement instanceof HTMLSelectElement,
 );
 const scene = walkingScene(canvas, look, life);
-const updateStory = storyUI(life, language, player, saveStory, input.clear);
+const lantern = document.querySelector<HTMLButtonElement>("#lantern");
+if (lantern) {
+  const setLamp = (on: boolean) => {
+    scene.setLantern(on);
+    lantern.ariaPressed = String(on);
+  };
+  setLamp(saves.load("cheonri.lantern") === "true");
+  lantern.onclick = () => {
+    const on = lantern.ariaPressed !== "true";
+    setLamp(on);
+    saves.write("cheonri.lantern", String(on));
+  };
+}
+const story = storyUI(life, language, player, saveStory, input.clear);
 if (playground) {
-  storyPlayground(life, saveStory, (position) => {
+  storyPlayground(life, saveStory, story, (position) => {
     // Stand on the courtyard side of each authored stop.
     const distance = Math.hypot(position.x, position.z);
     const scale = distance > 1.65 ? 1 - 1.65 / distance : 0;
@@ -122,7 +135,7 @@ function frame(now: number) {
     hint.hidden = true;
   }
   life.tick(dt);
-  updateStory();
+  story.update(yaw);
   companion.follow(player, dt);
   ambient(dt);
   time += dt;

@@ -30,6 +30,7 @@ export const en = {
     give: "Give",
     goodbye: "See you later",
     resolution: "Pixelation",
+    lantern: "Hand lantern",
     music: "Music",
     design: "Norigae design",
     pets: "Pets",

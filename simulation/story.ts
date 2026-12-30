@@ -1,3 +1,4 @@
+import { readWorkshop, type Workshop } from "./workshop.ts";
 import type { Appearance } from "../appearance.ts";
 import type { Language } from "../locales/index.ts";
 import type { Direction } from "../walk.ts";
@@ -5,7 +6,12 @@ import type { Direction } from "../walk.ts";
 export type Line = Record<Language, string>;
 export type Place = Direction & { name: Line; facing: number };
 export type Gift = { id: string; name: Line; wear: Partial<Appearance> };
-export type Visit = { hour: number; place: Place; greeting: Line };
+export type Visit = {
+  activity?: "pottery";
+  hour: number;
+  place: Place;
+  greeting: Line;
+};
 export type Resident = {
   id: string;
   name: Line;
@@ -25,7 +31,11 @@ export type Village = {
   inventory: readonly Gift[];
 };
 export type GiftGiven = { type: "gift"; to: string; item: string; day: number };
-export type Save = { minutes: number; events: GiftGiven[] };
+export type Save = {
+  minutes: number;
+  events: GiftGiven[];
+  workshop?: Workshop;
+};
 export const startTime = 8 * 60;
 export const minutesPerDay = 1440;
 export function day(minutes: number) {
@@ -93,7 +103,11 @@ export function decodeStory(raw: string | null, village: Village): Save {
         });
       }
     }
-    return { minutes: data.minutes, events };
+    const save: Save = { minutes: data.minutes, events };
+    if ("workshop" in data) {
+      save.workshop = readWorkshop(data.workshop, day(data.minutes));
+    }
+    return save;
   } catch {
     return fresh;
   }

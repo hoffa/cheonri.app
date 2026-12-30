@@ -1,3 +1,6 @@
+import { words, bowlLabel } from "./content/kiln";
+import { day } from "./simulation/story";
+import { wheelUI } from "./wheel-ui";
 import type { languagePicker } from "./language";
 import type { Life } from "./simulation/life";
 import type { Direction } from "./walk";
@@ -25,6 +28,11 @@ export function storyUI(
   const responses = element("#responses", HTMLElement);
   const text = element("#line", HTMLElement);
   const name = element("#speaker", HTMLElement);
+  const journal = element("#journey", HTMLElement);
+  const wheel = wheelUI(life, element("#wheel", HTMLElement), () => {
+    save();
+    show();
+  });
   function action(label: string, onClick: () => void, style = "") {
     const button = document.createElement("button");
     button.textContent = label;
@@ -42,12 +50,54 @@ export function storyUI(
     name.textContent = current.person.name[lang];
     text.textContent = current.line[lang];
     responses.replaceChildren();
+    box.scrollTop = 0;
+    const label = bowlLabel(life.workshop)[lang];
+    if (life.session) {
+      text.textContent = words.lesson[lang];
+      wheel.start(lang);
+      action(
+        ui.goodbye,
+        () => {
+          close();
+        },
+        "leave",
+      );
+      return;
+    }
+    if (label) {
+      name.textContent += " · " + label;
+    }
+    if (current.line === words.finish || current.line === words.repeat) {
+      action(
+        words.keep[lang],
+        () => {
+          close();
+        },
+        "gift",
+      );
+    }
+
     if (current.reply) {
       action(ui.more, () => {
         life.ask();
         show();
       });
     } else {
+      for (const option of current.choices) {
+        action(
+          option.label[lang],
+          () => {
+            life.choose(option.command);
+            save();
+            if (!life.talking) {
+              close();
+              return;
+            }
+            show();
+          },
+          "chapter",
+        );
+      }
       current.person.topics.forEach((topic, index) => {
         action(topic.ask[lang], () => {
           life.ask(index);
@@ -70,7 +120,7 @@ export function storyUI(
     action(
       ui.goodbye,
       () => {
-        box.close();
+        close();
       },
       "leave",
     );
@@ -84,9 +134,17 @@ export function storyUI(
     life.talk(player);
     show();
   }
-  box.onclose = () => {
+  // Clear the paused simulation synchronously so a touch immediately after
+  // dismissal can start a new walk. The native close event arrives later.
+  function close() {
+    wheel.stop();
     life.end();
     clear();
+    box.close();
+  }
+  box.oncancel = (event) => {
+    event.preventDefault();
+    close();
   };
   prompt.onclick = begin;
   document.addEventListener("keydown", (event) => {
@@ -100,19 +158,42 @@ export function storyUI(
     }
   });
   let last = "";
-  function update() {
+  function update(yaw: number) {
     const lang = language.current;
     const actor = life.nearby(player);
-    const target = actor ?? life.actors[0];
+    const state = life.workshop;
+    const goal = life.actors.find((a) => a.person.id === life.destination);
+    const target = actor ?? goal;
+    let arrow = "";
+    if (goal && goal !== actor && (state.invited || state.made)) {
+      const angle =
+        Math.atan2(goal.pose.z - player.z, goal.pose.x - player.x) + yaw;
+      arrow = "→↘↓↙←↖↑↗".charAt((Math.round((angle * 4) / Math.PI) + 8) % 8);
+    }
     const minutes = Math.floor(life.minutes);
-    const id = [minutes, lang, actor?.person.id, target?.visit.hour].join("/");
+    const id = [
+      minutes,
+      lang,
+      actor?.person.id,
+      target?.visit.hour,
+      goal?.person.id,
+      arrow,
+      state.coins,
+      state.carried?.id,
+      state.carried?.glazed,
+      state.invited,
+      state.made,
+      state.displayed?.id,
+    ].join("/");
     if (id === last) {
       return;
     }
     last = id;
     const hh = String(Math.floor(minutes / 60) % 24).padStart(2, "0");
     const mm = String(minutes % 60).padStart(2, "0");
-    clock.textContent = hh + ":" + mm;
+    const today = String(day(minutes));
+    clock.textContent =
+      (lang === "en" ? "Day " + today : today + "일째") + " · " + hh + ":" + mm;
     if (target) {
       clock.textContent +=
         "  ·  " +
@@ -120,6 +201,15 @@ export function storyUI(
         "  ·  " +
         target.visit.place.name[lang];
     }
+    const parts = [bowlLabel(state)[lang]];
+    if (state.coins) {
+      parts.push(String(state.coins) + (lang === "en" ? " coins" : "문"));
+    }
+    if (arrow && goal) {
+      parts.push(arrow + " " + goal.person.name[lang]);
+    }
+    journal.textContent = parts.filter(Boolean).join("  ·  ");
+    journal.hidden = !journal.textContent;
     prompt.hidden = !actor;
     if (actor) {
       prompt.textContent =
@@ -127,5 +217,5 @@ export function storyUI(
       prompt.setAttribute("aria-label", prompt.textContent);
     }
   }
-  return update;
+  return { update, begin, show };
 }

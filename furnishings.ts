@@ -41,6 +41,68 @@ function onggi(m: Model, x: number, z: number, size: number, color: number) {
   );
 }
 const builders: Record<Fixture, Builder> = {
+  stand(m, x, z) {
+    for (const side of [-1, 1]) {
+      for (const end of [-1, 1]) {
+        m.add(x + side * 0.56, 0.29, z + end * 0.3, 0.11, 0.58, 0.11, 0x733021);
+      }
+    }
+    m.add(x, 0.49, z, 1.29, 0.14, 0.68, 0x692e20);
+    m.add(x, 0.59, z, 1.45, 0.1, 0.86, 0xb9522e);
+  },
+  kiln(m, x, z) {
+    // Earthen fire chamber, stoke hole, stacked billets and a low kick wheel.
+    const cx = x - 0.53;
+    m.add(cx, 0.13, z, 2.36, 0.26, 2.12, 0x796056);
+    m.add(cx, 0.69, z, 2.08, 1.02, 2.02, 0xb2623c);
+    m.add(cx, 1.3, z, 2.04, 0.58, 2.02, 0xce8052, lid);
+    m.add(cx, 1.63, z, 1.44, 0.15, 1.42, 0xad5837, lid);
+    m.add(cx, 1.94, z - 0.48, 0.52, 1.02, 0.5, 0x8e4a39);
+    m.add(cx, 2.42, z - 0.48, 0.62, 0.17, 0.59, 0x533741);
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 4; i++) {
+        m.add(
+          cx + side * 0.54,
+          0.33 + i * 0.23,
+          z + 1.025,
+          0.23,
+          0.21,
+          0.14,
+          i % 2 ? 0x81432f : 0x995035,
+        );
+      }
+    }
+    m.add(cx, 1.13, z + 1.03, 1.08, 0.19, 0.14, 0x593531);
+    m.add(cx, 0.63, z + 1.022, 0.86, 0.81, 0.04, 0x422530);
+    for (let i = -2; i <= 2; i++) {
+      const h = 0.57 - 0.14 * Math.abs(i);
+      m.add(cx + i * 0.154, 0.23 + h / 2, z + 1.06, 0.155, h, 0.04, 0xff6e27);
+      m.add(
+        cx + i * 0.154,
+        0.23 + h / 4,
+        z + 1.085,
+        0.155,
+        h / 2,
+        0.02,
+        0xffcf57,
+      );
+    }
+    for (let i = 0; i < 4; i++) {
+      m.add(
+        x + 1.16,
+        0.11 + i * 0.21,
+        z - 0.63,
+        1.01 - i * 0.1,
+        0.18,
+        0.59,
+        i % 2 ? 0x874024 : 0xab6232,
+      );
+    }
+    m.add(x + 1.2, 0.17, z + 0.52, 1.03, 0.18, 1.03, 0x6a371e, lid);
+    m.add(x + 1.2, 0.4, z + 0.52, 0.2, 0.41, 0.2, 0x553221);
+    m.add(x + 1.2, 0.64, z + 0.52, 0.96, 0.14, 0.96, 0xcf8848, lid);
+    m.add(x + 1.2, 0.72, z + 0.52, 0.64, 0.58, 0.64, 0xb46847, jarBody);
+  },
   lantern(m, x, z) {
     m.add(x, 0.92, z, 0.13, 1.84, 0.14, 0x683927);
     m.add(x, 0.2, z, 0.38, 0.4, 0.38, 0x867668);

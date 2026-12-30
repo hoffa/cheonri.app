@@ -1,3 +1,4 @@
+import { father } from "./father.ts";
 import { initialLook } from "../appearance.ts";
 import type { Gift, Place, Resident, Village } from "../simulation/story.ts";
 const home: Place = {
@@ -131,4 +132,7 @@ export const mother = {
     },
   },
 } satisfies Resident;
-export const village: Village = { residents: [mother], inventory: [pouch] };
+export const village: Village = {
+  residents: [mother, father],
+  inventory: [pouch],
+};

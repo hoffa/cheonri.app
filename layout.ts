@@ -108,6 +108,8 @@ export const trees = [
 ];
 
 const footprints = {
+  kiln: [3.6, 2.2],
+  stand: [1.45, 0.86],
   well: [1.98, 1.98],
   lantern: [0.4, 0.4],
   jangdokdae: [2.66, 1.6],
@@ -119,7 +121,11 @@ function fixture(kind: Fixture, x: number, z: number) {
   const [width, depth] = footprints[kind];
   return { kind, x, z, halfX: width / 2, halfZ: depth / 2 };
 }
+export const kiln = fixture("kiln", 10.25, -2.45);
+export const stand = fixture("stand", -1.6, -4.65);
 export const furnishings = [
+  kiln,
+  stand,
   fixture("jangdokdae", -5.57, -2.8),
   fixture("pyeongsang", 7.9, 3.56),
   fixture("pyeongsang", -7.2, 9.5),

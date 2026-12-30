@@ -17,6 +17,7 @@ export const ko: Messages = {
     give: "선물하기",
     goodbye: "다녀올게요",
     resolution: "픽셀 효과",
+    lantern: "손등불",
     music: "배경 음악",
     design: "노리개 문양",
     pets: "동물",

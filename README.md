@@ -95,3 +95,16 @@ Open [the story playground](https://cheonri.app/?playground) or append `?playgro
 2. Add the definition to `village.residents`. For a gift, add its unique item to `village.inventory` and define the response, wearable changes and memories on the resident. One ID represents one physical item.
 3. Test a simulated day with `node --test tests/life.test.ts`. Movement follows direct paths using the player's collision rules. Check every leg for obstacles before placing a stop. Characters resume at their scheduled stop on reload.
 4. Use the playground to check poses, translated lines, choices and the following morning. The simulation in `simulation/life.ts` runs without WebGL or browser storage. `simulation/story.ts` validates the clock and gift history saved under `cheonri.story.v1`. Ownership, affection and worn gifts are derived from that history.
+
+### Father's kiln
+
+Ask Mother about Father and follow the arrow east, or visit the kiln directly between 06:00 and 19:00. Tap once for each section as the marker crosses the green band. Red collapses the clay. You can retry for free. Leaving midway discards the attempt. Firing is immediate in this prototype.
+
+Carry one finished bowl at a time. Choose **Keep talking** to sell through Father or buy a two-coin jade glaze for a future gift. Mother displays one bowl permanently on the red table by the door. Visit Father at the kiln the next day to hear his reaction. **Sleep until morning** advances the clock in place.
+
+- **Mechanics** live in `simulation/pottery.ts`. The three signed deviations determine the quality and the profile of the displayed mesh. No storage, rendering or input code runs in the scoring rules.
+- **Ownership** lives in `simulation/workshop.ts`. A sale removes the carried item. Giving it transfers that same piece to the display. The optional workshop record lets previous saves load without migration. The wave of the wheel and the open conversation are transient.
+- **Story** lives in `simulation/kiln.ts` with text in `content/kiln.ts`. Derive choices from the current visit, day and inventory. The simulation checks the available choices again when a command arrives. Keep new dialogue out of the renderer.
+- **Testing** uses the same commands in the playground. Start lesson, Play pottery, Spawn bowl and After gift each reset sandbox story progress before preparing a checkpoint. Scheduled jumps preserve progress. The browser tests control time during the wheel challenge to keep tap timing independent of machine speed.
+
+The opening camera is rotated 15 degrees. Daylight follows the village clock and fades street lanterns in at dusk. The lamp button toggles a hand lantern independently and remembers the setting per sandbox. The light pools and glows share an instanced mesh. They do not cast shadows.

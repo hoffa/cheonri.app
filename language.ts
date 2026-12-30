@@ -66,6 +66,9 @@ export function languagePicker(selector: HTMLSelectElement) {
   };
   return {
     bind,
+    get current() {
+      return current;
+    },
     get messages(): Messages {
       return languages[current];
     },

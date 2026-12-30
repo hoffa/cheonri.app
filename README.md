@@ -82,3 +82,16 @@ Tap the music note to start **After the Rain**, an original plucked-string loop 
 Use the selector beside the music button to compare **Fine pixels** (default), **Classic pixels** and **Pixels off**. Fine renders 24 pixels per world metre, up from 18. Pixels off uses the viewport's CSS dimensions and disables nearest-neighbor canvas scaling. It can cost substantially more on large screens. The wardrobe uses a corresponding 240, 180 or 420 pixel square preview. The selector resets on reload.
 
 When a tree or building blocks the camera, it fades over 200 ms and returns over 320 ms. Each obstructing object can reverse its fade independently. Fully opaque trees return to the shared species batch.
+
+## Village life
+
+Start at home at 08:00. Tap **Talk · Mother** nearby or press **E**. Ask about your childhood bowl or Hanyang. The demo starts with one embroidered pouch. Give it away and look for it on Mother's skirt. She remembers the gift the next day. A day lasts six minutes of active play. The clock pauses during conversations and wardrobe edits and while the page is hidden.
+
+Open [the story playground](https://cheonri.app/?playground) or append `?playground` to a local game URL. Expand **Story playground** to jump to a scheduled visit, advance to the next morning or reset story progress. The playground prefixes the story and wardrobe save keys with `playground.`. Language preference is shared.
+
+### Adding a resident
+
+1. Define a resident in `content/` with a stable ID, appearance, name, topics and a schedule. Give each stop a place, facing angle in radians, greeting and starting hour. Start at midnight and list visits in ascending order. Write the English and Korean lines together. See `content/village.ts` for a working example.
+2. Add the definition to `village.residents`. For a gift, add its unique item to `village.inventory` and define the response, wearable changes and memories on the resident. One ID represents one physical item.
+3. Test a simulated day with `node --test tests/life.test.ts`. Movement follows direct paths using the player's collision rules. Check every leg for obstacles before placing a stop. Characters resume at their scheduled stop on reload.
+4. Use the playground to check poses, translated lines, choices and the following morning. The simulation in `simulation/life.ts` runs without WebGL or browser storage. `simulation/story.ts` validates the clock and gift history saved under `cheonri.story.v1`. Ownership, affection and worn gifts are derived from that history.

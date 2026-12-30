@@ -395,6 +395,15 @@ footer {
   box-shadow: 0 2px #664b37;
 }
 
+#responses button {
+  padding: 5px 9px;
+}
+
+#playground button {
+  display: block;
+  width: 100%;
+}
+
 #portrait button + button {
   left: auto;
   right: 5%;
@@ -671,5 +680,134 @@ html[lang="ko"] h2 {
 @media (width < 830px) {
   #hint {
     bottom: 68px;
+  }
+}
+
+#village-time,
+#talk,
+#playground {
+  position: fixed;
+  left: 16px;
+  font:
+    500 15px "Source Sans 3",
+    sans-serif;
+}
+
+#village-time {
+  top: 70px;
+  border-radius: 5px;
+  padding: 5px 10px;
+  background: #253831d9;
+  white-space: pre;
+}
+
+#talk {
+  bottom: max(12px, env(safe-area-inset-bottom));
+  background: #24634f;
+  border-color: #fff1c6;
+  color: #fff6db;
+  min-width: 124px;
+  box-shadow: 0 3px #14392e;
+}
+
+#talk::before {
+  content: "···";
+  background: #fff4cc;
+  color: #205443;
+  border-radius: 50%;
+  padding: 0 5px;
+  font-weight: bold;
+}
+
+#talk[hidden] {
+  display: none;
+}
+
+#conversation {
+  width: min(490px, 95vw);
+  margin: auto auto 4dvh;
+  padding: 18px;
+}
+
+#conversation::backdrop {
+  background: #261a111f;
+}
+
+#speaker {
+  background: #286354;
+  color: #fff7d7;
+  padding: 4px 14px;
+  border-radius: 5px;
+}
+
+#line {
+  margin: 15px 0;
+  font-size: 18px;
+  line-height: 1.32;
+  outline: none;
+}
+
+#responses {
+  display: grid;
+  gap: 5px;
+}
+
+#responses .gift {
+  background: #ffe2ab;
+  border-color: #bd743d;
+}
+
+#responses .leave {
+  color: #215141;
+  border-color: transparent;
+  background: transparent;
+}
+
+#playground {
+  top: 110px;
+  pointer-events: auto;
+  color: #392514;
+  background: #fff2d6;
+  padding: 8px;
+  max-width: 180px;
+  max-height: 55dvh;
+  overflow: auto;
+}
+
+@media (width<=440px) {
+  #talk,
+  #village-time {
+    left: 8px;
+    font-size: 14px;
+  }
+
+  #talk {
+    min-width: 100px;
+  }
+
+  #conversation {
+    padding: 12px;
+    margin-bottom: 2dvh;
+  }
+
+  #line {
+    font-size: 16px;
+  }
+}
+
+body:has(#conversation[open])
+  :is(nav, h1, #talk, #village-time, #resolution, #music, #hint, #playground) {
+  visibility: hidden;
+}
+
+@media (height < 630px) {
+  #conversation {
+    max-height: 56dvh;
+    margin-bottom: 1dvh;
+  }
+
+  #responses button {
+    min-height: 36px;
+    font-size: 14px;
   }
 }

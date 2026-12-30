@@ -5,14 +5,14 @@ export const followDistance = 2;
 
 // Follow a short history of positions that the player actually reached.
 // Sampling by distance bounds storage even with very slow touch drags.
-export function companionTrail() {
+export function companionTrail(origin: Direction = { x: 0, z: 0 }) {
   const follower = {
-    x: -followDistance * Math.cos(0.27),
-    z: followDistance * Math.sin(0.27),
+    x: origin.x - followDistance * Math.cos(0.27),
+    z: origin.z + followDistance * Math.sin(0.27),
     facing: 0.41,
     distance: 0,
   };
-  let last = { x: 0, z: 0 };
+  let last = { x: origin.x, z: origin.z };
   const path: Direction[] = [last];
   let pending = followDistance;
   function follow(player: Direction, dt: number) {

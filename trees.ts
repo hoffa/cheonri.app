@@ -98,7 +98,13 @@ export function grove(group: T.Group, solid: T.Material, cutaway: T.Material) {
           pose.updateMatrix();
           const bounds = box.clone().applyMatrix4(pose.matrix);
           bounds.min.y = 1.56 * t.scale;
-          return { matrix: pose.matrix, bounds, fade: false };
+          return {
+            matrix: pose.matrix,
+            bounds,
+            trunkAndCrown: box.clone().applyMatrix4(pose.matrix),
+            fade: false,
+            visible: false,
+          };
         });
       const batches = [solid, cutaway].map((material) => {
         const mesh = new T.InstancedMesh(geometry, material, placements.length);
@@ -122,13 +128,18 @@ export function grove(group: T.Group, solid: T.Material, cutaway: T.Material) {
       entry.geometry = geometry;
     }
   }
-  function reveal(ray: T.Ray) {
+  function reveal(ray: T.Ray, frustum: T.Frustum) {
     for (const entry of entries) {
       const { placements, batches } = entry;
       let changed = entry.first;
       entry.first = false;
       for (const tree of placements) {
-        const fade = ray.intersectsBox(tree.bounds);
+        const visible = frustum.intersectsBox(tree.trunkAndCrown);
+        if (visible !== tree.visible) {
+          tree.visible = visible;
+          changed = true;
+        }
+        const fade = visible && ray.intersectsBox(tree.bounds);
         if (tree.fade !== fade) {
           tree.fade = fade;
           changed = true;
@@ -139,8 +150,8 @@ export function grove(group: T.Group, solid: T.Material, cutaway: T.Material) {
       }
       for (const [i, batch] of batches.entries()) {
         let count = 0;
-        for (const { matrix, fade } of placements) {
-          if (fade === (i === 1)) {
+        for (const { matrix, fade, visible } of placements) {
+          if (visible && fade === (i === 1)) {
             batch.setMatrixAt(count++, matrix);
           }
         }

@@ -1,8 +1,8 @@
 import * as T from "three";
 import { Model } from "./model.ts";
-import { furnishings, type Fixture } from "./layout.ts";
+import { type furnishings, type Fixture } from "./layout.ts";
 
-// One local building block per fixture. Bake all placements into one draw.
+// One local building block per fixture. Bake nearby placements into one draw.
 type Builder = (model: Model, x: number, z: number) => void;
 const jarBody = new T.LatheGeometry(
   [
@@ -41,6 +41,39 @@ function onggi(m: Model, x: number, z: number, size: number, color: number) {
   );
 }
 const builders: Record<Fixture, Builder> = {
+  lantern(m, x, z) {
+    m.add(x, 0.92, z, 0.13, 1.84, 0.14, 0x683927);
+    m.add(x, 0.2, z, 0.38, 0.4, 0.38, 0x867668);
+    m.add(x, 1.59, z, 0.4, 0.59, 0.4, 0xffca6b);
+    for (const s of [-1, 1]) {
+      m.add(x, 1.59 + s * 0.29, z, 0.48, 0.09, 0.48, 0x9b3529);
+      m.add(x + s * 0.195, 1.59, z, 0.04, 0.56, 0.417, 0x873929);
+    }
+    m.add(x, 1.995, z, 0.74, 0.21, 0.74, 0x343749, lid);
+  },
+  well(m, x, z) {
+    m.add(x, 0.45, z, 1.6, 0.12, 1.6, 0x255659, lid);
+    for (let j = 0; j < 3; j++) {
+      for (let i = 0; i < 12; i++) {
+        const a = ((i + 0.5 * j) * Math.PI) / 6;
+        m.add(
+          x + 0.81 * Math.cos(a),
+          0.135 + j * 0.27,
+          z + 0.81 * Math.sin(a),
+          0.446,
+          0.262,
+          0.419,
+          (i + j) % 3 ? 0x8e8573 : 0xb6aa8c,
+        );
+      }
+    }
+    for (const side of [-1, 1]) {
+      m.add(x + side * 0.88, 1.37, z, 0.14, 1.56, 0.15, 0x64422b);
+    }
+    m.add(x, 2.03, z, 2.14, 0.13, 0.15, 0x87522d);
+    m.add(x, 1.63, z, 0.04, 0.78, 0.04, 0xd6ac72);
+    m.add(x, 1.16, z, 0.45, 0.42, 0.45, 0xb67943, lid);
+  },
   jangdokdae(m, x, z) {
     m.add(x, 0.1, z, 2.66, 0.2, 1.6, 0x94867a);
     onggi(m, x - 0.78, z - 0.27, 1.12, 0x703729);
@@ -115,9 +148,9 @@ const builders: Record<Fixture, Builder> = {
     }
   },
 };
-export function fixtureGeometry() {
+export function fixtureGeometry(placements: typeof furnishings) {
   const model = new Model();
-  for (const { kind, x, z } of furnishings) {
+  for (const { kind, x, z } of placements) {
     builders[kind](model, x, z);
   }
   return model.finish();

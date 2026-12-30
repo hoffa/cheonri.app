@@ -1,3 +1,5 @@
+import { breeze } from "../breeze.ts";
+import { seasons } from "../seasons.ts";
 import { petModel } from "../pet.ts";
 import { pets } from "../appearance.ts";
 import { fixtureGeometry } from "../furnishings.ts";
@@ -137,7 +139,7 @@ await test("tree species produce finite colored geometry and trunks block moveme
 });
 
 await test("courtyard props share one finite mesh and block walking at their footprints", () => {
-  const geometry = fixtureGeometry();
+  const geometry = fixtureGeometry(furnishings);
   const positions = geometry.getAttribute("position");
   assert.ok(positions.array.every(Number.isFinite));
   assert.equal(positions.count, geometry.getAttribute("color").count);
@@ -159,5 +161,32 @@ await test("all companions share the same trail and keep finite walk and preview
     assert.equal(model.mesh.rotation.y, follower.facing);
     assert.ok(model.mesh.instanceMatrix.array.every(Number.isFinite));
     model.dispose();
+  }
+});
+
+await test("the entire village lane stays open to player and companion in both directions", () => {
+  for (const x of [-1, 1]) {
+    const p = createWalker();
+    const { follow, follower } = companionTrail();
+    for (let i = 0; i < 370; i++) {
+      walk(p, { x, z: 0 }, 1 / 30, 0, obstacles);
+      follow(p, 1 / 30);
+    }
+    assert.ok(x * p.x > 43);
+    assert.ok(x * follower.x > 40);
+  }
+});
+await test("the same seasonal particle batch updates without overflowing", () => {
+  const effect = breeze();
+  for (const season of seasons) {
+    effect.change(season, 0);
+    const start = effect.mesh.instanceMatrix.array.slice();
+    effect.update(0.1);
+    assert.ok(
+      effect.mesh.count > 0 &&
+        effect.mesh.count <= effect.mesh.instanceMatrix.count,
+    );
+    assert.ok(effect.mesh.instanceMatrix.array.every(Number.isFinite));
+    assert.notDeepEqual(start, effect.mesh.instanceMatrix.array);
   }
 });

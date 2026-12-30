@@ -25,7 +25,25 @@ export const styles = ["bun", "twin", "short", "sangtu"] as const;
 export const pins = ["blossom", "gold", "none"] as const;
 export const hats = ["none", "gat", "satgat"] as const;
 export const ornaments = ["none", "norigae", "pouch", "jangdo"] as const;
+export const eyes = ["round", "almond", "happy"] as const;
+export const brows = ["natural", "straight", "arched"] as const;
+export const cheeks = {
+  bare: null,
+  peach: 0xfe7f7c,
+  rose: 0xe95163,
+  yeonji: 0xb8202f,
+};
+export const lips = {
+  bare: null,
+  coral: 0xeb6550,
+  crimson: 0xc8253c,
+  plum: 0x822646,
+};
 export type Appearance = {
+  eyes: (typeof eyes)[number];
+  brows: (typeof brows)[number];
+  cheeks: keyof typeof cheeks;
+  lips: keyof typeof lips;
   cut: (typeof cuts)[number];
   jacket: Dye;
   skirt: Dye;
@@ -41,6 +59,10 @@ export type Appearance = {
 };
 
 export const initialLook: Appearance = {
+  eyes: "round",
+  brows: "natural",
+  cheeks: "peach",
+  lips: "bare",
   jacket: "jade",
   cut: "skirt",
   skirt: "berry",
@@ -82,6 +104,10 @@ export function decodeLook(raw: string | null): Appearance {
           look.skirt = data.bottom;
         }
       }
+      restore("eyes", eyes);
+      restore("brows", brows);
+      restore("cheeks", Object.keys(cheeks) as Appearance["cheeks"][]);
+      restore("lips", Object.keys(lips) as Appearance["lips"][]);
       restore("cut", cuts);
       restore("jacket", Object.keys(dyes) as (keyof typeof dyes)[]);
       restore("skirt", Object.keys(dyes) as (keyof typeof dyes)[]);

@@ -153,6 +153,11 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   await choose("Twin buns");
   await choose("Amber");
   await choose("Gold");
+  await choose("Face");
+  await choose("Smiling");
+  await choose("Arched");
+  await choose("Yeonji");
+  await choose("Coral");
   await choose("Items");
   await choose("Gat");
   await choose("Norigae");
@@ -188,6 +193,11 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   await expect(button("Skirt · Plum")).toHaveAttribute("aria-pressed", "true");
   await choose("Pants · Baji");
   await expect(button("Pants · Ink")).toHaveAttribute("aria-pressed", "true");
+  await choose("Items");
+  await choose("Face");
+  for (const name of ["Smiling", "Arched", "Yeonji", "Coral"]) {
+    await expect(button(name)).toHaveAttribute("aria-pressed", "true");
+  }
   await choose("Items");
   await expect(button("Gat")).toHaveAttribute("aria-pressed", "true");
   await expect(button("Norigae")).toHaveAttribute("aria-pressed", "true");

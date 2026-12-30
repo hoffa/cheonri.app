@@ -51,6 +51,9 @@ for (const cut of ["skirt", "pants"] as const) {
               const look = {
                 ...initialLook,
                 cut,
+                brows: "arched" as const,
+                lips: "crimson" as const,
+                cheeks: "yeonji" as const,
                 jacketPattern: pattern,
                 skirtPattern: pattern,
                 pantsPattern: pattern,

@@ -49,6 +49,8 @@ CI requires the comparison to run. Differences are informational. Each merge bec
 
 Open **Wardrobe** to try on a hanbok, mix pieces, change hair, skin tone or hair pin, and rotate the preview. **Save look** applies your choices to the courtyard and remembers them in this browser. Cancel or Escape discards the draft. If storage is unavailable the look lasts until reload.
 
+**Face** zooms the portrait for choosing eyes, brows, cheek rouge and lip color. Choose Bare for each cosmetic to remove it. Yeonji-inspired cheek dots are a decorative option.
+
 Choose a jacket (jeogori) and either a skirt (chima) or pants (baji). Each piece remembers its own dye and pattern. For a humble everyday look, choose **Undyed hemp** and **Plain** on both pieces. Try **Plum**, **Brocade** or the multicolored **Saekdong** bands for a decorated look. Patterns are stylized for the pixel scale.
 
 `appearance.ts` holds stable item IDs. Add dyes there and define new motifs in `fabric.ts`. The editor swatches and 3D fabric share a 16-pixel repeat. The editor accepts an initial look and preview, save and lifecycle callbacks. Only selected IDs go into `cheonri.appearance.v1`. Older combined bottom IDs are read as a cut and dye. Missing or retired IDs fall back individually.

@@ -98,6 +98,10 @@ export function walkingScene(canvas: HTMLCanvasElement, look: Appearance) {
   const portrait = new T.OrthographicCamera(-1.6, 1.6, 1.68, -1.52, 0.1, 20);
   portrait.position.set(0, 3.55, 8);
   portrait.lookAt(0, 1.14, 0);
+  const closeCamera = portrait.clone();
+  closeCamera.position.y += 0.53;
+  closeCamera.zoom = 1.94;
+  closeCamera.updateProjectionMatrix();
   let wearing = look;
   function dress(next: Appearance) {
     if (wearing === next) {
@@ -108,7 +112,7 @@ export function walkingScene(canvas: HTMLCanvasElement, look: Appearance) {
     model.dispose();
     model = walker(next);
   }
-  function preview(next: Appearance, angle: number) {
+  function preview(next: Appearance, angle: number, closeUp: boolean) {
     dress(next);
     model.body.position.y = 0;
     model.body.scale.y = 1;
@@ -120,7 +124,7 @@ export function walkingScene(canvas: HTMLCanvasElement, look: Appearance) {
     if (canvas.width !== 180 || canvas.height !== 180) {
       renderer.setSize(180, 180, false);
     }
-    renderer.render(studio, portrait);
+    renderer.render(studio, closeUp ? closeCamera : portrait);
   }
   function restore(next: Appearance) {
     dress(next);

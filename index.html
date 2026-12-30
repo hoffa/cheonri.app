@@ -53,10 +53,25 @@
               data-text="character"
             ></button>
             <button
+              aria-controls="face"
+              aria-pressed="false"
+              data-text="face"
+            ></button>
+            <button
               aria-controls="items"
               aria-pressed="false"
               data-text="items"
             ></button>
+          </div>
+          <div id="face" hidden>
+            <h3 data-text="eyes"></h3>
+            <div id="eyes" class="options"></div>
+            <h3 data-text="brows"></h3>
+            <div id="brows" class="options"></div>
+            <h3 data-text="cheeks"></h3>
+            <div id="cheeks" class="options"></div>
+            <h3 data-text="lips"></h3>
+            <div id="lips" class="options"></div>
           </div>
           <div id="items" hidden>
             <h3 data-text="headwear"></h3>

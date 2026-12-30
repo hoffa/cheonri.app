@@ -534,3 +534,22 @@ html[lang="ko"] h2 {
     display: none;
   }
 }
+
+#portrait.close-up::before {
+  display: none;
+}
+
+@media (width <= 740px) {
+  .tabs button {
+    font-size: 14px;
+  }
+
+  #face .options button {
+    gap: 2px;
+  }
+
+  #face i {
+    width: 12px;
+    height: 12px;
+  }
+}

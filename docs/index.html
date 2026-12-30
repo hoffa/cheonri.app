@@ -5,62 +5,87 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Cheonri · 천리</title>
     <link rel="icon" type="image/svg+xml" href="./seal.svg" />
-    <script type="module" crossorigin src="./assets/index-D5n5TLeq.js"></script>
+    <script type="module" crossorigin src="./assets/index-uQc1-gNg.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/three-f-dFCmmJ.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-DVL8FDVu.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-BJRbcXRK.css">
   </head>
   <body>
-    <canvas aria-label="Cheonri walking test" aria-describedby="hint"></canvas>
-    <h1><span lang="ko">천리</span> Cheonri</h1>
+    <canvas data-label="walk" aria-describedby="hint"></canvas>
+    <h1>
+      <span lang="ko" aria-hidden="true">천리</span> <b data-text="brand"></b>
+    </h1>
     <p id="hint">
-      <span>WASD or arrows to walk · Drag to rotate</span
-      ><span>One finger to walk · Two to rotate</span>
+      <span data-text="desktop"></span><span data-text="touch"></span>
     </p>
-    <button id="edit">
-      <svg
-        width="22"
-        height="22"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-        stroke-width="1.7"
-        stroke-linejoin="round"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path d="M9 5a3 3 0 1 1 3 3v2L2 17v2h20v-2L12 10" /></svg
-      >Wardrobe
-    </button>
-    <output hidden id="notice"
-      >Storage unavailable. This look lasts until reload.</output
-    >
+    <nav>
+      <select id="language" data-label="language"></select>
+      <button id="edit">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linejoin="round"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path d="M9 5a3 3 0 1 1 3 3v2L2 17v2h20v-2L12 10" /></svg
+        ><span data-text="wardrobe"></span>
+      </button>
+    </nav>
+    <output hidden id="notice" data-text="notice"></output>
     <dialog aria-labelledby="ward-title">
       <div class="room">
         <div id="portrait">
-          <button value="-1" aria-label="Turn left">‹</button>
-          <button value="1" aria-label="Turn right">›</button>
+          <button value="-1" data-label="left">‹</button>
+          <button value="1" data-label="right">›</button>
         </div>
         <section>
-          <h2 id="ward-title">Wardrobe</h2>
+          <h2 id="ward-title" data-text="wardrobe"></h2>
           <div class="tabs">
-            <button aria-controls="clothes" aria-pressed="true">Hanbok</button>
-            <button aria-controls="features" aria-pressed="false">
-              Character
-            </button>
-            <button aria-controls="items" aria-pressed="false">Items</button>
+            <button
+              aria-controls="clothes"
+              aria-pressed="true"
+              data-text="hanbok"
+            ></button>
+            <button
+              aria-controls="features"
+              aria-pressed="false"
+              data-text="character"
+            ></button>
+            <button
+              aria-controls="face"
+              aria-pressed="false"
+              data-text="face"
+            ></button>
+            <button
+              aria-controls="items"
+              aria-pressed="false"
+              data-text="items"
+            ></button>
+          </div>
+          <div id="face" hidden>
+            <h3 data-text="eyes"></h3>
+            <div id="eyes" class="options"></div>
+            <h3 data-text="brows"></h3>
+            <div id="brows" class="options"></div>
+            <h3 data-text="cheeks"></h3>
+            <div id="cheeks" class="options"></div>
+            <h3 data-text="lips"></h3>
+            <div id="lips" class="options"></div>
           </div>
           <div id="items" hidden>
-            <h3>Headwear</h3>
+            <h3 data-text="headwear"></h3>
             <div id="hat" class="options"></div>
-            <h3>Waist accessory</h3>
+            <h3 data-text="accessory"></h3>
             <div id="ornament" class="options"></div>
           </div>
           <div id="clothes">
-            <h3>
-              Jacket <small>Jeogori</small> <span id="jacket-name"></span>
-            </h3>
+            <h3><b data-text="top"></b> <span id="jacket-name"></span></h3>
             <div id="jacket" class="options dyes"></div>
             <div id="jacketPattern" class="options motifs"></div>
-            <h3>Lower garment <span id="bottom-name"></span></h3>
+            <h3><b data-text="bottom"></b> <span id="bottom-name"></span></h3>
             <div id="cut" class="options"></div>
             <div id="skirt-panel">
               <div id="skirt" class="options dyes"></div>
@@ -72,16 +97,16 @@
             </div>
           </div>
           <div id="features" hidden>
-            <h3>Hair</h3>
+            <h3 data-text="hair"></h3>
             <div id="hair" class="options"></div>
-            <h3>Skin tone</h3>
+            <h3 data-text="tone"></h3>
             <div id="skin" class="options"></div>
-            <h3>Hair pin</h3>
+            <h3 data-text="pin"></h3>
             <div id="pin" class="options"></div>
           </div>
           <footer>
-            <button id="cancel">Cancel</button
-            ><button id="apply">Save look</button>
+            <button id="cancel" data-text="cancel"></button
+            ><button id="apply" data-text="save"></button>
           </footer>
         </section>
       </div>

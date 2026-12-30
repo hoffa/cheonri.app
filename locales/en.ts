@@ -2,6 +2,11 @@ import type { Appearance, Dye, Pattern } from "../appearance.ts";
 export const en = {
   language: "English",
   ui: {
+    face: "Face",
+    eyes: "Eyes",
+    brows: "Eyebrows",
+    cheeks: "Cheek rouge",
+    lips: "Lip rouge",
     language: "Language",
     title: "Cheonri · 천리",
     brand: "Cheonri",
@@ -26,6 +31,10 @@ export const en = {
     cancel: "Cancel",
     save: "Save look",
   },
+  eyes: { round: "Round", almond: "Almond", happy: "Smiling" },
+  brows: { natural: "Natural", straight: "Straight", arched: "Arched" },
+  cheeks: { bare: "Bare", peach: "Peach", rose: "Rose", yeonji: "Yeonji" },
+  lips: { bare: "Bare", coral: "Coral", crimson: "Red", plum: "Plum" },
   parts: { jacket: "Jacket", skirt: "Skirt", pants: "Pants" },
   dyes: {
     jade: "Jade",
@@ -71,7 +80,16 @@ export const en = {
     },
   },
 };
-type Option = "cut" | "skin" | "hair" | "pin" | "hat";
+type Option =
+  | "eyes"
+  | "brows"
+  | "cheeks"
+  | "lips"
+  | "cut"
+  | "skin"
+  | "hair"
+  | "pin"
+  | "hat";
 export type Messages = Pick<typeof en, "language" | "ui" | "parts"> & {
   dyes: Record<Dye, string>;
   patterns: Record<Pattern, string>;

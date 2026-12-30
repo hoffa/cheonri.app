@@ -3,6 +3,11 @@ import type { Messages } from "./en.ts";
 export const ko: Messages = {
   language: "한국어",
   ui: {
+    face: "얼굴",
+    eyes: "눈매",
+    brows: "눈썹",
+    cheeks: "볼 연지",
+    lips: "입술 연지",
     language: "언어",
     title: "천리 · Cheonri",
     brand: "천리",
@@ -27,6 +32,10 @@ export const ko: Messages = {
     cancel: "취소",
     save: "저장하기",
   },
+  eyes: { round: "둥근 눈", almond: "긴 눈", happy: "웃는 눈" },
+  brows: { natural: "자연스럽게", straight: "일자", arched: "초승달" },
+  cheeks: { bare: "없음", peach: "복숭아", rose: "장미", yeonji: "연지" },
+  lips: { bare: "없음", coral: "산호색", crimson: "다홍색", plum: "자두색" },
   parts: { jacket: "저고리", skirt: "치마", pants: "바지" },
   dyes: {
     jade: "비취색",

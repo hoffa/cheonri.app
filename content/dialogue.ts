@@ -1,4 +1,5 @@
 import { stock } from "../simulation/actions.ts";
+import { fishGifts, fishToday, fisherStory } from "./fisherman.ts";
 import type { Condition, Dialogue, Route } from "../simulation/actions.ts";
 import { glazeCost } from "../simulation/inventory.ts";
 import { words } from "./kiln.ts";
@@ -27,22 +28,33 @@ const second: Dialogue = {
   ],
 };
 const supper: Dialogue = {
-  greetings: [{ line: lines.rice }],
+  greetings: [
+    {
+      when: fishToday,
+      line: {
+        en: "The fish is ready. Your father says the radish soaked up the best of the broth.",
+        ko: "생선조림 다 됐다. 네 아버지는 국물이 쏙 밴 무가 제일 맛있으시대.",
+      },
+    },
+    { line: lines.rice },
+  ],
   choices: [
     { command: "pass", when: tea, label: lines.pour, next: second },
     { command: "pass", when: { not: tea }, label: lines.pass, next: second },
   ],
 };
 const canDine: Condition = {
-  all: [{ not: ate }, { any: [evening, "made", sweet] }],
+  all: [{ not: ate }, { any: [evening, "made", sweet, fishToday] }],
 };
 export const dialogues = {
+  fisherman: fisherStory,
   mother: {
     greetings: [
       { when: { memory: "gift", when: "yesterday" }, line: lines.morning },
       { when: "displayed", line: words.memory },
     ],
     choices: [
+      ...fishGifts,
       {
         command: "invite",
         when: { not: "made" },
@@ -139,7 +151,18 @@ export const dialogues = {
 
 export const routes: Route[] = [
   { when: { all: [ate, { not: "carrying" }] }, to: "father" },
-  { when: { any: [{ has: "yakgwa" }, { has: "tea" }, sweet] }, to: "mother" },
+  {
+    when: {
+      any: [
+        { has: "yakgwa" },
+        { has: "tea" },
+        sweet,
+        fishToday,
+        ...fishGifts.map((g) => g.when),
+      ],
+    },
+    to: "mother",
+  },
   {
     when: { any: ["carrying", { all: [{ coins: 1 }, { not: ate }] }] },
     to: "merchant",

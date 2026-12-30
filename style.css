@@ -643,6 +643,12 @@ html[lang="ko"] h2 {
   flex-direction: column;
 }
 
+#resolution {
+  position: fixed;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  right: 62px;
+}
+
 #music {
   position: fixed;
   bottom: max(12px, env(safe-area-inset-bottom));
@@ -662,7 +668,7 @@ html[lang="ko"] h2 {
   display: none;
 }
 
-@media (width < 540px) {
+@media (width < 830px) {
   #hint {
     bottom: 68px;
   }

@@ -10,7 +10,9 @@ export const ko: Messages = {
     butterfly: "나비",
     gourd: "호리병",
   },
+  resolutions: { classic: "기본 픽셀", fine: "고운 픽셀", native: "픽셀 끄기" },
   ui: {
+    resolution: "픽셀 효과",
     music: "배경 음악",
     design: "노리개 문양",
     pets: "동물",

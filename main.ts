@@ -3,7 +3,7 @@ import { seasons } from "./seasons";
 import { languagePicker } from "./language";
 import { companionTrail } from "./companion";
 import { controls } from "./input";
-import { walkingScene } from "./scene";
+import { walkingScene, resolutions } from "./scene";
 import { createWalker, walk } from "./walk";
 import { obstacles } from "./layout";
 import { frameClock, fixedRate } from "./clock";
@@ -41,26 +41,43 @@ const input = controls(
 );
 const scene = walkingScene(canvas, look);
 // Demo control only. A calendar can drive the same scene API later.
-const picker = document.querySelector<HTMLSelectElement>("#season");
-if (!picker) {
-  throw new Error("Missing season picker");
-}
-for (const season of seasons) {
-  const option = new Option("", season);
-  picker.add(option);
-  language.bind((t) => {
-    option.text = t.seasons[season];
-  });
-}
-picker.onchange = () => {
-  const season = seasons[picker.selectedIndex];
-  if (season) {
-    scene.setSeason(season);
+function demoPicker<T extends string>(
+  id: string,
+  values: readonly T[],
+  initial: T,
+  labels: (t: typeof language.messages) => Record<T, string>,
+  apply: (value: T) => void,
+) {
+  const picker = document.querySelector<HTMLSelectElement>(id);
+  if (!picker) {
+    throw new Error("Missing demo control " + id);
   }
-  picker.blur();
-};
-const ambient = fixedRate(10, scene.updateAmbient);
+  for (const value of values) {
+    const option = new Option("", value);
+    picker.add(option);
+    language.bind((t) => {
+      option.text = labels(t)[value];
+    });
+  }
+  picker.value = initial;
+  picker.onchange = () => {
+    const value = values[picker.selectedIndex];
+    if (value) {
+      apply(value);
+    }
+    picker.blur();
+  };
+}
+demoPicker("#season", seasons, "spring", (t) => t.seasons, scene.setSeason);
+demoPicker(
+  "#resolution",
+  resolutions,
+  "fine",
+  (t) => t.resolutions,
+  scene.setResolution,
+);
 
+const ambient = fixedRate(10, scene.updateAmbient);
 let clock = frameClock();
 let time = 0;
 let lastYaw = 0;
@@ -81,7 +98,7 @@ function frame(now: number) {
   companion.follow(player, dt);
   ambient(dt);
   time += dt;
-  scene.draw(player, moving, yaw, time, companion.follower);
+  scene.draw(player, moving, yaw, time, dt, companion.follower);
 }
 function resume() {
   cancelAnimationFrame(request);

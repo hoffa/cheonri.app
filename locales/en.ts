@@ -19,7 +19,13 @@ export const en = {
     butterfly: "Butterfly",
     gourd: "Gourd",
   },
+  resolutions: {
+    classic: "Classic pixels",
+    fine: "Fine pixels",
+    native: "Pixels off",
+  },
   ui: {
+    resolution: "Pixelation",
     music: "Music",
     design: "Norigae design",
     pets: "Pets",
@@ -131,6 +137,7 @@ type Option =
   | "hat";
 export type Messages = Pick<typeof en, "language" | "ui" | "parts"> & {
   seasons: Record<Season, string>;
+  resolutions: Record<keyof typeof en.resolutions, string>;
   dyes: Record<Dye, string>;
   patterns: Record<Pattern, string>;
   ornament: Record<

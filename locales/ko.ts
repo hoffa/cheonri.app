@@ -11,6 +11,7 @@ export const ko: Messages = {
     gourd: "호리병",
   },
   ui: {
+    music: "배경 음악",
     design: "노리개 문양",
     pets: "동물",
     companion: "함께 걸을 친구",

@@ -642,3 +642,28 @@ html[lang="ko"] h2 {
 #pet {
   flex-direction: column;
 }
+
+#music {
+  position: fixed;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  right: 12px;
+  width: 42px;
+  color: #593b28;
+  border-color: #583b29;
+  box-shadow: 0 2px #583b29;
+}
+
+#music[aria-pressed="true"] {
+  background: #286354;
+  color: #fff8df;
+}
+
+#music[aria-pressed="true"] .mute {
+  display: none;
+}
+
+@media (width < 540px) {
+  #hint {
+    bottom: 68px;
+  }
+}

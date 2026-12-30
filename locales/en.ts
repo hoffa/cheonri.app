@@ -20,6 +20,7 @@ export const en = {
     gourd: "Gourd",
   },
   ui: {
+    music: "Music",
     design: "Norigae design",
     pets: "Pets",
     companion: "Walking companion",

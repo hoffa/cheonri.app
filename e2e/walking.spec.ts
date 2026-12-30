@@ -362,3 +362,27 @@ test("winter caps cover hair ornaments until the player selects a pin", async ({
   await choose("Character");
   await expect(button("Daenggi")).toHaveAttribute("aria-pressed", "true");
 });
+test("courtyard music is opt-in, plays and pauses on both control schemes", async ({
+  page,
+  hasTouch,
+}) => {
+  await page.goto("/");
+  const button = page.getByRole("button", { name: "Music" });
+  const audio = page.locator("audio");
+  await expect(audio).not.toHaveAttribute("src", /.+/);
+  const toggle = async () => {
+    if (hasTouch) {
+      await button.tap();
+    } else {
+      await button.click();
+    }
+  };
+  await toggle();
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await expect
+    .poll(() => audio.evaluate((node: HTMLAudioElement) => node.currentTime))
+    .toBeGreaterThan(0);
+  await toggle();
+  await expect(audio).toHaveJSProperty("paused", true);
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+});

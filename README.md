@@ -72,3 +72,7 @@ To add a language, copy `locales/ko.ts`, translate its messages and register the
 Use the demo season picker to switch scenery without resetting the walk. Spring returns on reload. A future calendar can call `scene.setSeason` directly. The field and courtyard textures and shared tree geometry change only when the season changes. The pond blooms in summer and freezes in winter. Its walking boundary stays the same.
 
 Place a jangdokdae (장독대), pyeongsang (평상) or tiled wall in `layout.ts`. Each placement supplies a collision footprint and a ground shadow. The builders in `furnishings.ts` combine nearby placements into static meshes. Walk west along the lantern road to the market and east to the pavilion. The buildings and props are scenery for now. Seasonal petals, leaves, butterflies and snow share one instanced draw at the 10 Hz ambient rate.
+
+## Music
+
+Tap the music note to start **After the Rain**, an original plucked-string loop inspired by gayageum playing. This is a synthesized piece. Playback pauses in hidden tabs and the audio downloads only after you enable it. To edit the melody or timbre, change `music/render.mjs` and run `node music/render.mjs` with FFmpeg installed. The committed MP3 keeps synthesis out of the browser and FFmpeg out of routine builds.

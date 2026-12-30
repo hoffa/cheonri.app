@@ -10,14 +10,14 @@ export function spend(bag: Inventory, amount: number) {
   return true;
 }
 export function buy(bag: Inventory, item: Good) {
-  if (bag.goods[item] || !spend(bag, products[item].price)) {
+  if (bag.goods[item] === true || !spend(bag, products[item].price)) {
     return false;
   }
   bag.goods[item] = true;
   return true;
 }
 export function consume(bag: Inventory, item: Good) {
-  if (!bag.goods[item]) {
+  if (bag.goods[item] !== true) {
     return false;
   }
   bag.goods[item] = false;
@@ -48,7 +48,7 @@ function validMark(value: unknown): value is number {
 }
 function readBowl(value: unknown): Bowl | undefined {
   if (
-    !value ||
+    value === null ||
     typeof value !== "object" ||
     !("id" in value) ||
     typeof value.id !== "number" ||
@@ -62,7 +62,8 @@ function readBowl(value: unknown): Bowl | undefined {
   ) {
     return;
   }
-  const [a, b, c] = value.profile as unknown[];
+  const profile: unknown[] = value.profile;
+  const [a, b, c] = profile;
   if (validMark(a) && validMark(b) && validMark(c)) {
     return { id: value.id, profile: [a, b, c], glazed: value.glazed };
   }
@@ -70,11 +71,15 @@ function readBowl(value: unknown): Bowl | undefined {
 }
 export function readInventory(value: unknown, today: number): Inventory {
   const result = emptyInventory();
-  if (!value || typeof value !== "object") {
+  if (value === null || typeof value !== "object") {
     return result;
   }
 
-  if ("goods" in value && value.goods && typeof value.goods === "object") {
+  if (
+    "goods" in value &&
+    value.goods !== null &&
+    typeof value.goods === "object"
+  ) {
     for (const item of goods) {
       const owned: unknown = Reflect.get(value.goods, item);
       if (typeof owned === "boolean") {

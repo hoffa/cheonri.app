@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "npm run typecheck && npm run bundle",
     "test": "node --test tests/*.test.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.browser.json",
     "lint": "eslint . --max-warnings=0 && stylelint \"**/*.css\" --ignore-path .prettierignore --max-warnings 0",
     "format:check": "prettier --check .",
     "test:e2e": "playwright test",

@@ -25,7 +25,7 @@ async function sample(page: Page) {
             return;
           }
           gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, data);
-          if (!data[3]) {
+          if ((data[3] ?? 0) === 0) {
             requestAnimationFrame(read);
             return;
           }
@@ -191,7 +191,10 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
     String(before.width),
   );
   await page.evaluate(
-    () => new Promise((resolve) => requestAnimationFrame(resolve)),
+    () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(resolve);
+      }),
   );
   const after = await sample(page);
   expect(after.pixels).not.toEqual(before.pixels);

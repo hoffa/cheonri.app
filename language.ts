@@ -1,7 +1,9 @@
+import { catalogKeys } from "./keys.ts";
 import { languages, chooseLanguage, type Language } from "./locales/index";
 import type { Messages } from "./locales/en";
 
 const key = "cheonri.language";
+const fields = catalogKeys(languages.en.ui);
 
 export function languagePicker(selector: HTMLSelectElement) {
   for (const [id, locale] of Object.entries(languages)) {
@@ -36,10 +38,11 @@ export function languagePicker(selector: HTMLSelectElement) {
     id: string | undefined,
     attribute: boolean,
   ) {
-    if (!id || !Object.hasOwn(languages.en.ui, id)) {
+    const field = fields.find((candidate) => candidate === id);
+    if (field === undefined) {
       throw new Error("Unknown UI translation " + String(id));
     }
-    const field = id as keyof Messages["ui"];
+
     bind(({ ui }) => {
       if (attribute) {
         node.setAttribute("aria-label", ui[field]);

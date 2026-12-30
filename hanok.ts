@@ -228,13 +228,21 @@ export function houseGeometry(style: Style) {
     }
     // Small paper windows on the end walls.
     for (const side of [-1, 1]) {
-      const z = (side * (d - 0.1)) / 2;
-      m.add(s * w, 1.61, z, 0.07, 1.09, 1.16, wood);
-      m.add(s * (w + 0.05), 1.61, z, 0.05, 0.91, 1, paper);
+      const windowZ = (side * (d - 0.1)) / 2;
+      m.add(s * w, 1.61, windowZ, 0.07, 1.09, 1.16, wood);
+      m.add(s * (w + 0.05), 1.61, windowZ, 0.05, 0.91, 1, paper);
       for (let j = -1; j <= 1; j++) {
-        m.add(s * (w + 0.09), 1.61, z + j * 0.24, 0.04, 0.93, 0.052, wood);
+        m.add(
+          s * (w + 0.09),
+          1.61,
+          windowZ + j * 0.24,
+          0.04,
+          0.93,
+          0.052,
+          wood,
+        );
       }
-      m.add(s * (w + 0.09), 1.61, z, 0.05, 0.062, 1, wood);
+      m.add(s * (w + 0.09), 1.61, windowZ, 0.05, 0.062, 1, wood);
     }
     for (let i = 0; i <= bays; i++) {
       const span = (width - 0.2) / bays;

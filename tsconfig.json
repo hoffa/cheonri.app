@@ -6,6 +6,9 @@
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "strict": true,
+    "allowJs": true,
+    "checkJs": true,
+    "noUncheckedSideEffectImports": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
     "noPropertyAccessFromIndexSignature": true,
@@ -22,7 +25,14 @@
     "erasableSyntaxOnly": true,
     "types": ["vite/client", "node", "@webgpu/types"]
   },
-  "include": ["**/*.ts"],
+  "include": [
+    "**/*.ts",
+    "**/*.mts",
+    "**/*.cts",
+    "**/*.mjs",
+    "**/*.cjs",
+    "**/*.js"
+  ],
   "exclude": [
     "docs",
     "dist",

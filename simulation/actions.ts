@@ -30,8 +30,8 @@ export type Effect =
   | { bowl: Transfer }
   | { advance: number }
   | { if: Condition; then: readonly Effect[] };
-export type Route = { to: string; when?: Condition };
-export type Option = {
+export type Route<Id extends string = string> = { to: Id; when?: Condition };
+export type Option<Id extends string = string> = {
   command: string;
   label: Line | "sale";
   kind?: "topic" | "gift" | "product";
@@ -39,13 +39,13 @@ export type Option = {
   when?: Condition;
   effects?: readonly Effect[];
   reply?: Line;
-  next?: Dialogue;
+  next?: Dialogue<Id>;
   start?: "pottery" | "sleep" | "supper";
 };
-export type Dialogue = {
-  speaker?: string;
+export type Dialogue<Id extends string = string> = {
+  speaker?: Id;
   greetings?: readonly { when?: Condition; line: Line }[];
-  choices?: readonly Option[];
+  choices?: readonly Option<Id>[];
 };
 export type Context = { state: Save; activity?: Activity | undefined };
 
@@ -82,7 +82,7 @@ export function matches(ctx: Context, test?: Condition): boolean {
   }
   if ("memory" in test) {
     const date = memories[test.memory];
-    if (!date) {
+    if (date === undefined) {
       return false;
     }
     if (!test.when) {
@@ -117,7 +117,7 @@ export function applyEffects(ctx: Context, effects: readonly Effect[]) {
       return consume(bag, effect.take);
     }
     if ("grant" in effect) {
-      if (bag.goods[effect.grant]) {
+      if (bag.goods[effect.grant] === true) {
         return false;
       }
       bag.goods[effect.grant] = true;
@@ -146,11 +146,11 @@ export function saleLabel(state: Save): Line {
   );
   return { en: "Sell for " + amount + " coins", ko: amount + "문에 팔기" };
 }
-export function stock(at: Activity): Option[] {
+type Shop = {
+  [Id in Activity]: "stock" extends keyof (typeof activities)[Id] ? Id : never;
+}[Activity];
+export function stock(at: Shop) {
   const activity = activities[at];
-  if (!("stock" in activity)) {
-    return [];
-  }
   return activity.stock.map((item) => {
     const { name, price: cost, receipt } = products[item];
     return {
@@ -169,6 +169,6 @@ export function stock(at: Activity): Option[] {
       requires: { coins: cost },
       effects: [{ buy: item }],
       reply: receipt,
-    };
+    } satisfies Option;
   });
 }

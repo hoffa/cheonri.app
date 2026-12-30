@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 const rate = 32000;
 const beat = 1.32;
 // Beat, MIDI pitch, touch, delayed pitch bend in semitones.
+/** @type {[beat: number, pitch: number, touch: number, bend?: number][][]} */
 const phrases = [
   [
     [0, 50, 0.66],
@@ -74,6 +75,11 @@ function noise() {
   seed = (seed * 16807) % 2147483647;
   return seed / 1073741824 - 1;
 }
+/**
+ * @param {number} start
+ * @param {number} note
+ * @param {number} touch
+ */
 function pluck(start, note, touch, bend = 0) {
   const hz = 440 * 2 ** ((note - 69) / 12);
   const at = Math.round((start * beat + 0.12 + 0.018 * noise()) * rate);
@@ -98,7 +104,9 @@ function pluck(start, note, touch, bend = 0) {
         Math.exp((-t * (1 + 0.32 * (h - 1))) / life);
     }
     const attack = 1 - Math.exp(-t * 390);
-    samples[(at + i) % samples.length] +=
+    const index = (at + i) % samples.length;
+    samples[index] =
+      (samples[index] ?? 0) +
       tone * touch * attack * Math.min(1, (4.6 - t) * 6);
   }
 }
@@ -113,7 +121,8 @@ for (let i = 0; i < 52; i++) {
   const delay = Math.floor(rate * (0.042 + i * 0.019 + 0.007 * noise()));
   const level = 0.068 * Math.exp(-i * 0.082) * Math.sign(noise());
   for (let j = 0; j < samples.length; j++) {
-    mix[(j + delay) % mix.length] += level * samples[j];
+    const index = (j + delay) % mix.length;
+    mix[index] = (mix[index] ?? 0) + level * (samples[j] ?? 0);
   }
 }
 const result = spawnSync(

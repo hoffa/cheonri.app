@@ -39,9 +39,12 @@ await test("each fish is sold once per inventory slot, only at the open pond sta
     assert.ok(life.choose(buy));
     assert.equal(life.inventory.coins, 0);
     life.more();
-    assert.ok(!life.conversation()?.choices.some((c) => c.command === buy));
+    assert.equal(
+      life.conversation()?.choices.some((c) => c.command === buy),
+      false,
+    );
     const saved = villageLife(village, obstacles, life.serialize());
-    assert.ok(saved.inventory.goods[id]);
+    assert.equal(saved.inventory.goods[id], true);
     talk(saved, "mother");
     assert.ok(saved.choose("gift-" + id));
     assert.ok(!saved.inventory.goods[id]);
@@ -86,5 +89,5 @@ await test("releasing the carp leaves a lasting greeting and no free fish", () =
   talk(saved);
   assert.match(saved.conversation()?.line.en ?? "", /flash of gold/);
   assert.ok(!saved.choose("net"));
-  assert.ok(!saved.inventory.goods.crucian);
+  assert.equal(saved.inventory.goods.crucian, undefined);
 });

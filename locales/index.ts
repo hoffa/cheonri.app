@@ -1,3 +1,4 @@
+import { catalogKeys } from "../keys.ts";
 import { en, type Messages } from "./en.ts";
 import { ko } from "./ko.ts";
 
@@ -9,8 +10,9 @@ export function chooseLanguage(
 ): Language {
   for (const code of [saved, ...preferred]) {
     const id = code?.toLowerCase().split("-")[0];
-    if (id && Object.hasOwn(languages, id)) {
-      return id as Language;
+    const match = catalogKeys(languages).find((language) => language === id);
+    if (match !== undefined) {
+      return match;
     }
   }
   return "en";

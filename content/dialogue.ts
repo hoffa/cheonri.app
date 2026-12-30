@@ -1,3 +1,4 @@
+import type { ResidentId } from "./village.ts";
 import { stock } from "../simulation/actions.ts";
 import { fishGifts, fishToday, fisherStory } from "./fisherman.ts";
 import type { Condition, Dialogue, Route } from "../simulation/actions.ts";
@@ -16,10 +17,10 @@ const tea = { memory: "tea", when: "today" } as const;
 const ate = { memory: "dinner", when: "today" } as const;
 const wheel = { at: "pottery" } as const;
 const evening = { not: { before: 17 } } as const;
-const last: Dialogue = {
+const last: Dialogue<ResidentId> = {
   greetings: [{ when: sweet, line: lines.sweetEnd }, { line: lines.end }],
 };
-const second: Dialogue = {
+const second: Dialogue<ResidentId> = {
   speaker: "father",
   greetings: [{ when: tea, line: lines.toast }, { line: lines.father }],
   choices: [
@@ -27,7 +28,7 @@ const second: Dialogue = {
     { command: "share", when: { not: sweet }, label: lines.last, next: last },
   ],
 };
-const supper: Dialogue = {
+const supper: Dialogue<ResidentId> = {
   greetings: [
     {
       when: fishToday,
@@ -147,9 +148,9 @@ export const dialogues = {
       },
     ],
   },
-} satisfies Record<string, Dialogue>;
+} satisfies Partial<Record<ResidentId, Dialogue<ResidentId>>>;
 
-export const routes: Route[] = [
+export const routes: Route<ResidentId>[] = [
   { when: { all: [ate, { not: "carrying" }] }, to: "father" },
   {
     when: {

@@ -1,5 +1,5 @@
 import type { Line } from "../simulation/story.ts";
-import { type Inventory } from "../simulation/inventory.ts";
+import type { Inventory } from "../simulation/inventory.ts";
 import { quality } from "../simulation/pottery.ts";
 export const words = {
   invitation: {

@@ -1,3 +1,4 @@
+import type { ResidentId } from "./village.ts";
 import { stock } from "../simulation/actions.ts";
 import { initialLook } from "../appearance.ts";
 import type { Resident } from "../simulation/story.ts";
@@ -10,7 +11,7 @@ const closed = {
   ko: "해 질 무렵엔 그물을 손본단다. 아침 여섯 시가 지나면 연못가로 오렴.",
 };
 export const fisherman = {
-  id: "fisherman",
+  id: "fisherman" as const,
   name: { en: "Dalsu", ko: "달수" },
   look: {
     ...initialLook,
@@ -40,7 +41,7 @@ export const fisherman = {
   topics: [],
 } satisfies Resident;
 const stall = { at: "fishStall" } as const;
-export const fisherStory: Dialogue = {
+export const fisherStory: Dialogue<ResidentId> = {
   greetings: [
     {
       when: { all: [stall, { memory: "released" }] },
@@ -98,22 +99,24 @@ export const fisherStory: Dialogue = {
   ],
 };
 export const fishToday: Condition = { memory: "fishGift", when: "today" };
-export const fishGifts = fishIds.map((item): Option & { when: Condition } => ({
-  command: "gift-" + item,
-  when: {
-    all: [
-      { has: item },
-      { not: fishToday },
-      { not: { memory: "dinner", when: "today" } },
-    ],
-  },
-  label: {
-    en: "Give Mother the " + fish[item].name.en.toLowerCase(),
-    ko: "어머니께 " + fish[item].name.ko + " 드리기",
-  },
-  effects: [{ take: item }, { remember: "fishGift" }],
-  reply: {
-    en: "Just enough for the three of us. Fetch me a radish from the garden.",
-    ko: "세 식구가 먹기에 딱 좋구나. 텃밭에서 무 하나 뽑아 오렴.",
-  },
-}));
+export const fishGifts = fishIds.map(
+  (item): Option<ResidentId> & { when: Condition } => ({
+    command: "gift-" + item,
+    when: {
+      all: [
+        { has: item },
+        { not: fishToday },
+        { not: { memory: "dinner", when: "today" } },
+      ],
+    },
+    label: {
+      en: "Give Mother the " + fish[item].name.en.toLowerCase(),
+      ko: "어머니께 " + fish[item].name.ko + " 드리기",
+    },
+    effects: [{ take: item }, { remember: "fishGift" }],
+    reply: {
+      en: "Just enough for the three of us. Fetch me a radish from the garden.",
+      ko: "세 식구가 먹기에 딱 좋구나. 텃밭에서 무 하나 뽑아 오렴.",
+    },
+  }),
+);

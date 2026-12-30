@@ -3,7 +3,7 @@ import { initialLook } from "../appearance.ts";
 import type { Resident } from "../simulation/story.ts";
 
 export const father = {
-  id: "father",
+  id: "father" as const,
   name: { en: "Father", ko: "아버지" },
   look: {
     ...initialLook,

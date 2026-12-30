@@ -1,3 +1,4 @@
+import { catalogKeys } from "../keys.ts";
 import type { Product } from "./catalog.ts";
 export const fish = {
   crucian: {
@@ -41,4 +42,4 @@ export const fish = {
     },
   },
 } satisfies Record<string, Product>;
-export const fishIds = Object.keys(fish) as (keyof typeof fish)[];
+export const fishIds = catalogKeys(fish);

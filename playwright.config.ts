@@ -13,7 +13,9 @@ export default defineConfig({
     screenshot: "only-on-failure",
     launchOptions: {
       args: ["--enable-unsafe-swiftshader"],
-      ...(executablePath ? { executablePath } : {}),
+      ...(executablePath !== undefined && executablePath !== ""
+        ? { executablePath }
+        : {}),
     },
   },
   projects: [

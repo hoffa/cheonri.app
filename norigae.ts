@@ -1,3 +1,4 @@
+import { catalogKeys } from "./keys.ts";
 // One drawing in millimetres, seen from the front. The same layers make
 // the wardrobe miniature and the three-dimensional pendant on the sash.
 type Detail = {
@@ -92,7 +93,7 @@ const pieces = {
   ],
 } satisfies Record<string, Detail[]>;
 export type Norigae = keyof typeof pieces;
-export const designs = Object.keys(pieces) as Norigae[];
+export const designs = catalogKeys(pieces);
 export function pendant(id: Norigae) {
   return pieces[id];
 }

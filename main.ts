@@ -1,3 +1,8 @@
+import { storyPlayground } from "./playground";
+import { village } from "./content/village";
+import { villageLife } from "./simulation/life";
+import { storage } from "./simulation/storage";
+import { storyUI } from "./story-ui";
 import { courtyardMusic } from "./music";
 import { seasons } from "./seasons";
 import { languagePicker } from "./language";
@@ -21,25 +26,46 @@ if (music) {
 }
 const canvas = document.querySelector<HTMLCanvasElement>("body > canvas");
 const hint = document.querySelector<HTMLElement>("#hint");
-const dialog = document.querySelector("dialog");
+const dialog = document.querySelector<HTMLDialogElement>("#wardrobe");
 const notice = document.querySelector("output");
 if (!canvas || !notice || !hint || !dialog) {
   throw new Error("Missing walking canvas or control hint");
 }
 const player = createWalker();
-const companion = companionTrail();
-let saved = null;
-try {
-  saved = localStorage.getItem(saveKey);
-} catch {
-  /* Storage may be disabled. */
-}
-const look = decodeLook(saved);
+let companion = companionTrail();
+const playground = new URLSearchParams(location.search).has("playground");
+const saves = storage(playground);
+const storyKey = "cheonri.story.v1";
+const life = villageLife(village, obstacles, saves.load(storyKey));
+const look = decodeLook(saves.load(saveKey));
+const saveStory = () => {
+  notice.hidden = saves.write(storyKey, life.serialize());
+};
+window.addEventListener("pagehide", saveStory);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    saveStory();
+  }
+});
 const input = controls(
   canvas,
-  () => dialog.open || document.activeElement instanceof HTMLSelectElement,
+  () =>
+    dialog.open ||
+    life.talking ||
+    document.activeElement instanceof HTMLSelectElement,
 );
-const scene = walkingScene(canvas, look);
+const scene = walkingScene(canvas, look, life);
+const updateStory = storyUI(life, language, player, saveStory, input.clear);
+if (playground) {
+  storyPlayground(life, saveStory, (position) => {
+    // Stand on the courtyard side of each authored stop.
+    const distance = Math.hypot(position.x, position.z);
+    const scale = distance > 1.65 ? 1 - 1.65 / distance : 0;
+    player.x = position.x * scale;
+    player.z = position.z * scale;
+    companion = companionTrail(player);
+  });
+}
 // Demo control only. A calendar can drive the same scene API later.
 function demoPicker<T extends string>(
   id: string,
@@ -95,6 +121,8 @@ function frame(now: number) {
   if (moving && hint && !hint.hidden) {
     hint.hidden = true;
   }
+  life.tick(dt);
+  updateStory();
   companion.follow(player, dt);
   ambient(dt);
   time += dt;
@@ -113,12 +141,7 @@ wardrobe(
   look,
   {
     save(next) {
-      try {
-        localStorage.setItem(saveKey, JSON.stringify(next));
-        notice.hidden = true;
-      } catch {
-        notice.hidden = false;
-      }
+      notice.hidden = saves.write(saveKey, JSON.stringify(next));
     },
     pause() {
       input.clear();

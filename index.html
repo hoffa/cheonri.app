@@ -52,7 +52,7 @@
       </button>
     </nav>
     <output hidden id="notice" data-text="notice"></output>
-    <dialog aria-labelledby="ward-title">
+    <dialog id="wardrobe" aria-labelledby="ward-title">
       <div class="room">
         <div id="portrait">
           <button value="-1" data-label="left">‹</button>
@@ -141,6 +141,16 @@
           </footer>
         </section>
       </div>
+    </dialog>
+    <div id="village-time"></div>
+    <button id="talk" hidden></button>
+    <details id="playground" hidden>
+      <summary>Story playground</summary>
+    </details>
+    <dialog id="conversation" aria-labelledby="speaker">
+      <strong id="speaker"></strong>
+      <div id="line" tabindex="-1" aria-live="polite"></div>
+      <div id="responses"></div>
     </dialog>
     <script type="module" src="./main.ts"></script>
   </body>

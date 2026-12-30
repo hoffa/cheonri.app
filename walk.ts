@@ -1,6 +1,7 @@
 import type { Bounds } from "./layout";
 export type Direction = { x: number; z: number };
 
+export const walkingSpeed = 3.5;
 export function createWalker() {
   return { x: 0, z: 0, facing: 0, distance: 0 };
 }
@@ -22,7 +23,7 @@ export function walk(
   if (!length) {
     return false;
   }
-  const scale = (3.5 * seconds) / Math.max(1, length);
+  const scale = (walkingSpeed * seconds) / Math.max(1, length);
   const startX = player.x;
   const startZ = player.z;
   // Resolve axes separately so diagonal movement slides along a wall.

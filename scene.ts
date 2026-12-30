@@ -1,3 +1,5 @@
+import { animateWalker, residents } from "./residents";
+import type { Life } from "./simulation/life";
 import { scenery, type Season } from "./seasons";
 import { petModel } from "./pet";
 import type { companionTrail } from "./companion";
@@ -73,7 +75,11 @@ function groundPlane() {
 
 export const resolutions = ["classic", "fine", "native"] as const;
 type Resolution = (typeof resolutions)[number];
-export function walkingScene(canvas: HTMLCanvasElement, look: Appearance) {
+export function walkingScene(
+  canvas: HTMLCanvasElement,
+  look: Appearance,
+  life: Life,
+) {
   let resolution: Resolution = "fine";
   const renderer = new T.WebGLRenderer({ canvas, alpha: true });
   const scene = new T.Scene();
@@ -101,6 +107,7 @@ export function walkingScene(canvas: HTMLCanvasElement, look: Appearance) {
     shadow,
   );
 
+  const drawResidents = residents(yard.group, life, shadow);
   // The fitting room borrows the game canvas while the simulation is paused.
   const studio = new T.Scene();
   studio.add(sun.clone(), new T.HemisphereLight(0xfff6e8, 0xffcec2, 1.9));
@@ -162,14 +169,15 @@ export function walkingScene(canvas: HTMLCanvasElement, look: Appearance) {
     scene.add(model.body);
     resize();
   }
+  let framing = 0;
   function resize() {
     if (model.body.parent === studio || pet.mesh.parent === studio) {
       return;
     }
     const aspect = innerWidth / innerHeight;
     const halfHeight = Math.max(6.6, 4.2 / aspect);
-    camera.top = halfHeight;
-    camera.bottom = -halfHeight;
+    camera.top = halfHeight * (1 - framing);
+    camera.bottom = -halfHeight * (1 + framing);
     camera.right = halfHeight * aspect;
     camera.left = -camera.right;
     camera.updateProjectionMatrix();
@@ -198,6 +206,16 @@ export function walkingScene(canvas: HTMLCanvasElement, look: Appearance) {
     dt: number,
     follower: ReturnType<typeof companionTrail>["follower"],
   ) {
+    const target = life.talking ? 0.48 : 0;
+    if (framing !== target) {
+      const halfHeight = (camera.top - camera.bottom) / 2;
+      framing +=
+        Math.sign(target - framing) *
+        Math.min(Math.abs(target - framing), dt * 2.4);
+      camera.top = halfHeight * (1 - framing);
+      camera.bottom = -halfHeight * (1 + framing);
+      camera.updateProjectionMatrix();
+    }
     if (yaw !== lastYaw) {
       // Leave space above the walker for the rooflines.
       camera.position.set(14 * Math.sin(yaw), 12.75, 14 * Math.cos(yaw));
@@ -208,14 +226,8 @@ export function walkingScene(canvas: HTMLCanvasElement, look: Appearance) {
     ground.position.set(-player.x % 16, 0, -player.z % 16);
     yard.place(player, camera, dt);
     pet.place(follower, time);
-    const { body, feet } = model;
-    body.rotation.y = player.facing;
-    const step = moving ? Math.sin(player.distance * 4.5) : 0;
-    feet.forEach((foot, i) => {
-      foot.position.z = 0.065 + (i === 0 ? 0.22 : -0.22) * step;
-    });
-    body.position.y = Math.abs(step) * 0.06;
-    body.scale.y = moving ? 1 : 1 + Math.sin(time * 2.2) * 0.013;
+    drawResidents(time);
+    animateWalker(model, player, moving, time);
     renderer.render(scene, camera);
   }
   let current: Season = "spring";

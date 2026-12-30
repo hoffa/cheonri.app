@@ -1,4 +1,7 @@
+import { puppy } from "./puppy";
+import type { puppyTrail } from "./companion";
 import { courtyard } from "./courtyard";
+import type { Appearance } from "./appearance";
 import { walker } from "./character";
 import * as T from "three";
 import type { createWalker } from "./walk";
@@ -62,8 +65,8 @@ function field() {
   return plane;
 }
 
-export function walkingScene(canvas: HTMLCanvasElement) {
-  const renderer = new T.WebGLRenderer({ canvas });
+export function walkingScene(canvas: HTMLCanvasElement, look: Appearance) {
+  const renderer = new T.WebGLRenderer({ canvas, alpha: true });
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
   let lastYaw: number | undefined;
@@ -71,8 +74,10 @@ export function walkingScene(canvas: HTMLCanvasElement) {
   sun.position.set(-5, 8, 3);
   const ground = field();
   const yard = courtyard();
+  const pet = puppy();
+  yard.group.add(pet.mesh);
   scene.add(yard.group);
-  const { body, feet } = walker();
+  let model = walker(look);
   const shadow = new T.Mesh(
     new T.CircleGeometry(0.54, 20),
     new T.MeshBasicMaterial({ color: 0x74894f }),
@@ -83,11 +88,49 @@ export function walkingScene(canvas: HTMLCanvasElement) {
     sun,
     new T.HemisphereLight(0xfff6e8, 0xffcec2, 1.55),
     ground,
-    body,
+    model.body,
     shadow,
   );
 
+  // The fitting room borrows the game canvas while the simulation is paused.
+  const studio = new T.Scene();
+  studio.add(sun.clone(), new T.HemisphereLight(0xfff6e8, 0xffcec2, 1.9));
+  const portrait = new T.OrthographicCamera(-1.6, 1.6, 1.68, -1.52, 0.1, 20);
+  portrait.position.set(0, 3.55, 8);
+  portrait.lookAt(0, 1.14, 0);
+  let wearing = look;
+  function dress(next: Appearance) {
+    if (wearing === next) {
+      return;
+    }
+    wearing = next;
+    model.body.removeFromParent();
+    model.dispose();
+    model = walker(next);
+  }
+  function preview(next: Appearance, angle: number) {
+    dress(next);
+    model.body.position.y = 0;
+    model.body.scale.y = 1;
+    model.feet.forEach((foot) => {
+      foot.position.z = 0.065;
+    });
+    model.body.rotation.y = angle;
+    studio.add(model.body);
+    if (canvas.width !== 180 || canvas.height !== 180) {
+      renderer.setSize(180, 180, false);
+    }
+    renderer.render(studio, portrait);
+  }
+  function restore(next: Appearance) {
+    dress(next);
+    scene.add(model.body);
+    resize();
+  }
   function resize() {
+    if (model.body.parent === studio) {
+      return;
+    }
     const aspect = innerWidth / innerHeight;
     const halfHeight = Math.max(6.6, 4.2 / aspect);
     camera.top = halfHeight;
@@ -105,6 +148,7 @@ export function walkingScene(canvas: HTMLCanvasElement) {
     moving: boolean,
     yaw: number,
     time: number,
+    dog: ReturnType<typeof puppyTrail>["dog"],
   ) {
     if (yaw !== lastYaw) {
       // Leave space above the walker for the rooflines.
@@ -115,6 +159,8 @@ export function walkingScene(canvas: HTMLCanvasElement) {
     // Scroll the ground under the camera so a long walk never reaches an edge.
     ground.position.set(-player.x % 16, 0, -player.z % 16);
     yard.place(player, camera);
+    pet.place(dog, time);
+    const { body, feet } = model;
     body.rotation.y = player.facing;
     const step = moving ? Math.sin(player.distance * 4.5) : 0;
     feet.forEach((foot, i) => {
@@ -124,5 +170,5 @@ export function walkingScene(canvas: HTMLCanvasElement) {
     body.scale.y = moving ? 1 : 1 + Math.sin(time * 2.2) * 0.013;
     renderer.render(scene, camera);
   }
-  return { draw, updateAmbient: yard.updateAmbient };
+  return { draw, preview, restore, updateAmbient: yard.updateAmbient };
 }

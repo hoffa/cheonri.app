@@ -11,14 +11,14 @@ const keys: Record<string, Direction> = {
   ArrowRight: { x: 1, z: 0 },
 };
 
-export function controls(canvas: HTMLCanvasElement) {
+export function controls(canvas: HTMLCanvasElement, blocked: () => boolean) {
   const held = new Set<string>();
   const pointers = new Map<number, PointerEvent>();
   let origin: PointerEvent | undefined;
   let yaw = 0;
   const drag = { x: 0, z: 0 };
   window.addEventListener("keydown", (e) => {
-    if (!keys[e.code] || e.ctrlKey || e.metaKey || e.altKey) {
+    if (blocked() || !keys[e.code] || e.ctrlKey || e.metaKey || e.altKey) {
       return;
     }
     e.preventDefault();
@@ -36,7 +36,7 @@ export function controls(canvas: HTMLCanvasElement) {
       pointers.size === 1 && only?.pointerType !== "mouse" ? only : undefined;
   }
   canvas.onpointerdown = (e) => {
-    if (e.button !== 0 || pointers.size >= 2) {
+    if (blocked() || e.button !== 0 || pointers.size >= 2) {
       return;
     }
     canvas.setPointerCapture(e.pointerId);
@@ -77,7 +77,7 @@ export function controls(canvas: HTMLCanvasElement) {
   }
   window.addEventListener("blur", clear);
   document.addEventListener("visibilitychange", clear);
-  return () => {
+  function read() {
     if (origin) {
       return { direction: drag, yaw };
     }
@@ -92,5 +92,6 @@ export function controls(canvas: HTMLCanvasElement) {
       z += key.z;
     }
     return { direction: { x: Math.sign(x), z: Math.sign(z) }, yaw };
-  };
+  }
+  return { read, clear };
 }

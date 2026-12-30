@@ -31,4 +31,32 @@ export const flues = sites
     halfX: 0.23,
     halfZ: 0.23,
   }));
-export const obstacles = [...sites, ...flues];
+
+// The same overlapping terraces define the waterline and solid shoreline.
+export const pond: Bounds[] = [
+  { x: 1.2, z: 5.6, halfX: 3.25, halfZ: 1.25 },
+  { x: 1.2, z: 5.6, halfX: 2.72, halfZ: 1.78 },
+  { x: 1.2, z: 5.6, halfX: 1.84, halfZ: 2.12 },
+];
+
+export type Species = "pine" | "plum";
+function tree(
+  species: Species,
+  x: number,
+  z: number,
+  scale: number,
+  yaw: number,
+) {
+  const radius = 0.19 * scale;
+  return { species, x, z, scale, yaw, halfX: radius, halfZ: radius };
+}
+export const trees = [
+  tree("pine", -5.85, -5.4, 1.19, 0.2),
+  tree("pine", -8.7, -6.9, 0.84, 2.3),
+  tree("plum", 5.96, -4.46, 1.05, 0.55),
+  tree("pine", 8.55, -5.85, 1.26, 1.85),
+  tree("plum", -4.45, 5.94, 0.98, 0.25),
+  tree("pine", 6.14, 7.4, 0.84, 2.82),
+  tree("pine", -9.3, 6.76, 1.25, 1.15),
+];
+export const obstacles = [...sites, ...flues, ...pond, ...trees];

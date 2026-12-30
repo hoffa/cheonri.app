@@ -119,3 +119,71 @@ test("the courtyard renders, rotates and responds to walking", async ({
   expect(await difference(stopped)).toBeLessThan(0.05);
   expect(errors).toEqual([]);
 });
+
+test("mix clothing and features, cancel drafts and keep saved choices on reload", async ({
+  page,
+  hasTouch,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  async function choose(name: string) {
+    if (hasTouch) {
+      await button(name).tap();
+    } else {
+      await button(name).click();
+    }
+  }
+  const wardrobe = page.getByRole("dialog");
+  const preview = wardrobe.locator("canvas");
+  const before = await sample(page);
+  await choose("Wardrobe");
+  const opening = await preview.screenshot();
+  await choose("Camellia");
+  expect(await preview.screenshot()).not.toEqual(opening);
+  await choose("Indigo");
+  await choose("Character");
+  await choose("Twin buns");
+  await choose("Amber");
+  await choose("Gold");
+  await choose("Items");
+  await choose("Gat");
+  await choose("Norigae");
+  const front = await preview.screenshot();
+  await choose("Turn right");
+  expect(await preview.screenshot()).not.toEqual(front);
+  await choose("Save look");
+  await expect(wardrobe).toBeHidden();
+  await expect(page.locator("body > canvas")).toHaveAttribute(
+    "width",
+    String(before.width),
+  );
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(resolve)),
+  );
+  const after = await sample(page);
+  expect(after.pixels).not.toEqual(before.pixels);
+  await page.reload();
+  await choose("Wardrobe");
+  await expect(button("Indigo")).toHaveAttribute("aria-pressed", "true");
+  await expect(button("Pine")).toHaveAttribute("aria-pressed", "true");
+  await choose("Items");
+  await expect(button("Gat")).toHaveAttribute("aria-pressed", "true");
+  await expect(button("Norigae")).toHaveAttribute("aria-pressed", "true");
+  await choose("Character");
+  for (const name of ["Amber", "Twin buns", "Gold"]) {
+    await expect(button(name)).toHaveAttribute("aria-pressed", "true");
+  }
+  await choose("Short");
+  await choose("Cancel");
+  await choose("Wardrobe");
+  await expect(button("Twin buns")).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await expect(wardrobe).toBeHidden();
+  await page.keyboard.down("d");
+  await expect(page.locator("#hint")).toBeHidden();
+  await page.keyboard.up("d");
+  expect(errors).toEqual([]);
+});

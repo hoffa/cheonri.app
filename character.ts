@@ -1,45 +1,85 @@
 import * as T from "three";
+import { modelParts } from "./model-parts.ts";
+import {
+  bottoms,
+  initialLook,
+  jackets,
+  tones,
+  type Appearance,
+} from "./appearance.ts";
 
-export function walker() {
-  const body = new T.Group();
+export function walker(look: Appearance = initialLook) {
+  const { body, oval, surface, smallSphere, bake, dispose } = modelParts();
   const head = new T.Group();
   body.add(head);
   head.position.y = 1.68;
   // Let the face catch the elevated camera while keeping the bun behind it.
   head.rotation.x = -0.32;
-  const details: { pose: T.Object3D; color: number }[] = [];
-  const large: typeof details = [];
-  const smallSphere = new T.SphereGeometry(1, 8, 6);
   const hair = 0x241d2b;
-  const skin = 0xffc395;
-  const jade = 0x43a991;
-  const skirt = 0xc53150;
-  function oval(
-    parent: T.Group,
-    color: number,
-    x: number,
-    y: number,
-    z: number,
-    rx: number,
-    ry: number,
-    rz: number,
-    detailed = Math.max(rx, ry, rz) >= 0.22,
-  ) {
-    const mesh = new T.Object3D();
-    const batch = detailed ? large : details;
-    batch.push({ pose: mesh, color });
-    mesh.position.set(x, y, z);
-    mesh.scale.set(rx, ry, rz);
-    parent.add(mesh);
-    return mesh;
-  }
+  const skin = tones[look.skin].color;
+  const jacket = jackets[look.jacket].color;
+  const bottom = bottoms[look.bottom];
+  const sash = bottom.cut === "chima" ? bottom.color : 0xae3944;
   oval(head, hair, 0, 0.068, -0.09, 0.536, 0.495, 0.46);
   oval(head, skin, 0, -0.025, 0.075, 0.492, 0.423, 0.412);
-  oval(head, hair, 0, 0.34, -0.44, 0.255, 0.23, 0.235);
-  oval(head, 0xe64254, 0, 0.239, -0.32, 0.248, 0.105, 0.21);
+  if (look.hat !== "none") {
+    const black = 0x171826;
+    const rim = 0x474252;
+    const straw = 0xe6ad54;
+    const reed = 0x956030;
+    const hat =
+      look.hat === "gat"
+        ? surface([
+            [0, 0, black],
+            [0.77, 0, black],
+            [0.78, 0.029, rim],
+            [0.365, 0.055, black],
+            [0.36, 0.1, rim],
+            [0.303, 0.49, black],
+            [0, 0.49, rim],
+          ])
+        : surface([
+            [0.8, 0, reed],
+            [0.8, 0.034, reed],
+            [0.746, 0.09, straw],
+            [0.54, 0.205, straw],
+            [0.51, 0.225, reed],
+            [0.48, 0.247, straw],
+            [0.075, 0.49, straw],
+            [0, 0.5, reed],
+          ]);
+    hat
+      .translate(0, 0.37, -0.046)
+      .rotateX(head.rotation.x)
+      .translate(0, head.position.y, 0);
+  } else if (look.hair === "sangtu") {
+    oval(head, hair, 0, 0.6, -0.13, 0.145, 0.21, 0.143);
+    oval(head, 0x534039, 0, 0.55, -0.14, 0.165, 0.05, 0.16);
+  } else if (look.hair === "bun") {
+    oval(head, hair, 0, 0.53, -0.32, 0.225, 0.225, 0.225);
+    oval(head, sash, 0, 0.39, -0.28, 0.218, 0.09, 0.21);
+  } else if (look.hair === "twin") {
+    for (const side of [-1, 1]) {
+      oval(head, hair, side * 0.455, 0.345, -0.19, 0.205, 0.21, 0.208);
+      oval(head, sash, side * 0.4, 0.2, -0.08, 0.166, 0.05, 0.15);
+    }
+  }
   for (const s of [-1, 1]) {
-    oval(head, hair, s * 0.232, 0.278, 0.258, 0.313, 0.161, 0.18).rotation.z =
-      -s * 0.38;
+    if (look.hair === "sangtu") {
+      oval(
+        head,
+        0x35303b,
+        s * 0.222,
+        0.242,
+        0.276,
+        0.29,
+        0.094,
+        0.131,
+      ).rotation.z = -s * 0.055;
+    } else {
+      oval(head, hair, s * 0.232, 0.278, 0.258, 0.313, 0.161, 0.18).rotation.z =
+        -s * 0.38;
+    }
     oval(head, hair, s * 0.443, 0.049, 0.11, 0.075, 0.207, 0.16);
     oval(head, skin, s * 0.466, -0.104, 0.093, 0.083, 0.092, 0.09);
     // Keep the eye silhouettes at full detail even at pixel scale.
@@ -56,31 +96,57 @@ export function walker() {
     ).rotation.y = s * 0.68;
   }
   oval(head, 0x8d4743, 0, -0.174, 0.461, 0.054, 0.023, 0.014);
-  for (let i = 0; i < 5; i++) {
-    const a = (i * Math.PI * 2) / 5;
-    oval(
-      head,
-      0xff6284,
-      0.416 + 0.091 * Math.sin(a),
-      0.219 + 0.091 * Math.cos(a),
-      0.31,
-      0.069,
-      0.07,
-      0.058,
-    );
+  if (look.pin !== "none") {
+    for (let i = 0; i < 5; i++) {
+      const a = (i * Math.PI * 2) / 5;
+      oval(
+        head,
+        look.pin === "gold" ? 0xffb637 : 0xff6284,
+        0.416 + 0.091 * Math.sin(a),
+        0.219 + 0.091 * Math.cos(a),
+        0.31,
+        0.069,
+        0.07,
+        0.058,
+      );
+    }
+    oval(head, 0xffcd54, 0.416, 0.219, 0.36, 0.053, 0.055, 0.042);
   }
-  oval(head, 0xffcd54, 0.416, 0.219, 0.36, 0.053, 0.055, 0.042);
-  const dress = new T.Mesh(
-    new T.CylinderGeometry(0.29, 0.56, 0.8, 16),
-    new T.MeshLambertMaterial({ color: skirt }),
-  );
-  dress.position.y = 0.594;
-  body.add(dress);
-  oval(body, jade, 0, 1.119, 0, 0.38, 0.284, 0.305);
+  if (bottom.cut === "chima") {
+    // Flared skirt with a narrow woven border, in one draw.
+    const dye = bottom.color;
+    surface([
+      [0.55, 0.19, dye],
+      [0.56, 0.23, 0xffcc84],
+      [0.557, 0.25, 0xffcc84],
+      [0.55, 0.29, dye],
+      [0.48, 0.62, dye],
+      [0.29, 0.994, dye],
+    ]);
+  } else {
+    for (const side of [-1, 1]) {
+      oval(body, bottom.color, side * 0.18, 0.59, 0, 0.21, 0.42, 0.234);
+      oval(body, bottom.color, side * 0.17, 0.235, 0, 0.144, 0.092, 0.155);
+    }
+    oval(body, jacket, 0, 0.92, 0, 0.4, 0.208, 0.316);
+  }
+  oval(body, sash, 0.12, 0.884, 0.365, 0.039, 0.181, 0.023).rotation.z = 0.25;
+  oval(body, sash, 0.046, 0.926, 0.352, 0.038, 0.125, 0.023).rotation.x = -0.17;
+  oval(body, jacket, 0, 1.119, 0, 0.38, 0.284, 0.305);
   const shoe = new T.MeshLambertMaterial({ color: 0x39272a });
   const feet = [-1, 1].map((s) => {
-    oval(body, jade, s * 0.414, 1.036, 0, 0.163, 0.29, 0.199).rotation.z =
+    oval(body, jacket, s * 0.414, 1.036, 0, 0.163, 0.29, 0.199).rotation.z =
       s * 0.36;
+    oval(
+      body,
+      0xffecbd,
+      s * 0.481,
+      0.871,
+      0.018,
+      0.14,
+      0.078,
+      0.158,
+    ).rotation.z = s * 0.36;
     oval(body, skin, s * 0.49, 0.826, 0.075, 0.094, 0.104, 0.108);
     oval(
       body,
@@ -91,10 +157,10 @@ export function walker() {
       0.036,
       0.154,
       0.032,
-    ).rotation.z = s * 0.72;
+    ).rotation.z = -s * 0.72;
     oval(
       body,
-      skirt,
+      sash,
       0.065 + s * 0.07,
       1.04,
       0.32,
@@ -108,20 +174,75 @@ export function walker() {
     body.add(foot);
     return foot;
   });
-  // Bake the head tilt and local poses once. Only the feet move independently.
-  body.updateMatrixWorld(true);
-  const material = new T.MeshLambertMaterial();
-  function batch(parts: typeof details, geometry: T.SphereGeometry) {
-    const instances = new T.InstancedMesh(geometry, material, parts.length);
-    parts.forEach(({ pose, color }, i) => {
-      instances.setMatrixAt(i, pose.matrixWorld);
-      instances.setColorAt(i, new T.Color(color));
-      pose.removeFromParent();
-    });
-    body.add(instances);
+  const ornament = addOrnament(look, { body, oval, surface });
+  bake();
+  body.remove(head, ornament);
+  return { body, feet, dispose };
+}
+
+function addOrnament(
+  look: Appearance,
+  {
+    body,
+    oval,
+    surface,
+  }: Pick<ReturnType<typeof modelParts>, "body" | "oval" | "surface">,
+) {
+  const bottom = bottoms[look.bottom];
+  // Attach to the tie and follow the slope of the cloth.
+  const ornament = new T.Group();
+  ornament.position.set(0.2, 1.025, 0.32);
+  ornament.rotation.x = bottom.cut === "chima" ? -0.27 : 0.12;
+  ornament.rotation.z = 0.17;
+  body.add(ornament);
+  const gold = 0xffbd3e;
+  const red = 0xaf243b;
+  if (look.ornament !== "none") {
+    oval(ornament, gold, 0, -0.084, 0, 0.016, 0.11, 0.017);
   }
-  batch(large, new T.SphereGeometry(1, 16, 12));
-  batch(details, smallSphere);
-  body.remove(head);
-  return { body, feet };
+  switch (look.ornament) {
+    case "norigae":
+      oval(ornament, gold, 0, -0.181, 0, 0.087, 0.099, 0.04);
+      oval(ornament, 0x16bfb3, 0, -0.181, 0.028, 0.066, 0.076, 0.032);
+      oval(ornament, red, 0, -0.291, 0, 0.045, 0.044, 0.044);
+      for (const side of [-1, 0, 1]) {
+        oval(
+          ornament,
+          side === 0 ? 0xffdb70 : gold,
+          side * 0.037,
+          -0.425,
+          0,
+          0.025,
+          0.131,
+          0.029,
+        ).rotation.z = side * 0.16;
+      }
+      break;
+    case "pouch":
+      oval(ornament, 0x273e74, 0, -0.29, 0, 0.152, 0.145, 0.088);
+      oval(ornament, 0x375393, 0, -0.156, 0, 0.1, 0.063, 0.06);
+      oval(ornament, red, 0, -0.191, 0, 0.117, 0.032, 0.083);
+      oval(ornament, gold, 0, -0.29, 0.083, 0.045, 0.055, 0.015);
+      break;
+    case "jangdo": {
+      const wood = 0x602531;
+      const blade = surface([
+        [0, -0.54, gold],
+        [0.045, -0.51, gold],
+        [0.05, -0.46, wood],
+        [0.053, -0.2, wood],
+        [0.074, -0.195, gold],
+        [0.074, -0.16, gold],
+        [0.045, -0.155, 0x213f43],
+        [0.045, -0.042, 0x213f43],
+        [0, -0.02, gold],
+      ]);
+      ornament.updateMatrix();
+      blade.applyMatrix4(ornament.matrix);
+      break;
+    }
+    case "none":
+      break;
+  }
+  return ornament;
 }

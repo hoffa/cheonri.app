@@ -1,6 +1,8 @@
+import { grove } from "./trees";
+import { paintPond } from "./pond";
 import * as T from "three";
 import { houseGeometry } from "./hanok";
-import { sites, houses, flues, type Style } from "./layout";
+import { sites, houses, flues, trees, type Style } from "./layout";
 import type { Direction } from "./walk";
 
 function yard() {
@@ -60,6 +62,26 @@ function yard() {
     }
     c.restore();
   }
+  paintPond(c);
+  for (const t of trees) {
+    c.save();
+    c.translate(t.x, t.z);
+    c.scale(t.scale, t.scale);
+    c.fillStyle = "#35452644";
+    c.beginPath();
+    c.ellipse(0.25, -0.23, 1.54, 1.15, 0, 0, 2 * Math.PI);
+    c.fill();
+    for (let i = 0; i < 38; i++) {
+      c.fillStyle = t.species === "plum" ? "#ffd2b9" : "#5a793f";
+      c.fillRect(
+        1.65 * Math.cos(i * 4.3),
+        1.34 * Math.sin(i * 3.44),
+        0.11,
+        0.09,
+      );
+    }
+    c.restore();
+  }
   const texture = new T.CanvasTexture(tile);
   texture.colorSpace = T.SRGBColorSpace;
   texture.minFilter = T.NearestFilter;
@@ -89,6 +111,7 @@ export function courtyard() {
     opacity: 0.105,
     depthWrite: false,
   });
+  const reveal = grove(group, solid, cutaway);
   const buildings = sites.map((site) => {
     if (!models.has(site.style)) {
       models.set(site.style, houseGeometry(site.style));
@@ -156,6 +179,7 @@ export function courtyard() {
     group.position.set(-player.x, 0, -player.z);
     sight.origin.set(player.x, 1.08, player.z);
     camera.getWorldDirection(sight.direction).negate();
+    reveal(sight);
     for (const { mesh, bounds, site } of buildings) {
       // A roof overhang may include the player even when the house is behind them.
       const inFront =

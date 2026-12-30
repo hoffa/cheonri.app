@@ -1,3 +1,4 @@
+import { fish, fishIds } from "./fish.ts";
 import type { Line } from "../simulation/story.ts";
 
 const replies = {
@@ -12,6 +13,7 @@ const replies = {
 };
 export type Product = { name: Line; price: number; receipt: Line };
 export const products = {
+  ...fish,
   yakgwa: {
     name: { en: "Yakgwa", ko: "약과" },
     price: 1,
@@ -27,9 +29,19 @@ export type Good = keyof typeof products;
 export const goods = Object.keys(products) as Good[];
 
 // A memory stores the last game day on which the event occurred.
-export const memories = ["invited", "fed", "gift", "dinner", "tea"] as const;
+export const memories = [
+  "invited",
+  "fed",
+  "gift",
+  "dinner",
+  "tea",
+  "net",
+  "released",
+  "fishGift",
+] as const;
 export type Memory = (typeof memories)[number];
 export const activities = {
+  fishStall: { motion: "market", stock: fishIds },
   pottery: { motion: "pottery" },
   jars: { motion: "jars" },
   market: { motion: "market", stock: ["yakgwa", "tea"] },

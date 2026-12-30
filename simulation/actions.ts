@@ -34,7 +34,8 @@ export type Route = { to: string; when?: Condition };
 export type Option = {
   command: string;
   label: Line | "sale";
-  kind?: "topic" | "gift";
+  kind?: "topic" | "gift" | "product";
+  requires?: Condition;
   when?: Condition;
   effects?: readonly Effect[];
   reply?: Line;
@@ -163,7 +164,9 @@ export function stock(at: Activity): Option[] {
           (cost === 1 ? " coin" : " coins"),
         ko: name.ko + " 사기 · " + String(cost) + "문",
       },
-      when: { all: [{ at }, { not: { has: item } }, { coins: cost }] },
+      when: { all: [{ at }, { not: { has: item } }] },
+      kind: "product",
+      requires: { coins: cost },
       effects: [{ buy: item }],
       reply: receipt,
     };

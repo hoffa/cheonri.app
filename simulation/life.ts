@@ -179,7 +179,8 @@ export function villageLife(
       person: voice
         ? (content.residents.find((p) => p.id === voice) ?? person)
         : person,
-      choices: menu.options.map(({ command, label, kind }) => ({
+      choices: menu.options.map(({ command, label, kind, requires }) => ({
+        disabled: !matches(menu.ctx, requires),
         command,
         label: label === "sale" ? saleLabel(state) : label,
         kind,
@@ -196,7 +197,7 @@ export function villageLife(
     }
     const { ctx, options } = menuFor(speaker);
     const option = options.find((item) => item.command === command);
-    if (!option) {
+    if (!option || !matches(ctx, option.requires)) {
       return false;
     }
     const before = state.minutes;

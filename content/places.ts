@@ -1,6 +1,18 @@
 import type { Place } from "../simulation/story.ts";
 import { kiln } from "../layout.ts";
 export const places = {
+  landing: {
+    x: 4.8,
+    z: 5.6,
+    facing: 0.2,
+    name: { en: "Pond bank", ko: "연못가" },
+  },
+  fisherHome: {
+    x: 11.8,
+    z: 5.35,
+    facing: -1.4,
+    name: { en: "East lane", ko: "동쪽 길" },
+  },
   home: {
     name: { en: "Home", ko: "집" },
     x: 1.85,

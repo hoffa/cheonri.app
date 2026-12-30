@@ -1,3 +1,4 @@
+import { fisherman } from "./fisherman.ts";
 import { dialogues, routes } from "./dialogue.ts";
 import { places } from "./places.ts";
 import { merchant } from "./market.ts";
@@ -113,7 +114,7 @@ export const mother = {
   },
 } satisfies Resident;
 export const village: Village = {
-  residents: [mother, father, merchant],
+  residents: [mother, father, merchant, fisherman],
   keepsakes: [pouch],
   dialogues,
   routes,

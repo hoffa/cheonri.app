@@ -102,7 +102,7 @@ Ask Mother about Father and follow the arrow east, or visit the kiln directly be
 
 ### Writing a conversation
 
-Define stops in `content/places.ts` and reusable goods, activities and memory names in `content/catalog.ts`. Add a dialogue under the resident ID in `content/dialogue.ts`. The first matching greeting wins. Each choice has a command unique within the visible menu, a translated label and an optional `when` condition. Spread `...stock("market")` where the goods should appear. A sale requires the resident to have reached the scheduled stop.
+Define stops in `content/places.ts` and reusable goods, activities and memory names in `content/catalog.ts`. Add a dialogue under the resident ID in `content/dialogue.ts`. The first matching greeting wins. Each choice has a command unique within the visible menu, a translated label and an optional `when` condition. Spread `...stock("market")` where the goods should appear. Use `when` to hide an unavailable choice or `requires` to keep it visible and disabled. A sale requires the resident to have reached the scheduled stop.
 
 Use `reply` for a single answer or `next` to link another menu, optionally changing the speaker. Each selection checks its conditions again and applies its effects together. Failed payments or transfers discard the entire change. A memory stores the last day it happened. Test it with `{ memory: "gift", when: "today" }` or omit `when` to check whether it ever happened. Choices persist through their effects. Reloading ends a conversation. Keep timed mechanics like pottery in their own modules.
 
@@ -110,7 +110,9 @@ Use `reply` for a single answer or `next` to link another menu, optionally chang
 
 Use **Feed pet** once a day. Visit Father at the wheel and take a finished bowl west to Bori at the striped produce stall. She trades from 07:00 until 20:00. The bowl price depends on its quality. Buy yakgwa for Mother or barley tea to share at supper. Help Bori pack up to skip ahead to dusk, then follow the lanterns east. You can also keep the bowl, spend two coins on glaze at the kiln or give one bowl to Mother to display permanently.
 
-Talk to Mother to gather at the family table. Supper becomes available after crafting or from 17:00 even without shopping. Give her the sweet before sitting down to share it. Tea is served automatically when available. Starting supper advances time to at least 19:15 and uses the day's meal. Leaving early ends the conversation. Father can advance the clock to the next morning.
+Find Dalsu in the straw hat at the pond from 06:00 until 18:00, or jump to **Dalsu 6h** in the playground. Help free a carp once and choose to keep it or let it go. You can also buy five kinds of fish. Carry one of each kind and give Mother one fish a day before the meal. The fish unlocks supper and changes her opening line. See `content/fisherman.ts` for the branching story and `content/fish.ts` for the stock.
+
+Talk to Mother to gather at the family table. Supper becomes available after crafting, giving Mother fish or yakgwa, or from 17:00 even without shopping. Give her the sweet before sitting down to share it. Tea is served automatically when available. Starting supper advances time to at least 19:15 and uses the day's meal. Leaving early ends the conversation. Father can advance the clock to the next morning.
 
 - **Activities** contribute actions to a fresh menu using `simulation/actions.ts`. Only commands currently offered by the active speaker can run. See `content/dialogue.ts` for the kiln, market and family supper. The screen renders translated choices and never handles payments.
 - **Inventory** in `simulation/inventory.ts` owns coins, one of each market good, one carried bowl and the display. `simulation/pottery.ts` scores the three presses independently. Daily memories belong to the story save. This pre-release build starts a fresh story and keeps wardrobe settings separate.

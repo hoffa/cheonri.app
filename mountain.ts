@@ -1,3 +1,4 @@
+import { routeProfile } from "./route-profile.ts";
 import type { Direction } from "./walk.ts";
 
 // Each leg ends at a given westward distance and height above the village.
@@ -26,24 +27,10 @@ export const legs = [
   { end: 880, height: 306, bend: -5 },
   { end: 896, height: 306, bend: 0 },
 ];
-export const summit = trailhead - (legs.at(-1)?.end ?? 0);
+const route = routeProfile(legs);
+export const summit = trailhead - route.length;
+export const profile = route.sample;
 export const halfTrail = 1.35;
-export function profile(distance: number) {
-  let start = 0;
-  let height = 0;
-  for (const leg of legs) {
-    if (distance <= leg.end) {
-      const t = Math.max(0, (distance - start) / (leg.end - start));
-      return {
-        z: leg.bend * Math.sin(Math.PI * t),
-        y: height + t * (leg.height - height),
-      };
-    }
-    start = leg.end;
-    height = leg.height;
-  }
-  return { z: 0, y: height };
-}
 export function onTrail(point: Direction) {
   return (
     point.x <= trailhead &&
@@ -72,18 +59,3 @@ export function constrainTrail(
 }
 
 export const patchLength = 16;
-export function nearbyPatches(x: number) {
-  const index = Math.floor((trailhead - x) / patchLength);
-  if (index < -2) {
-    return [];
-  }
-  const result: number[] = [];
-  for (
-    let i = Math.max(0, index - 3);
-    i <= index + 3 && i * patchLength < trailhead - summit;
-    i++
-  ) {
-    result.push(i);
-  }
-  return result;
-}

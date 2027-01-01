@@ -10,13 +10,13 @@ Pair the layered depth of Korean landscape painting (산수화) with the tactile
 
 ## Work through one visible problem at a time
 
-**Next up — follow one pine in North woods.** Capture a low-angle walk toward it, back away and turn around. Repeat at wide zoom. Start with the existing 32 m change in tree detail in `trees.ts`. Compare the trunk lean, crown outline and colour before and after the switch. Try deriving both shapes from the same branch layout first. This is a small first PR with an observable result.
+**Next up — mountain descent.** Reproduce the change underfoot and on the skyline separately. Check which changes coincide with a tile boundary.
 
 Work down the checklist in order. Each box can take more than one PR. When a change lands, record the PR, the improvement observed and any remaining issue here. Move the next step forward. The techniques are candidates to test. Keep the simplest one that looks good in motion.
 
 ### 1. A continuous landscape
 
-- [ ] **Trees.** Preserve the trunk, crown and seasonal colour across levels of detail. Check pine and plum from several angles. If a jump remains, try a short, stable dithered transition and check for shimmer. Keep it local to the transition. Consider illustrated distant silhouettes if they hold up during rotation. Check the separate outer visibility cutoff too.
+- [x] **Trees.** [PR #25](https://github.com/hoffa/cheonri.app/pull/25) removed the 32 m model change. Pines and plums retain the same branching silhouette. The shared fade uses a fixed pixel pattern in the last quarter of the detailed range. Check the North woods walking sequence in the review artifact. The distant treeline still ends within the loaded area. Revisit how it blends into the hills during the atmosphere pass.
 - [ ] **Mountain descent.** Walk downhill from Sky ridge toward the valley and reverse across tile boundaries. Identify whether changes come from the moving distant mesh, detailed tile creation or newly visible props. Keep shared terrain edges aligned. Try gradually blending distant vertex heights into the detailed surface. Keep the playable ground aligned with collision. If timing is the cause, test bounded prefetch in the direction of travel.
 - [ ] **Distance and atmosphere.** Layer increasingly pale blue-grey ridges and light valley mist. Preserve the route and recognizable peaks in winter, at sunrise and at dusk. Check trees and terrain together from the summit.
 

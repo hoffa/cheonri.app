@@ -1,5 +1,6 @@
 import type { Feature } from "./landscape.ts";
-import { occlusionFade } from "./visibility.ts";
+import { detailReach } from "./terrain.ts";
+import { occlusionFade, streamedMaterial } from "./visibility.ts";
 import { scenery, type Season } from "./seasons.ts";
 import * as T from "three";
 import { Model } from "./model.ts";
@@ -7,6 +8,7 @@ import { trees, type Species } from "./layout.ts";
 
 type Point = [number, number, number];
 const crown = new T.IcosahedronGeometry(0.5);
+const tuft = new T.SphereGeometry(0.52, 6, 2).toNonIndexed();
 
 export function treeGeometry(species: Species, season: Season = "spring") {
   const model = new Model();
@@ -22,7 +24,7 @@ export function treeGeometry(species: Species, season: Season = "spring") {
       r * 0.73,
       r,
       axis.length() + r * 0.55,
-      6,
+      5,
       1,
       true,
     ).toNonIndexed();
@@ -54,7 +56,7 @@ export function treeGeometry(species: Species, season: Season = "spring") {
         h * 0.94,
         size,
         season === "winter" ? highlight : leaf,
-        crown,
+        tuft,
       );
     }
   }
@@ -83,38 +85,10 @@ export function treeGeometry(species: Species, season: Season = "spring") {
   return model.finish();
 }
 
-function distantTree(species: Species, season: Season) {
-  const pine = species === "pine";
-  const model = new Model();
-  const colors = scenery[season].plum;
-  model.add(0, 1.25, 0, 0.32, 2.5, 0.32, 0x754335);
-  model.add(
-    0,
-    2.36,
-    0,
-    3.25,
-    pine ? 1.42 : 2.12,
-    3.12,
-    pine ? 0x284e3a : colors[0],
-    crown,
-  );
-  model.add(
-    0,
-    3.18,
-    0,
-    2.6,
-    1.63,
-    2.51,
-    season === "winter" || !pine ? colors[2] : 0x46724d,
-    crown,
-  );
-
-  return model.finish();
-}
-
 // Batch stationary trees by species. Only split off a translucent instance
 // when a tree comes between the player and the camera.
 export function grove(group: T.Group, solid: T.MeshLambertMaterial) {
+  const batchMaterial = streamedMaterial(solid, detailReach);
   // Reuse instance slots and fade materials across chunk transitions.
   const entries = Array.from(
     new Set(trees.map((t) => t.species)),
@@ -141,8 +115,7 @@ export function grove(group: T.Group, solid: T.MeshLambertMaterial) {
         slot,
         slots: new Map<string, ReturnType<typeof slot>>(),
         pool: Array<ReturnType<typeof slot>>(),
-        batch: new T.InstancedMesh(geometry, solid, 1),
-        far: new T.InstancedMesh(distantTree(species, "spring"), solid, 1),
+        batch: new T.InstancedMesh(geometry, batchMaterial, 1),
       };
     },
   );
@@ -209,19 +182,11 @@ export function grove(group: T.Group, solid: T.MeshLambertMaterial) {
         entry.batch.dispose();
         entry.batch = new T.InstancedMesh(
           geometry,
-          solid,
+          batchMaterial,
           2 ** Math.ceil(Math.log2(slots.size)),
         );
         entry.batch.frustumCulled = false;
-        entry.far.removeFromParent();
-        entry.far.dispose();
-        entry.far = new T.InstancedMesh(
-          entry.far.geometry,
-          solid,
-          entry.batch.instanceMatrix.count,
-        );
-        entry.far.frustumCulled = false;
-        group.add(entry.batch, entry.far);
+        group.add(entry.batch);
       }
     }
   }
@@ -230,8 +195,6 @@ export function grove(group: T.Group, solid: T.MeshLambertMaterial) {
     for (const entry of entries) {
       const geometry = treeGeometry(entry.species, season);
       entry.batch.geometry = geometry;
-      entry.far.geometry.dispose();
-      entry.far.geometry = distantTree(entry.species, season);
       for (const item of [...entry.slots.values(), ...entry.pool]) {
         item.individual.geometry = geometry;
       }
@@ -242,13 +205,15 @@ export function grove(group: T.Group, solid: T.MeshLambertMaterial) {
   }
 
   function reveal(ray: T.Ray, frustum: T.Frustum, dt: number) {
-    for (const { slots, batch, far } of entries) {
-      let distant = 0;
+    for (const { slots, batch } of entries) {
       let count = 0;
       for (const item of slots.values()) {
-        const distance = item.individual.position.distanceToSquared(ray.origin);
+        const { x, z } = item.individual.position;
+        const distanceSquared =
+          (x - ray.origin.x) ** 2 + (z - ray.origin.z) ** 2;
         const visible =
-          distance < 100 ** 2 && frustum.intersectsBox(item.trunkAndCrown);
+          distanceSquared < detailReach ** 2 &&
+          frustum.intersectsBox(item.trunkAndCrown);
         const material = item.fade(
           visible && ray.intersectsBox(item.bounds),
           dt,
@@ -256,18 +221,8 @@ export function grove(group: T.Group, solid: T.MeshLambertMaterial) {
         item.individual.material = material;
         item.individual.visible = visible && material !== solid;
         if (visible && material === solid) {
-          if (distance > 32 ** 2) {
-            far.setMatrixAt(distant++, item.individual.matrix);
-          } else {
-            batch.setMatrixAt(count++, item.individual.matrix);
-          }
+          batch.setMatrixAt(count++, item.individual.matrix);
         }
-      }
-
-      far.count = distant;
-      far.visible = distant > 0;
-      if (distant) {
-        far.instanceMatrix.needsUpdate = true;
       }
 
       batch.count = count;

@@ -4,6 +4,10 @@ import type { Direction } from "./walk.ts";
 // All chunks and the simulation sample the same two-metre lattice.
 export const spacing = 2;
 export const tileSize = 32;
+export const tileRadius = 2;
+// The walker can be half a tile away from the centre of the stream.
+export const detailReach = tileRadius * tileSize;
+
 export function riverX(z: number) {
   const t = Math.max(0, Math.abs(z) - river.straight);
 

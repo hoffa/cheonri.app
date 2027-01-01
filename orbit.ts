@@ -1,6 +1,6 @@
 import { referenceHeight, pixelsPerMetre, worldSize } from "./pixels.ts";
 import { PerspectiveCamera } from "three";
-import { heightAt } from "./terrain.ts";
+import { heightAt, detailReach } from "./terrain.ts";
 import type { Direction } from "./walk.ts";
 
 const radians = Math.PI / 180;
@@ -151,8 +151,7 @@ export function followCamera() {
     }
 
     camera.updateMatrixWorld();
-    // The detailed tiles extend at least 64 m in every direction. Allow
-    // for the outer corner of the view and for ground falling away.
+    // Allow for the outer corner of the view and for ground falling away.
     const angle = Math.atan2(rise, run);
     const tangent = Math.tan((fov * radians) / 2);
     const down = Math.sin(angle) - Math.cos(angle) * tangent;
@@ -163,7 +162,9 @@ export function followCamera() {
     const depth = (aim + rise + base) / down;
     const forward = depth * (Math.cos(angle) + Math.sin(angle) * tangent);
 
-    return Math.hypot(forward - run, depth * tangent * aspect) >= 60;
+    return (
+      Math.hypot(forward - run, depth * tangent * aspect) >= detailReach - 4
+    );
   }
 
   return { camera, advance, place };

@@ -1,7 +1,12 @@
 import { distance } from "./paths.ts";
-import { radius } from "./horizon.ts";
 import * as T from "three";
-import { tileSize, heightAt, riverX, villageClearance } from "./terrain.ts";
+import {
+  tileRadius,
+  tileSize,
+  heightAt,
+  riverX,
+  villageClearance,
+} from "./terrain.ts";
 import { paths } from "./trails.ts";
 import { cellSize, seedFor, feature, type Feature } from "./landscape.ts";
 import type { sceneryLayer } from "./visibility.ts";
@@ -244,7 +249,7 @@ export function wilderness(
   const loaded = new Set<Feature[]>();
   let changed = false;
   const stream = worldStream(
-    { radius: { x: radius, z: radius }, contains: () => true },
+    { radius: { x: tileRadius, z: tileRadius }, contains: () => true },
     (i, j, season: Season) => {
       const left = i * tileSize - tileSize / 2;
       const top = j * tileSize - tileSize / 2;

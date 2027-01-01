@@ -31,7 +31,7 @@ Toggle **Landscape view** with the mountain icon and rotate to look around. Togg
 - Set peaks, the river, the village clearing and bilingual survey points in `content/landscape.ts`. Coordinates are metres, with east along positive X and south along positive Z. Beyond the designed region the hills and vegetation continue procedurally.
 - `terrain.ts` samples the land independently of the roads. `ground-mesh.ts` uses the same two-metre grid and triangle diagonal as walking, pets and camera height. The surface has one ground height per coordinate. The bridge adds a local deck. Overhangs or stacked floors would need additional collision surfaces.
 - Add a polyline to `paths` in `trails.ts`. Include identical coordinates at each intended junction. Crossing edges alone do not create a junction. The renderer paints the line, scenery leaves room for it and `paths.ts` computes routes to positions along any connected edge. Distances measure horizontal map length. Check the route with the walker in `tests/mountain.test.ts` to catch water, buildings or steep grades. Guidance does not plan free-form detours.
-- `landscape.ts` generates features by cell for both collisions and rendering. `wilderness.ts` uses `world-stream.ts` to keep a five-by-five window of 32 m tiles. Eviction releases geometry and textures. Trees share instance batches, with simpler geometry beyond 32 m. `horizon.ts` reuses one lower-resolution mesh out to 4.1 km in landscape view. Its inner ring follows every vertex on the detailed perimeter.
+- `landscape.ts` generates features by cell for both collisions and rendering. `wilderness.ts` uses `world-stream.ts` to keep a five-by-five window of 32 m tiles. Eviction releases geometry and textures. Trees use one instanced silhouette per species across all distances. The outer quarter of the guaranteed detail radius uses a screen-space fade before tile eviction. `horizon.ts` reuses one lower-resolution mesh out to 4.1 km in landscape view. Its inner ring follows every vertex on the detailed perimeter.
 
 ## Extending the courtyard
 
@@ -68,7 +68,7 @@ Run `npm run fix` to apply ESLint fixes before Prettier. It adds blank lines bet
 
 ### Visual and performance review
 
-On pull requests, the Actions summary compares the built game with the base commit’s published files in `docs/`. Download **courtyard-review** within 14 days for desktop and phone screenshots, red pixel differences and the report. Locally, run `git fetch origin main`, `npm run build` and `npm run review -- origin/main`. Results go to `test-results/review/`. Substitute a commit ID to explore another baseline.
+On pull requests, the Actions summary compares the built game with the base commit’s published files in `docs/`. Download **courtyard-review** within 14 days for desktop and phone screenshots, red pixel differences and the report. Locally, run `git fetch origin main`, `npm run build` and `npm run review -- origin/main`. Results go to `test-results/review/`. Substitute a commit ID to explore another baseline. Compare the forest sequences in order to check how the North woods trees look while crossing the former detail boundary in each direction.
 
 The report measures compressed JavaScript size, opening draw calls and triangles, then median and 95th percentile intervals over 40 frames of scripted walking after warmup. Chromium uses software WebGL. Frame pacing and runner load affect these numbers. Repeat surprising results and verify on real hardware.
 

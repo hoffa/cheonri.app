@@ -89,6 +89,14 @@ await test("a new branch can turn east, reconnect by coordinate and shorten a jo
 });
 await test("world-anchored terrain levels cover the window once and reuse their buffers", () => {
   const land = distantLand();
+  let previousEdge = tileSize * (tileRadius + 1);
+  for (const { start, reach, half, step } of land.levels) {
+    assert.ok(start >= previousEdge);
+    assert.ok(start < reach);
+    assert.ok(reach <= half - step);
+    previousEdge = half + step;
+  }
+
   const buffers = land.levels.map((level) =>
     level.mesh.getAttribute("position"),
   );
@@ -96,6 +104,7 @@ await test("world-anchored terrain levels cover the window once and reuse their 
     summit,
     trailhead,
     { x: 614, z: -720 },
+    { x: -1296.01, z: -688.01 },
     { x: -1616.01, z: -745 },
     { x: -1615.99, z: -745 },
   ]) {

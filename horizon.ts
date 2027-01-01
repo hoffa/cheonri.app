@@ -20,11 +20,18 @@ function square(p: Direction, snap: number, half: number): Square {
 // Each level snaps to the next coarser lattice. The inner square is cut out
 // exactly, even when the two grids shift on different frames.
 export function distantLand() {
+  // The previous square can shift by half its snap interval. Its entire
+  // perimeter must still meet the unmodified inner surface of this grid.
+  let innerLimit = tileSize * (tileRadius + 1);
   const levels = Array.from({ length: 6 }, (_, i) => {
     const step = firstCoarseStep * 2 ** i;
     const half = 16 * step;
 
-    return { ...terrainGrid(32, step, step * 2), step, half };
+    const reach = half - step;
+    const start = Math.max(innerLimit, reach * 0.76);
+    innerLimit = half + step;
+
+    return { ...terrainGrid(32, step, step * 2), step, half, start, reach };
   });
 
   function update(p: Direction, season: Season) {
@@ -45,7 +52,7 @@ export function outlook(scene: T.Scene, group: T.Group, tint: T.Color) {
   for (const level of land.levels) {
     const part = new T.Mesh(
       level.mesh,
-      terrainMaterial(tint, null, level.half - level.step),
+      terrainMaterial(tint, null, level.reach, level.start),
     );
     part.frustumCulled = false;
     far.add(part);

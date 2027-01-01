@@ -1,7 +1,6 @@
 import { distance } from "./paths.ts";
 import * as T from "three";
 import {
-  detailReach,
   tileRadius,
   tileSize,
   heightAt,
@@ -12,7 +11,7 @@ import { paths } from "./trails.ts";
 import { cellSize, seedFor, feature, type Feature } from "./landscape.ts";
 
 import { summit, river } from "./content/landscape.ts";
-import { streamedMaterial, type sceneryLayer } from "./visibility.ts";
+import type { sceneryLayer } from "./visibility.ts";
 
 import { groundMesh, terrainMaterial } from "./ground-mesh.ts";
 import { worldStream } from "./world-stream.ts";
@@ -244,10 +243,10 @@ function details(
 
 export function wilderness(
   group: ReturnType<typeof sceneryLayer>,
+  surfaces: T.Group,
   solid: T.MeshLambertMaterial,
   tint: T.Color,
 ) {
-  const propMaterial = streamedMaterial(solid, detailReach);
   let base = field("spring");
   let current: Season = "spring";
   const loaded = new Set<Feature[]>();
@@ -272,9 +271,9 @@ export function wilderness(
         paint(left, top, base, season, features),
       );
       const ground = new T.Mesh(groundMesh(left, top, season), material);
-      group.add(ground);
+      group.add(ground, surfaces);
       const geometry = details(left, top, features, season);
-      const props = geometry ? new T.Mesh(geometry, propMaterial) : undefined;
+      const props = geometry ? new T.Mesh(geometry, solid) : undefined;
       if (props) {
         group.add(props);
       }

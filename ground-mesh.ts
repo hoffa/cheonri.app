@@ -179,15 +179,18 @@ export function terrainMaterial(
   tint: T.Color,
   map: T.Texture | null = null,
   reach = detailReach,
+  start = reach * 0.76,
 ) {
   const material = new T.MeshBasicMaterial({ map, vertexColors: true });
   material.color = tint;
   material.onBeforeCompile = (shader) => {
+    shader.uniforms["blendStart"] = { value: start };
     shader.uniforms["reach"] = { value: reach };
     shader.vertexShader =
       `
     attribute vec4 coarse;
     uniform float reach;
+    uniform float blendStart;
     varying vec4 transition;
  ` +
       shader.vertexShader.replace(
@@ -195,7 +198,7 @@ export function terrainMaterial(
         `
     #include <begin_vertex>
     vec2 offset = abs((modelMatrix * vec4(position,1.)).xz);
-    float weight = smoothstep(0.76 * reach, reach, max(offset.x,offset.y));
+    float weight = smoothstep(blendStart, reach, max(offset.x,offset.y));
     transformed.y = mix(position.y,coarse.w,weight);
     transition = vec4(coarse.rgb,weight);
  `,

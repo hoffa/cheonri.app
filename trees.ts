@@ -1,6 +1,6 @@
 import type { Feature } from "./landscape.ts";
 import { detailReach } from "./terrain.ts";
-import { occlusionFade, streamedMaterial } from "./visibility.ts";
+import { occlusionFade } from "./visibility.ts";
 import { scenery, type Season } from "./seasons.ts";
 import * as T from "three";
 import { Model } from "./model.ts";
@@ -88,7 +88,6 @@ export function treeGeometry(species: Species, season: Season = "spring") {
 // Batch stationary trees by species. Only split off a translucent instance
 // when a tree comes between the player and the camera.
 export function grove(group: T.Group, solid: T.MeshLambertMaterial) {
-  const batchMaterial = streamedMaterial(solid, detailReach);
   // Reuse instance slots and fade materials across chunk transitions.
   const entries = Array.from(
     new Set(trees.map((t) => t.species)),
@@ -115,7 +114,7 @@ export function grove(group: T.Group, solid: T.MeshLambertMaterial) {
         slot,
         slots: new Map<string, ReturnType<typeof slot>>(),
         pool: Array<ReturnType<typeof slot>>(),
-        batch: new T.InstancedMesh(geometry, batchMaterial, 1),
+        batch: new T.InstancedMesh(geometry, solid, 1),
       };
     },
   );
@@ -182,7 +181,7 @@ export function grove(group: T.Group, solid: T.MeshLambertMaterial) {
         entry.batch.dispose();
         entry.batch = new T.InstancedMesh(
           geometry,
-          batchMaterial,
+          solid,
           2 ** Math.ceil(Math.log2(slots.size)),
         );
         entry.batch.frustumCulled = false;

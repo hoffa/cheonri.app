@@ -1,7 +1,7 @@
 import * as T from "three";
 import { stand } from "./layout.ts";
 import type { Bowl } from "./simulation/inventory.ts";
-export function displayBowl(group: T.Group) {
+export function displayBowl(group: T.Group, offset = 0, size = 1) {
   const material = new T.MeshLambertMaterial();
   let last: Bowl | undefined;
   let mesh: T.Mesh | undefined;
@@ -43,7 +43,8 @@ export function displayBowl(group: T.Group) {
       ),
       material,
     );
-    mesh.position.set(stand.x, 0.64, stand.z);
+    mesh.scale.setScalar(size);
+    mesh.position.set(stand.x + offset, 0.64, stand.z);
     group.add(mesh);
   };
 }

@@ -6,11 +6,29 @@
     <title>Cheonri · 천리</title>
     <link rel="icon" type="image/svg+xml" href="./seal.svg" />
     <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./opening.css" />
   </head>
-  <body>
+  <body data-screen="title">
+    <div id="title">
+      <div class="wordmark"><span lang="ko">천리</span>Cheonri</div>
+      <button id="continue" data-text="resumeGame" disabled></button>
+      <button id="new-game" data-text="newGame" disabled></button>
+    </div>
+    <div id="card">
+      <div id="passage">
+        <strong></strong>
+        <div></div>
+        <button id="advance"></button>
+      </div>
+      <button id="skip" data-text="skipChild"></button>
+    </div>
     <canvas data-label="walk" aria-describedby="hint"></canvas>
+    <button id="destination"></button>
     <h1>
-      <span lang="ko" aria-hidden="true">천리</span> <b data-text="brand"></b>
+      <button id="menu" data-label="returnTitle">
+        <span lang="ko" aria-hidden="true">천리</span> <b data-text="brand"></b>
+        <small>☰</small>
+      </button>
     </h1>
     <p id="hint">
       <span data-text="desktop"></span><span data-text="touch"></span>

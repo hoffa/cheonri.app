@@ -1,9 +1,14 @@
+import type { Language } from "./locales";
 import { stages, deviation, collapseLimit } from "./simulation/pottery";
 import { words } from "./content/kiln";
-import type { Life } from "./simulation/life";
-import type { Language } from "./locales";
+import type { wheel } from "./simulation/pottery";
+type Host = {
+  readonly session:
+    Pick<ReturnType<typeof wheel>, "marks" | "stage"> | undefined;
+  press(offset: number): void;
+};
 
-export function wheelUI(life: Life, root: HTMLElement, finish: () => void) {
+export function wheelUI(host: Host, root: HTMLElement, finish: () => void) {
   const clay = root.querySelector("path");
   const cursor = root.querySelector("circle");
   const band = root.querySelector("rect[data-safe]");
@@ -22,7 +27,7 @@ export function wheelUI(life: Life, root: HTMLElement, finish: () => void) {
   };
 
   const start = (lang: Language) => {
-    const session = life.session;
+    const session = host.session;
     if (!session) {
       return;
     }
@@ -55,8 +60,8 @@ export function wheelUI(life: Life, root: HTMLElement, finish: () => void) {
     };
 
     button.onclick = () => {
-      life.press(offset);
-      if (!life.session) {
+      host.press(offset);
+      if (!host.session) {
         stop();
         finish();
 

@@ -1,0 +1,152 @@
+#title,
+#card,
+#destination,
+#skip[hidden],
+body[data-screen="title"] > :not(#title, nav),
+body:not([data-screen="village"]) nav > :not(#language),
+body[data-screen="card"] > :not(#card, h1, #notice),
+body[data-screen="walk"] > :not(canvas, h1, #destination, #notice, #hint),
+body[data-screen="line"] > :not(canvas, #conversation, #notice) {
+  display: none;
+}
+
+#menu {
+  background: none;
+  color: inherit;
+  text-shadow: inherit;
+  font: inherit;
+  border: 0;
+  padding: 0;
+  min-height: 32px;
+}
+
+#menu small {
+  font: 16px sans-serif;
+}
+
+body[data-screen="title"] #title,
+body[data-screen="card"] #card {
+  display: flex;
+  position: fixed;
+  inset: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  background:
+    linear-gradient(#fff0 24%, #102e2c80),
+    url("/hills.svg") center / cover;
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+  font:
+    700 clamp(52px, 11vw, 100px) "Pixelify Sans",
+    sans-serif;
+  text-shadow: 0 4px #204940;
+  margin-bottom: 4vh;
+}
+
+.wordmark span {
+  background: #a8412f;
+  font: bold 0.36em serif;
+  writing-mode: vertical-rl;
+  padding: 0.2em 0.08em;
+  text-shadow: none;
+}
+
+#title button,
+#advance,
+#destination {
+  min-width: 190px;
+  min-height: 46px;
+  font-size: 18px;
+  box-shadow: 0 3px #213831;
+}
+
+#title button:disabled {
+  cursor: default;
+  opacity: 0.58;
+}
+
+#continue:enabled,
+#continue:disabled + #new-game,
+body[data-screen="walk"] #destination {
+  background: #204940;
+  color: #fff6dc;
+}
+
+body[data-screen="card"] #card {
+  background: #090908;
+}
+
+#passage {
+  width: min(82vw, 29em);
+  text-wrap: balance;
+  word-break: keep-all;
+  font:
+    clamp(18px, 3.8vw, 25px)/1.6 Georgia,
+    serif;
+}
+
+#passage strong {
+  color: #e5b586;
+  font:
+    500 17px "Source Sans 3",
+    sans-serif;
+  letter-spacing: 0.07em;
+}
+
+#passage div {
+  margin: 3vh auto 5vh;
+}
+
+#advance {
+  margin: auto;
+}
+
+#skip {
+  position: absolute;
+  bottom: 1vh;
+  color: #e0d8c6;
+  background: none;
+  border: none;
+}
+
+body[data-screen="walk"] #destination {
+  display: flex;
+  position: fixed;
+  left: 50%;
+  translate: -50%;
+  bottom: 14%;
+  padding: 0 18px;
+  white-space: nowrap;
+}
+
+body[data-screen="walk"] #hint {
+  bottom: 4%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #passage,
+  body[data-screen="walk"] canvas {
+    animation: emerge 0.65s ease-out;
+  }
+}
+
+@keyframes emerge {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+body[data-screen="walk"] {
+  background: #090908;
+}

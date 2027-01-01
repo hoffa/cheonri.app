@@ -48,3 +48,7 @@ Work down the checklist in order. Each box can take more than one PR. When a cha
 - Inspect close, walking and wide views on desktop and touch layouts. Include a low orbit and an overhead view. Check the change alongside previously finished work.
 - Compare draw calls, triangles, frame timing and resource counts after repeated travel or customization. Keep streaming bounded. Review budgets with evidence and distinguish browser emulation from physical phone testing.
 - Build reusable tools for detail transitions, atmosphere, surface decoration, organic meshes and materials as the examples establish their needs. Keep art changes independent of movement, collision and saves. Keep pure refactors separate.
+
+### Opening
+
+- [x] Reuse the wardrobe landscape and seal on the title screen. Let the player advance the black story cards at their own pace. Check the child and adult in the same courtyard, and the little bowl beside the adult display space. Use `?playground&opening` for a separate rehearsal.

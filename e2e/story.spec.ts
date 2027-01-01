@@ -1,3 +1,4 @@
+import { enterVillage } from "./village";
 import { expect, test } from "@playwright/test";
 
 test.use({ reducedMotion: "reduce" });
@@ -18,6 +19,7 @@ test("talk, give a keepsake, continue the next morning and keep sandbox state se
   };
 
   await page.goto("/");
+  await enterVillage(page);
   if (hasTouch) {
     await choose("Talk · Mother");
   } else {
@@ -33,6 +35,7 @@ test("talk, give a keepsake, continue the next morning and keep sandbox state se
   await expect(line).toContainText("tie it on");
   await choose("See you later");
   await page.reload();
+  await enterVillage(page);
   await choose("Talk · Mother");
   await expect(line).toContainText("tiny stitches");
   await expect(page.locator("#responses .gift")).toHaveCount(0);
@@ -54,6 +57,7 @@ test("talk, give a keepsake, continue the next morning and keep sandbox state se
   await expect(line).toContainText("ripples");
   await expect(page.locator(".gift")).toBeVisible();
   await page.goto("/");
+  await enterVillage(page);
   await page.locator("#language").selectOption("ko");
   await choose("대화 · 어머니");
   await expect(line).toContainText("고운 땀");

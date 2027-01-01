@@ -1,8 +1,10 @@
+import { enterVillage } from "./village";
 import { expect, test } from "@playwright/test";
 
 test("a reveal gesture never takes a reply", async ({ page, hasTouch }) => {
   await page.clock.install();
   await page.goto("/");
+  await enterVillage(page);
   const talk = page.locator("#talk");
   await expect(talk).toBeVisible();
   await page.clock.pauseAt(
@@ -47,6 +49,7 @@ test("a reveal gesture never takes a reply", async ({ page, hasTouch }) => {
 
 test("speed changes apply mid-line and survive reloading", async ({ page }) => {
   await page.goto("/");
+  await enterVillage(page);
   await page.locator("#language").selectOption("ko");
   await page.locator("#talk").click();
   const speed = page.locator("#text-speed");
@@ -56,6 +59,7 @@ test("speed changes apply mid-line and survive reloading", async ({ page }) => {
   await expect(page.locator("#spoken")).toHaveText(/일어.*[.?!]/u);
   await expect(page.locator("#reveal")).toBeHidden();
   await page.reload();
+  await enterVillage(page);
   await page.locator("#talk").click();
   await expect(speed).toHaveValue("instant");
   await expect(page.locator("#reveal")).toBeHidden();

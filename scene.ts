@@ -6,6 +6,7 @@ import { outlook } from "./horizon.ts";
 import { meals } from "./meals";
 import { lanterns, lamplight } from "./lanterns";
 import { daylight } from "./daylight";
+import type { Profile } from "./simulation/pottery";
 import { displayBowl } from "./bowl";
 import { animateWalker, residents } from "./residents";
 import type { Life } from "./simulation/life";
@@ -53,7 +54,8 @@ export function walkingScene(
     shadow.material.color,
   );
   const showMeals = meals(yard.group, life);
-  const showBowl = displayBowl(yard.village);
+  let child = false;
+  let showBowl = displayBowl(yard.village);
   scene.add(sun, sky, model.body);
 
   const drawResidents = residents(yard.village, life, shadow);
@@ -178,6 +180,10 @@ export function walkingScene(
       time,
       life.dining ? "supper" : undefined,
     );
+    if (child) {
+      model.body.scale.set(0.7, 0.7 * model.body.scale.y, 0.7);
+    }
+
     renderer.render(scene, camera);
 
     // Reuse this frame's culling data instead of scanning on skipped frames.
@@ -213,6 +219,20 @@ export function walkingScene(
 
     setLantern(on: boolean) {
       carrying = on;
+    },
+
+    setChild(young: boolean) {
+      child = young;
+      model.body.scale.setScalar(1);
+    },
+
+    displayKeepsake(bowl: Profile) {
+      displayBowl(
+        yard.village,
+        -0.42,
+        0.59,
+      )({ profile: bowl, id: 0, glazed: false });
+      showBowl = displayBowl(yard.village, 0.27);
     },
     setSeason,
     draw,

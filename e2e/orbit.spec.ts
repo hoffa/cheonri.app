@@ -10,7 +10,7 @@ test("zoom and tilt stay within the rendering budget through village, woods and 
   await page.addInitScript(installProbe);
   await page.goto("/?playground");
   await page.evaluate(() => {
-    window.review.frozen = false;
+    window.review.frozenAt = null;
   });
   const canvas = page.locator("body > canvas");
   const dimensions = () =>

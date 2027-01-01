@@ -1,9 +1,9 @@
-import { distantLand, radius } from "../horizon.ts";
+import { distantLand } from "../horizon.ts";
 import { distance, network, polyline } from "../paths.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Vector3, Mesh, Raycaster, MeshBasicMaterial } from "three";
-import { spacing, heightAt, tileSize, riverX } from "../terrain.ts";
+import { spacing, heightAt, tileRadius, tileSize, riverX } from "../terrain.ts";
 import { groundMesh } from "../ground-mesh.ts";
 import { summit, places, trailhead, southPath } from "../content/landscape.ts";
 import { passable } from "../landscape.ts";
@@ -84,7 +84,7 @@ await test("a new branch can turn east, reconnect by coordinate and shorten a jo
 await test("distant terrain shares the entire near perimeter, reusing the buffer after travel", () => {
   const land = distantLand();
   const buffer = land.mesh.getAttribute("position");
-  const r = tileSize * (radius + 0.5);
+  const r = tileSize * (tileRadius + 0.5);
   for (const p of [summit, trailhead, { x: 614, z: -720 }]) {
     land.update(p, "winter");
     assert.equal(land.mesh.getAttribute("position"), buffer);

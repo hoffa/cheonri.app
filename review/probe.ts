@@ -3,12 +3,12 @@ type Frame = { time: number; draws: number; triangles: number };
 
 declare global {
   interface Window {
-    review: { frozen: boolean; frames: Frame[] };
+    review: { frozenAt: number | null; frames: Frame[] };
   }
 }
 
 export function installProbe() {
-  const probe: Window["review"] = { frozen: true, frames: [] };
+  const probe: Window["review"] = { frozenAt: 0, frames: [] };
   window.review = probe;
   const gl = WebGL2RenderingContext.prototype;
   let draws = 0;
@@ -42,7 +42,7 @@ export function installProbe() {
     schedule((time) => {
       draws = 0;
       triangles = 0;
-      callback(probe.frozen ? 0 : time);
+      callback(probe.frozenAt ?? time);
       if (draws > 0) {
         probe.frames.push({ time, draws, triangles });
       }

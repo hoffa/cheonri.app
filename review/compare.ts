@@ -10,6 +10,7 @@ import {
 import { gzipSync } from "node:zlib";
 import { chromium } from "@playwright/test";
 import { PNG } from "pngjs";
+import { forestWalk } from "./forest.ts";
 import { installProbe } from "./probe.ts";
 
 const referenceRef = process.argv[2] ?? "origin/main";
@@ -111,12 +112,17 @@ async function measure(
     await page.keyboard.down("d");
     await page.evaluate(() => {
       window.review.frames = [];
-      window.review.frozen = false;
+      window.review.frozenAt = null;
     });
     await page.waitForFunction(() => window.review.frames.length >= 51);
     const frames = await page.evaluate(() =>
       window.review.frames.slice(10, 51),
     );
+    await page.keyboard.up("d");
+    if (view === "desktop") {
+      await forestWalk(page, out + "/" + label);
+    }
+
     const intervals = frames
       .slice(1)
       .map((frame, i) => frame.time - (frames[i]?.time ?? frame.time))

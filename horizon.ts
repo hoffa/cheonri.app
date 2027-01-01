@@ -1,13 +1,18 @@
 import { river } from "./content/landscape.ts";
 import * as T from "three";
-import { spacing, tileSize, vertexHeight, riverX } from "./terrain.ts";
+import {
+  spacing,
+  tileSize,
+  tileRadius,
+  vertexHeight,
+  riverX,
+} from "./terrain.ts";
 import type { Season } from "./seasons.ts";
 import type { Direction } from "./walk.ts";
 
 // The inner perimeter follows every vertex of the high-detail window.
 // The same number of samples covers progressively larger squares beyond it.
-export const radius = 2;
-const inner = tileSize * (radius + 0.5);
+const inner = tileSize * (tileRadius + 0.5);
 const subdivisions = (2 * inner) / spacing;
 const rings = [
   inner,

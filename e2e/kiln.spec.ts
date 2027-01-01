@@ -1,3 +1,4 @@
+import { enterVillage } from "./village";
 import { test, expect, type Page } from "@playwright/test";
 
 test.use({ reducedMotion: "reduce" });
@@ -47,6 +48,7 @@ test("walk to the kiln, shape a bowl, keep it through reload, gift it and hear F
   await page.clock.install();
   const { hit, shape } = inputs(page, hasTouch);
   await page.goto("/");
+  await enterVillage(page);
   await hit("Talk · Mother");
   await hit("Does Father need a hand?");
   await expect(page.locator("#line")).toContainText("kiln");
@@ -96,6 +98,7 @@ test("walk to the kiln, shape a bowl, keep it through reload, gift it and hear F
   await shape();
   await hit("Keep my bowl");
   await page.reload();
+  await enterVillage(page);
   await expect(page.locator("#journey")).toContainText("Clay bowl");
   await expect(page.locator("#talk")).toHaveText("Talk · Father");
   await page.locator("#road").click();
@@ -105,6 +108,7 @@ test("walk to the kiln, shape a bowl, keep it through reload, gift it and hear F
   await expect(page.locator("#line")).toContainText("table");
   await hit("See you later");
   await page.reload();
+  await enterVillage(page);
   await hit("Talk · Mother");
   await expect(page.locator("#line")).toContainText("sparrow");
   await expect(page.getByText("Give my bowl to Mother")).toHaveCount(0);
@@ -147,6 +151,7 @@ test("the isolated workshop can sell, spend, and run a Korean lesson", async ({
   await expect(page.locator("#wheel")).toContainText("굽 잡기");
   await page.keyboard.press("Escape");
   await page.goto("/");
+  await enterVillage(page);
   await expect(page.locator("#journey")).toBeHidden();
 });
 test("the hand lantern toggles separately from daylight and from playground saves", async ({
@@ -155,8 +160,10 @@ test("the hand lantern toggles separately from daylight and from playground save
 }) => {
   const { hit } = inputs(page, hasTouch);
   await page.goto("/");
+  await enterVillage(page);
   await hit("Hand lantern");
   await page.reload();
+  await enterVillage(page);
   const lamp = page.locator("#lantern");
   await expect(lamp).toHaveAttribute("aria-pressed", "true");
   await page.goto("/?playground");

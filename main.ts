@@ -1,236 +1,43 @@
-import { summit } from "./content/landscape.ts";
-import { roadControl } from "./road-ui";
-import { roadWalk, restorePosition } from "./travel";
-import { seats } from "./content/dialogue";
-import { storyPlayground } from "./playground";
-import { village } from "./content/village";
-import { villageLife } from "./simulation/life";
-import { storage } from "./storage";
-import { storyUI } from "./story-ui";
-import { courtyardMusic } from "./music";
-import { seasons } from "./seasons";
+import { play } from "./game";
+import { firstBowl } from "./simulation/opening";
 import { languagePicker } from "./language";
-import { companionTrail } from "./companion";
-import { controls } from "./input";
-import { walkingScene } from "./scene";
+import { storage } from "./storage";
 
-import { obstacles } from "./layout";
-import { frameClock, fixedRate } from "./clock";
-
-import { wardrobe } from "./wardrobe";
-import { decodeLook, saveKey } from "./appearance";
-const selector = document.querySelector<HTMLSelectElement>("#language");
-if (!selector) {
-  throw new Error("Missing language picker");
+const picker = document.querySelector<HTMLSelectElement>("#language");
+const start = document.querySelector<HTMLButtonElement>("#new-game");
+const resume = document.querySelector<HTMLButtonElement>("#continue");
+if (!picker || !start || !resume) {
+  throw new Error("Missing menu controls");
 }
 
-const language = languagePicker(selector);
-const music = document.querySelector<HTMLButtonElement>("#music");
-if (music) {
-  courtyardMusic(music);
-}
+const language = languagePicker(picker);
+const params = new URLSearchParams(location.search);
+const sandbox = params.has("playground");
+const saves = storage(sandbox);
+const saved = saves.load("cheonri.opening");
+const direct = sandbox && !params.has("opening");
 
-const canvas = document.querySelector<HTMLCanvasElement>("body > canvas");
-const hint = document.querySelector<HTMLElement>("#hint");
-const dialog = document.querySelector<HTMLDialogElement>("#wardrobe");
-const notice = document.querySelector("output");
-if (!canvas || !notice || !hint || !dialog) {
-  throw new Error("Missing walking canvas or control hint");
-}
-
-const playground = new URLSearchParams(location.search).has("playground");
-const saves = storage(playground);
-const positionKey = "cheonri.position";
-const player = restorePosition(saves.load(positionKey), obstacles);
-let companion = companionTrail(player, obstacles);
-const guide = roadWalk();
-const storyKey = "cheonri.day";
-const life = villageLife(village, obstacles, saves.load(storyKey));
-const updateRoad = roadControl(player, guide);
-const look = decodeLook(saves.load(saveKey));
-const saveStory = () => {
-  const positionSaved = saves.write(
-    positionKey,
-    JSON.stringify({ x: player.x, z: player.z, facing: player.facing }),
-  );
-  notice.hidden = saves.write(storyKey, life.serialize()) && positionSaved;
-};
-
-window.addEventListener("pagehide", saveStory);
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) {
-    saveStory();
+function enter(fresh: boolean) {
+  const chapter = firstBowl(fresh ? null : saved);
+  if (direct || (!fresh && saved === null)) {
+    chapter.skip();
   }
-});
-const input = controls(
-  canvas,
-  () =>
-    dialog.open ||
-    life.talking ||
-    document.activeElement instanceof HTMLSelectElement,
-);
-const scene = walkingScene(canvas, look, life);
-const view = document.querySelector<HTMLButtonElement>("#view");
-const reset = document.querySelector<HTMLButtonElement>("#reset-view");
-if (!view || !reset) {
-  throw new Error("Missing camera controls");
+
+  play(language, saves, chapter, fresh, direct);
 }
 
-view.onclick = () => {
-  const point =
-    Math.hypot(player.x - summit.x, player.z - summit.z) > 50
-      ? summit
-      : { x: 0, z: 0 };
-  view.ariaPressed = String(
-    input.orbit.landscape(Math.atan2(player.x - point.x, player.z - point.z)),
-  );
-};
-
-reset.onclick = () => {
-  input.orbit.reset();
-  view.ariaPressed = "false";
-};
-
-const lantern = document.querySelector<HTMLButtonElement>("#lantern");
-if (lantern) {
-  const setLamp = (on: boolean) => {
-    scene.setLantern(on);
-    lantern.ariaPressed = String(on);
+if (direct) {
+  enter(false);
+} else {
+  resume.disabled = saved === null && saves.load("cheonri.day") === null;
+  start.disabled = false;
+  resume.onclick = () => {
+    enter(false);
   };
 
-  setLamp(saves.load("cheonri.lantern") === "true");
-  lantern.onclick = () => {
-    const on = lantern.ariaPressed !== "true";
-    setLamp(on);
-    saves.write("cheonri.lantern", String(on));
-  };
-}
-
-const story = storyUI(
-  life,
-  language,
-  player,
-  saves,
-  saveStory,
-  input.clear,
-  () => {
-    Object.assign(player, seats.player);
-    companion = companionTrail(player, obstacles);
-  },
-);
-if (playground) {
-  storyPlayground(life, saveStory, story, (position, offset = 1.65) => {
-    guide.stop();
-    // Stand on the courtyard side of each authored stop.
-    const distance = Math.hypot(position.x, position.z);
-    const scale = distance > offset ? 1 - offset / distance : 0;
-    player.x = position.x * scale;
-    player.z = position.z * scale;
-    companion = companionTrail(player, obstacles);
-  });
-}
-
-// Demo control only. A calendar can drive the same scene API later.
-function demoPicker<T extends string>(
-  id: string,
-  values: readonly T[],
-  initial: T,
-  labels: (t: typeof language.messages) => Record<T, string>,
-  apply: (value: T) => void,
-) {
-  const picker = document.querySelector<HTMLSelectElement>(id);
-  if (!picker) {
-    throw new Error("Missing demo control " + id);
-  }
-
-  for (const value of values) {
-    const option = new Option("", value);
-    picker.add(option);
-    language.bind((t) => {
-      option.text = labels(t)[value];
-    });
-  }
-
-  picker.value = initial;
-  picker.onchange = () => {
-    const value = values[picker.selectedIndex];
-    if (value !== undefined) {
-      apply(value);
+  start.onclick = () => {
+    if (resume.disabled || confirm(language.messages.ui.restartGame)) {
+      enter(true);
     }
-
-    picker.blur();
   };
 }
-
-demoPicker("#season", seasons, "spring", (t) => t.seasons, scene.setSeason);
-const ambient = fixedRate(10, scene.updateAmbient);
-let clock = frameClock();
-let time = 0;
-
-let sceneMoving = false;
-let request = 0;
-
-function frame(now: number) {
-  request = requestAnimationFrame(frame);
-  const direction = input.read();
-  if (life.talking) {
-    guide.stop();
-  }
-
-  const active = guide.active || direction.x !== 0 || direction.z !== 0;
-  const dt = clock(now, active || sceneMoving ? 60 : 20);
-  if (dt === undefined) {
-    return;
-  }
-
-  const { yaw, moving: orbiting } = scene.advance(input.orbit.target, dt);
-  const moving =
-    !life.talking && guide.step(player, direction, dt, yaw, obstacles);
-  if (moving && hint && !hint.hidden) {
-    hint.hidden = true;
-  }
-
-  life.tick(dt);
-  story.update(yaw, updateRoad);
-  if (!life.eating) {
-    companion.follow(player, dt);
-  }
-
-  ambient(dt);
-  time += dt;
-  sceneMoving =
-    scene.draw(player, moving, time, dt, companion.follower) || orbiting;
-}
-
-function resume() {
-  cancelAnimationFrame(request);
-  clock = frameClock();
-  if (!document.hidden && dialog?.open !== true) {
-    request = requestAnimationFrame(frame);
-  }
-}
-
-wardrobe(
-  dialog,
-  canvas,
-  look,
-  {
-    save(next) {
-      notice.hidden = saves.write(saveKey, JSON.stringify(next));
-    },
-
-    pause() {
-      guide.stop();
-      input.clear();
-      cancelAnimationFrame(request);
-    },
-    preview: scene.preview,
-    finish(next) {
-      scene.restore(next);
-      resume();
-    },
-  },
-  language,
-);
-document.addEventListener("visibilitychange", resume);
-resume();

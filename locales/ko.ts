@@ -17,6 +17,14 @@ export const ko: Messages = {
     instant: "글자 · 한 번에",
   },
   ui: {
+    newGame: "새 게임",
+    resumeGame: "이어하기",
+    returnTitle: "첫 화면으로",
+    restartGame: "저장된 여정을 지우고 새로 시작할까요?",
+    skipChild: "어린 시절 건너뛰기",
+    advance: "다음",
+    speakTo: "대화",
+
     resetView: "카메라 초기화",
     view: "풍경 보기",
     textSpeed: "대화 속도",

@@ -27,6 +27,14 @@ export const en = {
     instant: "Text · Instant",
   },
   ui: {
+    newGame: "New game",
+    resumeGame: "Continue",
+    returnTitle: "Return to title",
+    restartGame: "Start over and replace your saved journey?",
+    skipChild: "Skip childhood",
+    advance: "Next",
+    speakTo: "Talk",
+
     resetView: "Reset camera",
     view: "Landscape view",
     textSpeed: "Dialogue speed",

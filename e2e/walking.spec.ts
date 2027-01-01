@@ -1,3 +1,4 @@
+import { enterVillage } from "./village";
 import { renderBudgets } from "../tests/render-budgets";
 import { test, expect, type Page } from "@playwright/test";
 
@@ -73,6 +74,7 @@ test("the courtyard renders, rotates and responds to walking", async ({
     }
   });
   await page.goto("/");
+  await enterVillage(page);
   await expect(page).toHaveTitle(/Cheonri/);
   const hint = page.locator("#hint");
   await expect(hint).toBeVisible();
@@ -155,6 +157,7 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
+  await enterVillage(page);
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
 
@@ -216,6 +219,7 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   const after = await sample(page);
   expect(after.pixels).not.toEqual(before.pixels);
   await page.reload();
+  await enterVillage(page);
   await choose("Wardrobe");
   await expect(button("Jacket · Indigo")).toHaveAttribute(
     "aria-pressed",
@@ -275,6 +279,7 @@ test("Korean labels and language preference follow the player across reloads", a
   page,
 }) => {
   await page.goto("/");
+  await enterVillage(page);
   await page.getByRole("combobox", { name: "Language" }).selectOption("ko");
   await page.getByRole("button", { name: "옷장" }).click();
   await page.getByRole("button", { name: "바지", exact: true }).click();
@@ -283,6 +288,7 @@ test("Korean labels and language preference follow the player across reloads", a
   await page.getByRole("button", { name: "복주머니", exact: true }).click();
   await page.getByRole("button", { name: "저장하기" }).click();
   await page.reload();
+  await enterVillage(page);
   await expect(page.locator("html")).toHaveAttribute("lang", "ko");
   await page.getByRole("combobox", { name: "언어" }).selectOption("en");
   await page.getByRole("button", { name: "Wardrobe" }).click();
@@ -299,6 +305,7 @@ test("season previews repaint the world and reset on reload", async ({
   page,
 }) => {
   await page.goto("/");
+  await enterVillage(page);
   const season = page.getByRole("combobox", { name: "Season" });
   const spring = await sample(page);
   for (const id of ["summer", "autumn", "winter", "spring"]) {
@@ -320,6 +327,7 @@ test("season previews repaint the world and reset on reload", async ({
     "winter",
   );
   await page.reload();
+  await enterVillage(page);
   await expect(page.getByRole("combobox", { name: "계절" })).toHaveValue(
     "spring",
   );
@@ -330,6 +338,7 @@ test("preview companions, save a tabby and soft eyes, and cancel a swap", async 
   hasTouch,
 }) => {
   await page.goto("/");
+  await enterVillage(page);
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
 
@@ -357,6 +366,7 @@ test("preview companions, save a tabby and soft eyes, and cancel a swap", async 
   expect(await preview.screenshot()).not.toEqual(black);
   await choose("Save look");
   await page.reload();
+  await enterVillage(page);
   await choose("Wardrobe");
   await choose("Face");
   await expect(button("Soft")).toHaveAttribute("aria-pressed", "true");
@@ -375,6 +385,7 @@ test("winter caps cover hair ornaments until the player selects a pin", async ({
   page,
 }) => {
   await page.goto("/");
+  await enterVillage(page);
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
   const choose = async (name: string) => button(name).click();
@@ -395,6 +406,7 @@ test("winter caps cover hair ornaments until the player selects a pin", async ({
   await choose("Jobawi");
   await choose("Save look");
   await page.reload();
+  await enterVillage(page);
   await choose("Wardrobe");
   await choose("Items");
   await expect(button("Jobawi")).toHaveAttribute("aria-pressed", "true");
@@ -406,6 +418,7 @@ test("courtyard music is opt-in, plays and pauses on both control schemes", asyn
   hasTouch,
 }) => {
   await page.goto("/");
+  await enterVillage(page);
   const button = page.getByRole("button", { name: "Music" });
   const audio = page.locator("audio");
   await expect(audio).not.toHaveAttribute("src", /.+/);
@@ -431,6 +444,7 @@ test("the wardrobe uses the shared pixel style and restores world framing", asyn
   page,
 }) => {
   await page.goto("/");
+  await enterVillage(page);
   const canvas = page.locator("body > canvas");
   await expect(page.locator("#resolution")).toHaveCount(0);
   const initial = await canvas.getAttribute("height");

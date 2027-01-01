@@ -99,6 +99,11 @@ async function measure(
     });
     await page.addInitScript(installProbe);
     await page.goto("https://game.test/");
+    if (await page.locator("#new-game").count()) {
+      await page.locator("#new-game").click();
+      await page.locator("#skip").click();
+    }
+
     await page.waitForFunction(() => window.review.frames.length > 0);
     await page.evaluate(() => document.fonts.ready.then(() => true));
     const screenshot = await page.screenshot({

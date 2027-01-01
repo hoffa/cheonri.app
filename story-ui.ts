@@ -1,7 +1,8 @@
+import { element } from "./element";
 import { villageClearance, heightAt } from "./terrain.ts";
 import { placeName, nearestPath } from "./trails.ts";
-import { dialogueUI } from "./dialogue-ui";
-import type { storage } from "./storage";
+import type { dialogueUI } from "./dialogue-ui";
+
 import type { roadControl } from "./road-ui";
 import { lines } from "./content/market";
 import { goods, products } from "./content/catalog";
@@ -16,23 +17,11 @@ export function storyUI(
   life: Life,
   language: ReturnType<typeof languagePicker>,
   player: Direction,
-  saves: ReturnType<typeof storage>,
+  dialogue: ReturnType<typeof dialogueUI>,
   save: () => void,
   clear: () => void,
   sit: () => void,
 ) {
-  function element<T extends HTMLElement>(
-    selector: string,
-    kind: { new (): T },
-  ) {
-    const found = document.querySelector(selector);
-    if (!(found instanceof kind)) {
-      throw new Error("Missing village control " + selector);
-    }
-
-    return found;
-  }
-
   const box = element("#conversation", HTMLDialogElement);
   const prompt = element("#talk", HTMLButtonElement);
   const feed = element("#feed", HTMLButtonElement);
@@ -44,7 +33,7 @@ export function storyUI(
 
   const clock = element("#village-time", HTMLElement);
   const responses = element("#responses", HTMLElement);
-  const dialogue = dialogueUI(box, responses, language, saves);
+
   const name = element("#speaker", HTMLElement);
   const journal = element("#journey", HTMLElement);
   const wheel = wheelUI(life, element("#wheel", HTMLElement), () => {

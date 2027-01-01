@@ -1,3 +1,4 @@
+import { constrainTrail } from "./mountain.ts";
 import type { Bounds } from "./layout";
 export type Direction = { x: number; z: number };
 
@@ -61,6 +62,7 @@ export function walk(
       player.z = Math.max(player.z, b.z + edge);
     }
   }
+  constrainTrail(player, startX, startZ);
   const traveled = Math.hypot(player.x - startX, player.z - startZ);
   player.distance += traveled;
   player.facing = Math.atan2(x, z);

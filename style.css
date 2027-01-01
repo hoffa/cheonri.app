@@ -184,6 +184,14 @@ dialog::backdrop {
   border-radius: 3px;
 }
 
+.garments canvas {
+  position: static;
+  width: min(32px, 8vw);
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px #60473066);
+}
+
 #portrait canvas {
   position: absolute;
   inset: auto;
@@ -319,6 +327,15 @@ footer {
 #ornament {
   flex-direction: column;
   gap: 4px;
+}
+
+.garments {
+  margin-bottom: 5px;
+}
+
+.garments button:first-child {
+  flex: 1.55;
+  font-size: 12px;
 }
 
 #norigae button {

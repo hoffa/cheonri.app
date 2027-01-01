@@ -3,6 +3,22 @@ import type { Messages } from "./en.ts";
 export const ko: Messages = {
   language: "한국어",
   seasons: { spring: "봄", summer: "여름", autumn: "가을", winter: "겨울" },
+  jacketStyle: {
+    custom: "직접 꾸미기",
+    cotton: "소색 무명",
+    hemp: "여름 삼베",
+    sky: "옥색 모시",
+    rose: "연분홍 무명",
+    padded: "회청색 솜저고리",
+  },
+  skirtStyle: {
+    custom: "직접 꾸미기",
+    indigo: "쪽빛 무명",
+    reed: "걷어 입은 삼베",
+    mist: "물빛 모시",
+    chestnut: "밤색 무명",
+    charcoal: "먹빛 누비",
+  },
   pet: {
     cream: "황삽살개",
     black: "흑삽살개",

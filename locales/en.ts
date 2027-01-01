@@ -9,6 +9,22 @@ export const en = {
     autumn: "Autumn",
     winter: "Winter",
   },
+  jacketStyle: {
+    custom: "Custom",
+    cotton: "Unbleached cotton",
+    hemp: "Summer hemp",
+    sky: "Pale blue ramie",
+    rose: "Faded rose cotton",
+    padded: "Slate quilted cotton",
+  },
+  skirtStyle: {
+    custom: "Custom",
+    indigo: "Deep indigo cotton",
+    reed: "Tucked hemp",
+    mist: "Mist blue ramie",
+    chestnut: "Chestnut cotton",
+    charcoal: "Quilted charcoal",
+  },
   pet: {
     cream: "Cream Sapsali",
     black: "Black Sapsali",
@@ -150,6 +166,8 @@ export const en = {
   },
 };
 type Option =
+  | "jacketStyle"
+  | "skirtStyle"
   | "norigae"
   | "pet"
   | "eyes"

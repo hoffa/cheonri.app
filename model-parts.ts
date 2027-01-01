@@ -34,6 +34,13 @@ export function modelParts(look: Appearance) {
 
   const map = appearanceMap(look);
 
+  function textured(part: "jacket" | "skirt" | "pants") {
+    return (
+      look[`${part}Pattern`] !== "plain" ||
+      (part !== "pants" && look[`${part}Style`] !== "custom")
+    );
+  }
+
   function face(head: T.Group) {
     head.updateMatrix();
     surfaces.push(
@@ -79,7 +86,7 @@ export function modelParts(look: Appearance) {
     }
 
     geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
-    if (garment && look[`${garment}Pattern`] !== "plain") {
+    if (garment && textured(garment)) {
       mapCloth(geometry, garment);
     } else {
       geometry.getAttribute("uv").array.fill(0);
@@ -96,7 +103,7 @@ export function modelParts(look: Appearance) {
   ) {
     const dye = dyes[look[part]].color;
     const geometry = loft(profile.map(([y, w, d]) => [y, w, d, dye]));
-    if (look[`${part}Pattern`] !== "plain") {
+    if (textured(part)) {
       mapCloth(geometry, part);
     } else {
       geometry.getAttribute("uv").array.fill(0);

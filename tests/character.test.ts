@@ -8,6 +8,7 @@ import { walker } from "../character.ts";
 
 import {
   appearanceOptions,
+  type Appearance,
   initialLook,
   decodeLook,
   patterns,
@@ -202,4 +203,53 @@ await test("the back of a painted head stays clear even when a stroke crosses th
   }
 
   assert.equal(pixels[(16 * 32 + 28) * 4], 255);
+});
+
+await test("everyday garments keep their own hems and ignore stored custom dyes", () => {
+  const jackets = new Set<string>();
+  const skirts = new Set<string>();
+  for (const jacketStyle of appearanceOptions.jacketStyle) {
+    if (jacketStyle === "custom") {
+      continue;
+    }
+
+    for (const skirtStyle of appearanceOptions.skirtStyle) {
+      if (skirtStyle === "custom") {
+        continue;
+      }
+
+      const look: Appearance = { ...initialLook, jacketStyle, skirtStyle };
+      assert.deepEqual(decodeLook(JSON.stringify(look)), look);
+      const plain = appearanceMap(look);
+      const decorated = appearanceMap({
+        ...look,
+        jacket: "berry",
+        skirt: "pine",
+        jacketPattern: "bands",
+        skirtPattern: "brocade",
+      });
+      assert.deepEqual(plain.image.data, decorated.image.data);
+      const row = plain.image.width * 4;
+      jackets.add(String(plain.image.data.slice(row, 33 * row)));
+      skirts.add(String(plain.image.data.slice(33 * row, faceStart * row)));
+      plain.dispose();
+      decorated.dispose();
+      for (const cut of ["skirt", "pants"] as const) {
+        const model = walker({ ...look, cut, ornament: "norigae" });
+        model.body.traverse((node) => {
+          if (isMesh(node)) {
+            assert.ok(
+              node.geometry
+                .getAttribute("position")
+                .array.every(Number.isFinite),
+            );
+          }
+        });
+        model.dispose();
+      }
+    }
+  }
+
+  assert.equal(jackets.size, appearanceOptions.jacketStyle.length - 1);
+  assert.equal(skirts.size, appearanceOptions.skirtStyle.length - 1);
 });

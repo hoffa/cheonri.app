@@ -1,4 +1,4 @@
-import { onTrail, summit, trailhead, profile } from "./mountain.ts";
+import { regionAt, onTrail, summit, trailhead, profile } from "./mountain.ts";
 import { dialogueUI } from "./dialogue-ui";
 import type { storage } from "./storage";
 import type { roadControl } from "./road-ui";
@@ -198,7 +198,10 @@ export function storyUI(
       ? Math.floor(profile(trailhead - player.x).y)
       : undefined;
     const peak = player.x - summit <= 0.25;
+    const region =
+      height === undefined ? undefined : regionAt(trailhead - player.x);
     const id = [
+      region?.name.en,
       height,
       peak,
       minutes,
@@ -226,10 +229,8 @@ export function storyUI(
     const today = String(day(minutes));
     clock.textContent =
       (lang === "en" ? "Day " + today : today + "일째") + " · " + hh + ":" + mm;
-    if (height !== undefined) {
-      const place = peak
-        ? { en: "Summit", ko: "정상" }
-        : { en: "Mountain trail", ko: "등산로" };
+    if (height !== undefined && region) {
+      const place = peak ? { en: "Summit", ko: "정상" } : region.name;
       clock.textContent +=
         "  ·  " + place[lang] + "  ↑" + String(height) + " m";
     } else if (target) {

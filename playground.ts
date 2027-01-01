@@ -1,4 +1,4 @@
-import { profile, trailhead, summit } from "./mountain.ts";
+import { legs, profile, trailhead, summit } from "./mountain.ts";
 import { pineBridge, halfRun } from "./crossings.ts";
 import { day, minutesPerDay, startTime } from "./simulation/story";
 import type { Life } from "./simulation/life";
@@ -112,8 +112,11 @@ export function storyPlayground(
   });
   for (const [label, x] of [
     ["Trailhead", trailhead],
-    ["Pine pass", trailhead - 222],
-    ["High ridge", trailhead - 608],
+    ...legs.flatMap(({ region, end }, i) =>
+      i > 0 && legs[i - 1]?.region !== region
+        ? [[region.name.en, trailhead - end + region.run / 2] as const]
+        : [],
+    ),
     ["Summit", summit],
   ] as const) {
     jump(label, () => {

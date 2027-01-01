@@ -3,8 +3,15 @@ import { granite } from "./granite.ts";
 import * as T from "three";
 import { Model } from "./model.ts";
 import { scenery, type Season } from "./seasons.ts";
-import { patchLength, profile, trailhead, summit } from "./mountain.ts";
+import {
+  regionAt,
+  patchLength,
+  profile,
+  trailhead,
+  summit,
+} from "./mountain.ts";
 
+const pebble = new T.OctahedronGeometry(0.5);
 const stone = new T.IcosahedronGeometry(0.5);
 type Point = [number, number, number];
 
@@ -36,14 +43,20 @@ export function ridgeGeometry(index: number, season: Season) {
     const y = level - drop * drop * 0.42;
     const x = trailhead - d;
     const crag = Math.sin(d * 0.65) + 0.55 * Math.cos(d * 1.37);
+    const terrain = regionAt(d).terrain;
+    const clearing = terrain === "meadow";
     const exposure = Math.max(
       0,
       Math.min(1, (d - 60) / 80, (last - 20 - d) / 45),
     );
     const bank = snow ? 0.5 : 0;
     const width = 1.55 + 0.1 * Math.sin(d * 3.4);
-    const lip = 3.4 + 0.32 * crag + Math.max(0, 1 - Math.abs(d - last) / 9);
-    const back = Math.min(1, Math.max(0, (d - last + 16) / 10));
+    const lip =
+      (clearing ? 5.3 : 3.4) +
+      0.32 * crag +
+      Math.max(0, 1 - Math.abs(d - last) / 9);
+    const back =
+      terrain === "ridge" ? 1 : Math.min(1, Math.max(0, (d - last + 16) / 10));
     return [
       [x, y - 14, z - 11],
       [x, y + exposure * 1.7 - back * 3, z - 6.7 + crag],
@@ -90,13 +103,15 @@ export function ridgeGeometry(index: number, season: Season) {
     const x = trailhead - d - 0.5;
     const side = random() < 0.5 ? -1 : 1;
     const peak = d > last - 14;
-    const exposed = d > 115;
-    const high = d > 300;
-    if (d > 68 && d < last - 22 && d % 11 === 3) {
+    const { terrain } = regionAt(d + 0.5);
+    const exposed = terrain !== "woods" && terrain !== "meadow";
+    const high = terrain === "steps" || terrain === "gorge";
+
+    if (exposed && d < last - 22 && d % 11 === 3) {
       const scale = 7 + 3 * Math.sin(d * 0.14) + 2 * Math.sin(d * 0.42);
       granite(m, x, y - 13, z - 16, scale, snow);
     }
-    const narrows = exposed && !peak && Math.sin(d * 0.047) > 0.32;
+    const narrows = terrain === "gorge" && Math.sin(d * 0.047) > -0.36;
     if (narrows && d % 4 === 2) {
       granite(m, x, y - 0.65, z - 6.5, 3.12 + Math.cos(d * 0.43), snow);
     }
@@ -104,18 +119,15 @@ export function ridgeGeometry(index: number, season: Season) {
     // Broken flagstones and scattered gravel along the walking line.
     for (let k = 0; k < 6; k++) {
       const offset = (random() - 0.5) * 3.5;
-      m.add(
-        x,
-        y + 0.014,
-        z + offset,
-        0.08,
-        0.055,
-        random() * 0.26 + 0.07,
+      const at = z + offset;
+      triangle(
+        [x + 0.035, y + 0.035, at],
+        [x - 0.035, y + 0.035, at],
+        [x, y + 0.035, at + random() * 0.26 + 0.07],
         snow ? 0xe4f4ff : gravel(k),
-        stone,
       );
     }
-    if (high && !peak && Math.sin(d * 0.063) > 0.15) {
+    if (high && !peak && (terrain === "steps" || Math.sin(d * 0.063) > 0.15)) {
       for (const t of [0.25, 0.75]) {
         const step = profile(d + t);
         m.add(
@@ -140,7 +152,7 @@ export function ridgeGeometry(index: number, season: Season) {
         }
       }
     } else if (snow) {
-      m.add(x, y + 0.018, z + side * 0.2, 0.27, 0.067, 0.15, 0x93aac1, stone);
+      m.add(x, y + 0.018, z + side * 0.2, 0.27, 0.067, 0.15, 0x93aac1, pebble);
     } else if (d % 3 === 0 || peak) {
       m.add(
         x,
@@ -184,7 +196,7 @@ export function ridgeGeometry(index: number, season: Season) {
           0.54,
           0.56,
           snow ? grass : 0x537846,
-          stone,
+          pebble,
         );
         m.add(
           x,
@@ -198,7 +210,26 @@ export function ridgeGeometry(index: number, season: Season) {
         );
       }
     }
-    if ((!peak && d % (exposed ? 9 : 5) === 2) || d === last - 6) {
+    if (terrain === "meadow" && !snow) {
+      for (const sign of [-1, 1]) {
+        const at = z + sign * (2.8 + 0.65 * Math.sin(d));
+        m.add(x, y + 0.22, at, 1.82, 0.84, 1.5, 0x487048, stone);
+        for (let n = 0; n < 5; n++) {
+          m.add(
+            x + 0.56 * Math.sin(n * 2),
+            y + 0.54,
+            at + 0.34 * Math.cos(n * 2),
+            0.56,
+            0.46,
+            0.53,
+            palette.plum[n % 2 === 0 ? 1 : 2],
+            pebble,
+          );
+        }
+      }
+    }
+    const pine = terrain === "woods" || terrain === "gorge";
+    if ((!peak && pine && d % (exposed ? 9 : 4) === 2) || d === last - 6) {
       const at = z - (peak ? 3.3 : 4.5);
       // Windswept red pines thin out near the summit.
       const h = exposed ? 2.6 : 3.15 + random();

@@ -1,4 +1,13 @@
-import type { Box3, Group, Mesh, Frustum, MeshLambertMaterial } from "three";
+import { detailReach } from "./terrain.ts";
+import {
+  Group,
+  Mesh,
+  type Box3,
+  type Frustum,
+  type Material,
+  type MeshLambertMaterial,
+  type Object3D,
+} from "three";
 
 // Each obstruction owns its fade. The opaque material stays shared.
 export function occlusionFade(solid: MeshLambertMaterial) {
@@ -33,7 +42,7 @@ export function sceneryLayer(group: Group) {
   const bounds = new Map<Mesh, Box3>();
 
   return {
-    add(mesh: Mesh) {
+    add(mesh: Mesh, parent = group) {
       mesh.updateMatrix();
       mesh.geometry.computeBoundingBox();
       const local = mesh.geometry.boundingBox;
@@ -43,7 +52,7 @@ export function sceneryLayer(group: Group) {
 
       const box = local.clone().applyMatrix4(mesh.matrix);
       mesh.frustumCulled = false;
-      group.add(mesh);
+      parent.add(mesh);
       bounds.set(mesh, box);
 
       return box;
@@ -62,39 +71,74 @@ export function sceneryLayer(group: Group) {
   };
 }
 
-// Instanced scenery lives in the player-centred world group. Give each
-// instance one coverage value at its root so branches never detach. A fixed
-// pixel pattern writes normal depth and needs no sorting or extra draw.
-export function streamedMaterial(solid: MeshLambertMaterial, reach: number) {
-  const material = solid.clone();
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms["detailReach"] = { value: reach };
-    shader.vertexShader =
-      `uniform float detailReach;
-       varying float coverage;
-      ` +
-      shader.vertexShader.replace(
-        "#include <begin_vertex>",
-        `
-        #include <begin_vertex>
-        vec2 root = (modelMatrix * instanceMatrix[3]).xz;
-        coverage = 1.0 - smoothstep(0.75 * detailReach, detailReach, length(root));
-      `,
-      );
-    shader.fragmentShader =
-      "varying float coverage;\n" +
-      shader.fragmentShader.replace(
-        "#include <clipping_planes_fragment>",
-        `
-        #include <clipping_planes_fragment>
-        if (coverage < 1.0) {
+// The player is at the world origin during rendering. Measure across the
+// surface for large meshes (even a road painted on a single quad), and
+// at the root for repeated instances so each keeps its whole silhouette.
+const distanceShader: Material["onBeforeCompile"] = (shader) => {
+  shader.uniforms["detailReach"] = { value: detailReach };
+  shader.vertexShader =
+    `varying vec2 detailXZ;
+    ` +
+    shader.vertexShader.replace(
+      "#include <project_vertex>",
+      `
+      #include <project_vertex>
+      #ifdef USE_INSTANCING
+        detailXZ = (modelMatrix * instanceMatrix[3]).xz;
+      #else
+        detailXZ = (modelMatrix * vec4(transformed, 1.)).xz;
+      #endif
+    `,
+    );
+  shader.fragmentShader =
+    "uniform float detailReach; varying vec2 detailXZ;\n" +
+    shader.fragmentShader.replace(
+      "#include <alphatest_fragment>",
+      `
+      float d2 = dot(detailXZ, detailXZ);
+      if (d2 > 0.5625 * detailReach * detailReach) {
+        float coverage = 1.0 - smoothstep(0.75 * detailReach, detailReach, sqrt(d2));
+        #ifdef OPAQUE
           const mat4 bayer = mat4(0.,8.,2.,10., 12.,4.,14.,6., 3.,11.,1.,9., 15.,7.,13.,5.);
           ivec2 p = ivec2(mod(gl_FragCoord.xy, 4.0));
           if (coverage * 16.0 < bayer[p.x][p.y] + 0.5) discard;
-        }
-      `,
-      );
-  };
+        #else
+          diffuseColor.a *= coverage;
+        #endif
+      }
+      #include <alphatest_fragment>
+    `,
+    );
+};
 
-  return material;
+// Register on insertion, including later additions to an existing group
+// (e.g. a resident changing clothes). No per-frame scene traversal.
+// Ground and sky have their own continuous surfaces outside this group.
+function isMesh(node: Object3D): node is Mesh {
+  return node instanceof Mesh;
+}
+
+function register(node: Object3D) {
+  if (isMesh(node)) {
+    const { material } = node;
+    for (const m of Array.isArray(material) ? material : [material]) {
+      if (m.onBeforeCompile !== distanceShader) {
+        m.onBeforeCompile = distanceShader;
+        m.needsUpdate = true;
+      }
+    }
+  }
+
+  node.addEventListener("childadded", registerChild);
+}
+
+function registerChild({ child }: { child: Object3D }) {
+  child.traverse(register);
+}
+
+export function sceneryGroup() {
+  const group = new Group();
+  register(group);
+
+  return group;
 }

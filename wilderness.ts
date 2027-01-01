@@ -9,9 +9,11 @@ import {
 } from "./terrain.ts";
 import { paths } from "./trails.ts";
 import { cellSize, seedFor, feature, type Feature } from "./landscape.ts";
-import type { sceneryLayer } from "./visibility.ts";
+
 import { summit, river } from "./content/landscape.ts";
-import { groundMesh } from "./ground-mesh.ts";
+import type { sceneryLayer } from "./visibility.ts";
+
+import { groundMesh, terrainMaterial } from "./ground-mesh.ts";
 import { worldStream } from "./world-stream.ts";
 import { scenery, type Season } from "./seasons.ts";
 import { Model } from "./model.ts";
@@ -241,6 +243,7 @@ function details(
 
 export function wilderness(
   group: ReturnType<typeof sceneryLayer>,
+  surfaces: T.Group,
   solid: T.MeshLambertMaterial,
   tint: T.Color,
 ) {
@@ -263,13 +266,12 @@ export function wilderness(
         }
       }
 
-      const material = new T.MeshBasicMaterial({
-        map: paint(left, top, base, season, features),
-        vertexColors: true,
-      });
-      material.color = tint;
-      const ground = new T.Mesh(groundMesh(left, top), material);
-      group.add(ground);
+      const material = terrainMaterial(
+        tint,
+        paint(left, top, base, season, features),
+      );
+      const ground = new T.Mesh(groundMesh(left, top, season), material);
+      group.add(ground, surfaces);
       const geometry = details(left, top, features, season);
       const props = geometry ? new T.Mesh(geometry, solid) : undefined;
       if (props) {

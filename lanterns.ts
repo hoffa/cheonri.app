@@ -1,3 +1,5 @@
+import { detailReach } from "./terrain.ts";
+import { sceneryGroup } from "./visibility.ts";
 import { elevation } from "./crossings.ts";
 import * as T from "three";
 import { furnishings, sites, houses } from "./layout.ts";
@@ -67,7 +69,9 @@ export function lanterns(scene: T.Scene) {
   );
   glow.frustumCulled = false;
   glow.renderOrder = 2;
-  scene.add(paper, glow);
+  const details = sceneryGroup();
+  details.add(paper, glow);
+  scene.add(details);
   const stamp = new T.Object3D();
   const tint = new T.Color();
 
@@ -129,7 +133,7 @@ export function lanterns(scene: T.Scene) {
       for (const door of entrances) {
         const x = door.x - player.x;
         const z = door.z - player.z;
-        if (x * x + z * z < 900) {
+        if (x * x + z * z < detailReach ** 2) {
           pool(x, z, strength * 1.95, ground);
         }
       }
@@ -137,7 +141,7 @@ export function lanterns(scene: T.Scene) {
       for (const post of posts) {
         const x = post.x - player.x;
         const z = post.z - player.z;
-        if (x * x + z * z < 900) {
+        if (x * x + z * z < detailReach ** 2) {
           add(x, 1.59, z, strength, ground);
         }
       }

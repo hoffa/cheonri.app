@@ -3,8 +3,14 @@ import { distance, network, polyline } from "../paths.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Vector3, Mesh, Raycaster, MeshBasicMaterial } from "three";
-import { spacing, heightAt, tileRadius, tileSize, riverX } from "../terrain.ts";
-import { groundMesh } from "../ground-mesh.ts";
+import {
+  vertexHeight,
+  heightAt,
+  tileRadius,
+  tileSize,
+  riverX,
+} from "../terrain.ts";
+import { groundMesh, firstCoarseStep } from "../ground-mesh.ts";
 import { summit, places, trailhead, southPath } from "../content/landscape.ts";
 import { passable } from "../landscape.ts";
 import { paths } from "../trails.ts";
@@ -81,26 +87,71 @@ await test("a new branch can turn east, reconnect by coordinate and shorten a jo
   assert.equal(route.remaining, 16);
   assert.deepEqual(route.waypoints().slice(-2), [b, { x: 9, z: 12 }]);
 });
-await test("distant terrain shares the entire near perimeter, reusing the buffer after travel", () => {
+await test("world-anchored terrain levels cover the window once and reuse their buffers", () => {
   const land = distantLand();
-  const buffer = land.mesh.getAttribute("position");
-  const r = tileSize * (tileRadius + 0.5);
-  for (const p of [summit, trailhead, { x: 614, z: -720 }]) {
+  let previousEdge = tileSize * (tileRadius + 1);
+  for (const { start, reach, half, step } of land.levels) {
+    assert.ok(start >= previousEdge);
+    assert.ok(start < reach);
+    assert.ok(reach <= half - step);
+    previousEdge = half + step;
+  }
+
+  const buffers = land.levels.map((level) =>
+    level.mesh.getAttribute("position"),
+  );
+  for (const p of [
+    summit,
+    trailhead,
+    { x: 614, z: -720 },
+    { x: -1296.01, z: -688.01 },
+    { x: -1616.01, z: -745 },
+    { x: -1615.99, z: -745 },
+  ]) {
     land.update(p, "winter");
-    assert.equal(land.mesh.getAttribute("position"), buffer);
-    for (let i = 0; i < (8 * r) / spacing; i++) {
-      const x = buffer.getX(i);
-      const z = buffer.getZ(i);
+    let inner = tileSize * (tileRadius + 0.5);
+    for (const [i, level] of land.levels.entries()) {
+      const { step, mesh, half } = level;
+      const positions = mesh.getAttribute("position");
+      assert.equal(positions, buffers[i]);
       assert.equal(
-        Math.max(
-          Math.abs(x - Math.round(p.x / tileSize) * tileSize),
-          Math.abs(z - Math.round(p.z / tileSize) * tileSize),
-        ),
-        r,
+        (mesh.drawRange.count / 6) * step ** 2,
+        4 * (half ** 2 - inner ** 2),
       );
-      assert.ok(Math.abs(buffer.getY(i) - heightAt(x, z)) < 0.0001);
+      for (let j = 0; j < positions.count; j++) {
+        const x = positions.getX(j);
+        const z = positions.getZ(j);
+        assert.equal(Math.abs(x % step) + Math.abs(z % step), 0);
+        assert.ok(Math.abs(positions.getY(j) - vertexHeight(x, z)) < 0.0001);
+      }
+
+      inner = half;
     }
   }
 
-  land.mesh.dispose();
+  for (const level of land.levels) {
+    level.mesh.dispose();
+  }
+});
+await test("transition vertices meet the next coarser triangle at negative coordinates", () => {
+  const mesh = groundMesh(-1648, -752);
+  const vertices = mesh.getAttribute("position");
+  const coarse = mesh.getAttribute("coarse");
+  for (let i = 0; i < vertices.count; i++) {
+    const x = vertices.getX(i);
+    const z = vertices.getZ(i);
+    const step = firstCoarseStep;
+    const a = Math.floor(x / step) * step;
+    const b = Math.floor(z / step) * step;
+    const u = (x - a) / step;
+    const v = (z - b) / step;
+    const h =
+      vertexHeight(a, b) * Math.max(0, 1 - u - v) +
+      vertexHeight(a + step, b) * Math.min(u, 1 - v) +
+      vertexHeight(a, b + step) * Math.min(v, 1 - u) +
+      vertexHeight(a + step, b + step) * Math.max(0, u + v - 1);
+    assert.ok(Math.abs(coarse.getW(i) - h) < 0.0001);
+  }
+
+  mesh.dispose();
 });

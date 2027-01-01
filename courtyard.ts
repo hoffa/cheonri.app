@@ -1,11 +1,11 @@
-import { villageClearance } from "./terrain.ts";
+import { villageClearance, detailReach } from "./terrain.ts";
 import { wilderness } from "./wilderness.ts";
 import { riverDetail, understory } from "./ground-detail.ts";
 import { road, roadTiles, crossings, elevation } from "./crossings.ts";
 import { windowLight, type Pane } from "./window-light";
 import { bridgeGeometry } from "./bridge.ts";
 import { visibleMotion } from "./motion";
-import { occlusionFade, sceneryLayer } from "./visibility";
+import { occlusionFade, sceneryLayer, sceneryGroup } from "./visibility";
 import { breeze } from "./breeze";
 import { fixtureGeometry } from "./furnishings";
 import { scenery, type Season } from "./seasons";
@@ -169,10 +169,12 @@ export function courtyard() {
   const solid = new T.MeshLambertMaterial({ vertexColors: true });
   const groundTint = new T.Color();
   const village = new T.Group();
-  group.add(village);
+  const details = sceneryGroup();
+  group.add(details);
+  details.add(village);
   const layer = sceneryLayer(village);
-  const tiles = sceneryLayer(group);
-  const updateGround = wilderness(tiles, solid, groundTint);
+  const tiles = sceneryLayer(details);
+  const updateGround = wilderness(tiles, group, solid, groundTint);
   let seasonNow: Season = "spring";
   const centers = roadTiles(width);
   const patches = new Map<number, ReturnType<typeof yard>>();
@@ -180,8 +182,8 @@ export function courtyard() {
   function updateYards(player: Direction) {
     for (const center of centers) {
       const near =
-        Math.abs(player.x - center) <= width / 2 + 80 &&
-        Math.abs(player.z) <= depth / 2 + 80;
+        Math.abs(player.x - center) <= width / 2 + detailReach &&
+        Math.abs(player.z) <= depth / 2 + detailReach;
       const patch = patches.get(center);
       if (near && !patch) {
         const added = yard(center, pathTint, seasonNow);
@@ -216,7 +218,7 @@ export function courtyard() {
     layer.add(new T.Mesh(fixtureGeometry(placements), solid));
   }
 
-  const forest = grove(group, solid);
+  const forest = grove(details, solid);
   const windows: ReturnType<typeof windowLight>[] = [];
   const buildings = sites.map((site) => {
     if (!models.has(site.style)) {
@@ -298,7 +300,7 @@ export function courtyard() {
 
   function place(player: Direction, camera: T.PerspectiveCamera, dt: number) {
     const y = elevation(player);
-    village.visible = villageClearance(player.x, player.z) < 110;
+    village.visible = villageClearance(player.x, player.z) < detailReach + 16;
     updateYards(player);
     const features = updateGround(player, seasonNow);
     if (features) {

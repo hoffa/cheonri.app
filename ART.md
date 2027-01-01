@@ -10,15 +10,16 @@ Pair the layered depth of Korean landscape painting (산수화) with the tactile
 
 ## Work through one visible problem at a time
 
-**Next up — mountain descent.** Reproduce the change underfoot and on the skyline separately. Check which changes coincide with a tile boundary.
+**Next up — painted cheeks.** Inspect the face in profile and while rotating the wardrobe preview before extending the technique to other details.
 
 Work down the checklist in order. Each box can take more than one PR. When a change lands, record the PR, the improvement observed and any remaining issue here. Move the next step forward. The techniques are candidates to test. Keep the simplest one that looks good in motion.
 
 ### 1. A continuous landscape
 
 - [x] **Trees.** [PR #25](https://github.com/hoffa/cheonri.app/pull/25) removed the 32 m model change. Pines and plums retain the same branching silhouette. The shared fade uses a fixed pixel pattern in the last quarter of the detailed range. Check the North woods walking sequence in the review artifact. The distant treeline still ends within the loaded area. Revisit how it blends into the hills during the atmosphere pass.
-- [ ] **Mountain descent.** Walk downhill from Sky ridge toward the valley and reverse across tile boundaries. Identify whether changes come from the moving distant mesh, detailed tile creation or newly visible props. Keep shared terrain edges aligned. Try gradually blending distant vertex heights into the detailed surface. Keep the playable ground aligned with collision. If timing is the cause, test bounded prefetch in the direction of travel.
-- [ ] **Distance and atmosphere.** Layer increasingly pale blue-grey ridges and light valley mist. Preserve the route and recognizable peaks in winter, at sunrise and at dusk. Check trees and terrain together from the summit.
+- [x] **Mountain descent.** [PR #26](https://github.com/hoffa/cheonri.app/pull/26) anchored each terrain level to a world grid and blends heights and colours into the next coarser triangle. The same fix covers lowlands. Tiny raster differences remain at boundaries. Check rock fades and the transition out of forest cover in future scenery passes.
+- [x] **World model continuity.** [PR #26](https://github.com/hoffa/cheonri.app/pull/26) applies distance handling when a model joins a scenery group, including later additions to nested groups. Put ordinary world models there, using standard Three.js materials. Opaque surfaces use pixel coverage, transparent materials fade in alpha. Instances retain a single coverage per root. The ground and sky stay separate. Test custom shaders and alternate models explicitly before adding them.
+- [x] **Distance and atmosphere.** The same pass cools and softens distant ridges, with mist meeting the sky and following the time of day. Distant details remain approximate. Recheck the palette alongside the final materials pass.
 
 ### 2. Painted faces
 

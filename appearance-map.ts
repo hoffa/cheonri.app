@@ -1,3 +1,4 @@
+import { jacketFor, skirtFor, wovenTile } from "./hanbok.ts";
 import { paintFace } from "./face.ts";
 import { portraitSurface } from "./paint.ts";
 import * as T from "three";
@@ -18,12 +19,23 @@ export function appearanceMap(look: Appearance) {
   const pixels = new Uint8Array(width * height * 4).fill(255);
 
   function strip(part: "jacket" | "pants" | "skirt", offset: number) {
-    const tile = textile(look[part], look[`${part}Pattern`]);
+    const skirt = part === "skirt" ? skirtFor(look) : undefined;
+    const cloth = part === "jacket" ? jacketFor(look) : skirt;
+    const tile = cloth
+      ? wovenTile(cloth)
+      : textile(look[part], look[`${part}Pattern`]);
     for (let row = 0; row < 32; row++) {
       const start = (15 - (row % 16)) * 64;
       const line = tile.slice(start, start + 64);
       // Finish decorated skirts with two narrow woven bands.
-      if (part === "skirt" && row < 5) {
+      if (cloth) {
+        if (skirt && row < 2) {
+          const c = skirt.facing;
+          for (let x = 0; x < 64; x += 4) {
+            line.set([c >> 16, (c >> 8) & 255, c & 255, 255], x);
+          }
+        }
+      } else if (part === "skirt" && row < 5) {
         // A narrow embroidered diamond between two threads at the hem.
         for (let x = 0; x < 16; x++) {
           const diamond = Math.abs((x % 8) - 4) + Math.abs(row - 2) === 2;
@@ -60,6 +72,7 @@ export function mapCloth(
   const uv = geometry.getAttribute("uv");
   const offset = part === "jacket" ? 1 : 33;
   const repeats = part === "skirt" ? columns : 4;
+
   for (let i = 0; i < uv.count; i++) {
     let v = uv.getY(i);
     if (part === "skirt") {

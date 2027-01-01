@@ -1,3 +1,4 @@
+import { jacketFor, skirtFor } from "./hanbok.ts";
 import { loft } from "./loft.ts";
 import { winterCap, hairOrnament } from "./headwear.ts";
 import { pendant } from "./norigae.ts";
@@ -21,8 +22,10 @@ export function walker(look: Appearance = initialLook) {
   const hair = 0x241d2b;
   const skin = tones[look.skin].color;
 
-  const bottom = dyes[look[look.cut]];
-  const sash = look.cut === "skirt" ? bottom.color : 0xae3944;
+  const jacket = jacketFor(look);
+  const skirt = skirtFor(look);
+  const bottom = skirt ?? dyes[look[look.cut]];
+  const sash = jacket?.tie ?? (look.cut === "skirt" ? bottom.color : 0xae3944);
   oval(head, hair, 0, 0.068, -0.09, 0.536, 0.495, 0.46);
   face(head);
   if (look.hat === "jobawi" || look.hat === "ayam") {
@@ -96,7 +99,7 @@ export function walker(look: Appearance = initialLook) {
     // Flared skirt with a narrow woven border, in one draw.
     const dye = bottom.color;
     const border = look.skirt === "hemp" ? dye : 0xffcc84;
-    surface(
+    const skirtMesh = surface(
       [
         [0.55, 0.19, dye],
         [0.56, 0.23, border],
@@ -109,6 +112,11 @@ export function walker(look: Appearance = initialLook) {
       ],
       "skirt",
     );
+    if (skirt) {
+      skirtMesh
+        .scale(skirt.fullness, 1 - skirt.lift / 0.804, skirt.fullness)
+        .translate(0, (0.994 * skirt.lift) / 0.804, 0);
+    }
   } else {
     for (const side of [-1, 1]) {
       cloth("pants", [
@@ -125,7 +133,7 @@ export function walker(look: Appearance = initialLook) {
 
   oval(body, sash, 0.12, 0.884, 0.365, 0.039, 0.181, 0.023).rotation.z = 0.25;
   oval(body, sash, 0.046, 0.926, 0.352, 0.038, 0.125, 0.023).rotation.x = -0.17;
-  const hem = look.cut === "pants" ? 0.794 : 0.929;
+  const hem = (look.cut === "pants" ? 0.794 : 0.929) - (jacket?.length ?? 0);
   cloth("jacket", [
     [hem, 0.397, 0.319],
     [hem + 0.033, 0.393, 0.316],
@@ -162,14 +170,15 @@ export function walker(look: Appearance = initialLook) {
       ],
       "jacket",
     );
+    const trim = jacket?.cuff ?? 0xffefcd;
     const cuff = surface([
-      [0, -0.252, 0xffefcd],
-      [0.102, -0.252, 0xffefcd],
-      [0.104, -0.206, 0xffefcd],
+      [0, -0.252, trim],
+      [0.102, -0.252, trim],
+      [0.104, -0.206, trim],
     ]);
     for (const piece of [sleeve, cuff]) {
       piece
-        .scale(1, 1, 1.22)
+        .scale(jacket?.sleeve ?? 1, 1, 1.22)
         .rotateZ(s * 0.39)
         .translate(s * 0.42, 1.078, 0);
     }

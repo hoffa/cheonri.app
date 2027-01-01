@@ -1,3 +1,4 @@
+import { jeogori, chima } from "./hanbok";
 import { designs, pendant } from "./norigae";
 import type { Messages } from "./locales/en";
 import type { languagePicker } from "./language";
@@ -43,6 +44,47 @@ function element(selector: string) {
   }
 
   return found;
+}
+
+function labelGarment(button: HTMLButtonElement, part: string, name: string) {
+  button.title = name;
+  button.setAttribute("aria-label", part + " · " + name);
+  if (!button.firstElementChild) {
+    button.textContent = name;
+  }
+}
+
+function garmentIcon(
+  part: "jacket" | "skirt",
+  body: number,
+  trim: number,
+  tie: number,
+) {
+  const icon = document.createElement("canvas");
+  icon.width = 32;
+  icon.height = 26;
+  icon.setAttribute("aria-hidden", "true");
+  const ctx = icon.getContext("2d");
+  if (ctx) {
+    const fill = (d: string, tint: number) => {
+      ctx.fillStyle = color(tint);
+      ctx.fill(new Path2D(d));
+    };
+
+    if (part === "jacket") {
+      fill("M12 3 5 5 0 16 6 19 9 13 9 22H23V13L26 19 32 16 27 5 20 3Z", body);
+      fill("M0 16 6 19 7 16 1 13ZM32 16 26 19 25 16 31 13Z", trim);
+      fill("M11 3 17 12 21 3H19L16 8 13 3Z", 0xfff8e9);
+      fill("M14 10H21V13H19L21 20H19L17 13V19H15V13H14Z", tie);
+    } else {
+      fill("M10 2H22L29 23Q16 27 3 23Z", body);
+      fill("M10 2H22V5H10ZM3 23 4 21Q16 24 28 21L29 23Q16 27 3 23Z", trim);
+      ctx.globalAlpha = 0.4;
+      fill("M13 5 9 23H12ZM19 5 20 23H23Z", trim);
+    }
+  }
+
+  return icon;
 }
 
 export function wardrobe(
@@ -103,6 +145,30 @@ export function wardrobe(
     button.append(chip);
   }
 
+  for (const id of appearanceOptions.jacketStyle) {
+    const button = option("jacketStyle", id);
+    if (id !== "custom") {
+      const { color: body, cuff, tie } = jeogori[id];
+      button.append(garmentIcon("jacket", body, cuff, tie));
+    }
+
+    language.bind((t) => {
+      labelGarment(button, t.parts.jacket, t.jacketStyle[id]);
+    });
+  }
+
+  for (const id of appearanceOptions.skirtStyle) {
+    const button = option("skirtStyle", id);
+    if (id !== "custom") {
+      const { color: body, facing } = chima[id];
+      button.append(garmentIcon("skirt", body, facing, facing));
+    }
+
+    language.bind((t) => {
+      labelGarment(button, t.parts.skirt, t.skirtStyle[id]);
+    });
+  }
+
   for (const part of ["jacket", "skirt", "pants"] as const) {
     const patternKey = `${part}Pattern` as const;
     for (const id of appearanceOptions[part]) {
@@ -143,9 +209,17 @@ export function wardrobe(
   updates.push(() => {
     element("#skirt-panel").hidden = draft.cut !== "skirt";
     element("#pants-panel").hidden = draft.cut !== "pants";
-    element("#jacket-name").textContent = language.messages.dyes[draft.jacket];
+    const t = language.messages;
+    element("#jacket-custom").hidden = draft.jacketStyle !== "custom";
+    element("#skirt-custom").hidden = draft.skirtStyle !== "custom";
+    element("#jacket-name").textContent =
+      draft.jacketStyle === "custom"
+        ? t.dyes[draft.jacket]
+        : t.jacketStyle[draft.jacketStyle];
     element("#bottom-name").textContent =
-      language.messages.dyes[draft[draft.cut]];
+      draft.cut === "skirt" && draft.skirtStyle !== "custom"
+        ? t.skirtStyle[draft.skirtStyle]
+        : t.dyes[draft[draft.cut]];
   });
 
   function choices<

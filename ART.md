@@ -53,3 +53,8 @@ Work down the checklist in order. Each box can take more than one PR. When a cha
 ### Opening
 
 - [x] Reuse the wardrobe landscape and seal on the title screen. Let the player advance the black story cards at their own pace. Check the child and adult in the same courtyard, and the little bowl beside the adult display space. Use `?playground&opening` for a separate rehearsal.
+
+### Everyday hanbok
+
+- [x] Five jeogori and five chima share a subdued palette and cloth surface. Check work hems, summer ramie and winter quilting together and with custom pieces. The dye and pattern controls retain their previous settings under Custom.
+- [ ] Verify the cuts, shades, quilting and availability of finer cloth for particular households against period garments and genre paintings before treating these as historical examples. The wardrobe uses artistic interpretations of late Joseon clothing.

@@ -1,3 +1,4 @@
+import { jeogori, chima } from "./hanbok.ts";
 import { catalogKeys } from "./keys.ts";
 import { designs, oldTassels } from "./norigae.ts";
 // IDs are save data. Display names and colors can change independently.
@@ -62,6 +63,8 @@ export const appearanceOptions = {
   cheeks: catalogKeys(cheeks),
   lips: catalogKeys(lips),
   cut: cuts,
+  jacketStyle: ["custom", ...catalogKeys(jeogori)] as const,
+  skirtStyle: ["custom", ...catalogKeys(chima)] as const,
   jacket: dyeIds,
   skirt: dyeIds,
   pants: dyeIds,
@@ -86,6 +89,8 @@ export const initialLook: Appearance = {
   brows: "natural",
   cheeks: "peach",
   lips: "bare",
+  jacketStyle: "custom",
+  skirtStyle: "custom",
   jacket: "jade",
   cut: "skirt",
   skirt: "berry",

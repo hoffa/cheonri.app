@@ -1,14 +1,9 @@
+import { worldStream } from "./world-stream.ts";
 import { granite } from "./granite.ts";
 import * as T from "three";
 import { Model } from "./model.ts";
 import { scenery, type Season } from "./seasons.ts";
-import {
-  patchLength,
-  profile,
-  trailhead,
-  summit,
-  nearbyPatches,
-} from "./mountain.ts";
+import { patchLength, profile, trailhead, summit } from "./mountain.ts";
 
 const stone = new T.IcosahedronGeometry(0.5);
 type Point = [number, number, number];
@@ -259,30 +254,28 @@ export function ridgeGeometry(index: number, season: Season) {
 }
 
 export function ridge(group: T.Group, solid: T.MeshLambertMaterial) {
-  const patches = new Map<number, T.Mesh>();
-  let previous = Infinity;
-  let current: Season = "spring";
+  const stream = worldStream(
+    {
+      radius: { x: 3, z: 0 },
+      contains: (index) =>
+        index >= 0 && index * patchLength < trailhead - summit,
+    },
+    (id, _z, season: Season) => {
+      const mesh = new T.Mesh(ridgeGeometry(id, season), solid);
+      group.add(mesh);
+      return mesh;
+    },
+    (mesh) => {
+      group.remove(mesh);
+      mesh.geometry.dispose();
+    },
+  );
   return (x: number, season: Season) => {
     const cell = Math.floor((trailhead - x) / patchLength);
-    if (previous === cell && current === season) {
+    if (cell < -2) {
+      stream.clear();
       return;
     }
-    previous = cell;
-    const needed = nearbyPatches(x);
-    for (const [id, mesh] of patches) {
-      if (current !== season || !needed.includes(id)) {
-        group.remove(mesh);
-        mesh.geometry.dispose();
-        patches.delete(id);
-      }
-    }
-    current = season;
-    for (const id of needed) {
-      if (!patches.has(id)) {
-        const mesh = new T.Mesh(ridgeGeometry(id, season), solid);
-        group.add(mesh);
-        patches.set(id, mesh);
-      }
-    }
+    stream.update(cell, 0, season);
   };
 }

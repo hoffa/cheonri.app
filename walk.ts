@@ -1,4 +1,3 @@
-import { constrainTrail } from "./mountain.ts";
 import type { Bounds } from "./layout";
 export type Direction = { x: number; z: number };
 
@@ -15,6 +14,7 @@ export function walk(
   seconds: number,
   yaw = 0,
   obstacles: readonly Bounds[] = [],
+  constrain?: (point: Direction, startX: number, startZ: number) => void,
 ) {
   // Rotate screen axes into the same ground plane used by the camera.
   const c = Math.cos(yaw);
@@ -62,7 +62,7 @@ export function walk(
       player.z = Math.max(player.z, b.z + edge);
     }
   }
-  constrainTrail(player, startX, startZ);
+  constrain?.(player, startX, startZ);
   const traveled = Math.hypot(player.x - startX, player.z - startZ);
   player.distance += traveled;
   player.facing = Math.atan2(x, z);

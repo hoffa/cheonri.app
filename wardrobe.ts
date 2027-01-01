@@ -1,3 +1,4 @@
+import { coats, shoes, wraps, hairColors } from "./layers";
 import { jeogori, chima } from "./hanbok";
 import { designs, pendant } from "./norigae";
 import type { Messages } from "./locales/en";
@@ -5,6 +6,7 @@ import type { languagePicker } from "./language";
 import { textile } from "./fabric";
 import {
   appearanceOptions,
+  customize,
   dyeable,
   accents,
   palettes,
@@ -112,17 +114,12 @@ export function wardrobe(
   function option<K extends keyof Appearance>(key: K, id: Appearance[K]) {
     const button = document.createElement("button");
     button.onclick = () => {
-      draft = { ...draft, [key]: id };
+      draft = customize(draft, key, id);
       if (key === "pin") {
-        const back = id === "binyeo" || id === "daenggi";
-        if (
-          back ||
-          (id !== "none" && (draft.hat === "jobawi" || draft.hat === "ayam"))
-        ) {
-          draft = { ...draft, hat: "none" };
-        }
-
-        angle = back ? Math.PI * 0.85 : 0;
+        angle = id === "binyeo" || id === "daenggi" ? Math.PI * 0.85 : 0;
+      }
+      if (key === "hair") {
+        angle = id === "jjok" || id === "braid" ? Math.PI * 0.8 : 0;
       }
       if (key === "hat") {
         angle = 0;
@@ -230,6 +227,10 @@ export function wardrobe(
       | "cheeks"
       | "lips"
       | "cut"
+      | "coat"
+      | "wrap"
+      | "shoes"
+      | "hairColor"
       | "hair"
       | "pin"
       | "hat"
@@ -271,6 +272,30 @@ export function wardrobe(
     (id) => lips[id],
   );
   choices("cut", cuts, (t) => t.cut);
+  choices(
+    "coat",
+    appearanceOptions.coat,
+    (t) => t.coat,
+    (id) => coats[id]?.color ?? null,
+  );
+  choices(
+    "wrap",
+    appearanceOptions.wrap,
+    (t) => t.wrap,
+    (id) => wraps[id]?.cloth ?? null,
+  );
+  choices(
+    "shoes",
+    appearanceOptions.shoes,
+    (t) => t.shoes,
+    (id) => shoes[id].upper,
+  );
+  choices(
+    "hairColor",
+    appearanceOptions.hairColor,
+    (t) => t.hairColor,
+    (id) => hairColors[id],
+  );
   choices("hair", styles, (t) => t.hair);
   choices(
     "skin",

@@ -251,6 +251,11 @@ footer :where(button),
   padding: 3px;
 }
 
+.tabs button {
+  flex: auto;
+  font-size: 14px;
+}
+
 .tabs button[aria-pressed="true"],
 #apply {
   color: #fffde7;
@@ -261,6 +266,10 @@ footer :where(button),
 .options button {
   font-size: 14px;
   gap: 4px;
+}
+
+.hair-colors button {
+  flex-direction: column;
 }
 
 .options button[aria-pressed="true"] {
@@ -361,10 +370,6 @@ footer {
 #hat,
 #pin {
   display: grid;
-  grid-template-columns: 1.4fr 0.75fr 1fr 1fr 0.85fr;
-}
-
-#pin {
   grid-template-columns: repeat(3, 1fr);
 }
 
@@ -550,10 +555,6 @@ footer {
   #portrait::before {
     top: 82%;
     width: 36%;
-  }
-
-  #hair button {
-    min-height: 72px;
   }
 }
 
@@ -1053,4 +1054,71 @@ body:has(#hint:not([hidden])) #summit {
 #cheeks {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+#hair,
+#coat,
+#wrap,
+#shoes,
+.hair-colors {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+#hair,
+.hair-colors {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+@media (width < 920px) {
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+  }
+
+  .tabs button {
+    min-height: 34px;
+  }
+}
+
+/* Keep the mirror and save controls in reach on short screens. */
+@media (width <= 740px) and (orientation: portrait) {
+  #wardrobe .room {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(97dvh - 8px);
+  }
+
+  #portrait {
+    flex-shrink: 0;
+    height: clamp(124px, 27dvh, 300px);
+  }
+
+  section > div:not(.tabs) {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .tabs,
+  footer {
+    flex-shrink: 0;
+  }
+}
+
+@media (width > 740px) and (height >= 500px) {
+  #wardrobe section {
+    max-height: calc(94dvh - 8px);
+    box-sizing: border-box;
+    min-height: min(489px, 90dvh);
+  }
+
+  #wardrobe section > div:not(.tabs) {
+    overflow-y: auto;
+  }
+
+  #wardrobe .tabs,
+  #wardrobe footer {
+    flex-shrink: 0;
+  }
 }

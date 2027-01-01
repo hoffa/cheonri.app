@@ -8,6 +8,7 @@ import { walker } from "../character.ts";
 
 import {
   appearanceOptions,
+  customize,
   type Appearance,
   initialLook,
   decodeLook,
@@ -17,6 +18,30 @@ import {
 
 function isMesh(part: Object3D): part is Mesh {
   return part instanceof Mesh;
+}
+
+function checkBudget(body: Object3D) {
+  let draws = 0;
+  let triangles = 0;
+  body.traverse((part) => {
+    if (!isMesh(part)) {
+      return;
+    }
+
+    draws++;
+    const count =
+      part.geometry.index?.count ??
+      part.geometry.getAttribute("position").count;
+    triangles += (count / 3) * (part instanceof InstancedMesh ? part.count : 1);
+  });
+  assert.ok(
+    draws <= renderBudgets.characterDraws,
+    `${String(draws)} character draw calls`,
+  );
+  assert.ok(
+    triangles <= renderBudgets.characterTriangles,
+    `${String(triangles)} character triangles`,
+  );
 }
 
 await test("restore valid choices independently when an item is retired or a save is broken", () => {
@@ -73,29 +98,7 @@ for (const cut of ["skirt", "pants"] as const) {
               };
               assert.deepEqual(decodeLook(JSON.stringify(look)), look);
               const { body, feet, dispose } = walker(look);
-              let draws = 0;
-              let triangles = 0;
-              body.traverse((part) => {
-                if (!isMesh(part)) {
-                  return;
-                }
-
-                draws++;
-                const count =
-                  part.geometry.index?.count ??
-                  part.geometry.getAttribute("position").count;
-                triangles +=
-                  (count / 3) *
-                  (part instanceof InstancedMesh ? part.count : 1);
-              });
-              assert.ok(
-                draws <= renderBudgets.characterDraws,
-                `${String(draws)} character draw calls`,
-              );
-              assert.ok(
-                triangles <= renderBudgets.characterTriangles,
-                `${String(triangles)} character triangles`,
-              );
+              checkBudget(body);
               assert.equal(new Set(feet).size, 2);
               for (const foot of feet) {
                 assert.equal(foot.parent, body);
@@ -252,4 +255,45 @@ await test("everyday garments keep their own hems and ignore stored custom dyes"
 
   assert.equal(jackets.size, appearanceOptions.jacketStyle.length - 1);
   assert.equal(skirts.size, appearanceOptions.skirtStyle.length - 1);
+});
+
+await test("layered outfits and hairstyles share the character render budget", () => {
+  for (const coat of appearanceOptions.coat) {
+    for (const hair of appearanceOptions.hair) {
+      for (const cut of appearanceOptions.cut) {
+        for (const hat of hats) {
+          const outfit: Appearance = {
+            ...initialLook,
+            hair,
+            cut,
+            coat,
+            hat,
+            hairColor: "silver",
+            wrap: "ivory",
+            shoes: "straw",
+            ornament: "norigae",
+            norigae: "plum",
+            pin: "daenggi",
+          };
+          assert.deepEqual(decodeLook(JSON.stringify(outfit)), outfit);
+          const model = walker(outfit);
+          checkBudget(model.body);
+          model.dispose();
+        }
+      }
+    }
+  }
+});
+
+await test("the most recent hairstyle or pin selection takes priority", () => {
+  const bald = customize(initialLook, "hair", "balding");
+  assert.equal(bald.pin, "none");
+  const braid = customize(bald, "pin", "daenggi");
+  assert.equal(braid.hair, "braid");
+  const headcloth = customize(braid, "hat", "cloth");
+  assert.equal(headcloth.pin, "daenggi");
+  const bun = customize(headcloth, "pin", "binyeo");
+  assert.equal(bun.hair, "jjok");
+  assert.equal(bun.hat, "none");
+  assert.equal(customize(bun, "hair", "braid").pin, "none");
 });

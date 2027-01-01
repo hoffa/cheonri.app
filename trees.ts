@@ -228,7 +228,9 @@ export function grove(group: T.Group, solid: T.MeshLambertMaterial) {
       let distant = 0;
       let count = 0;
       for (const item of slots.values()) {
-        const visible = frustum.intersectsBox(item.trunkAndCrown);
+        const distance = item.individual.position.distanceToSquared(ray.origin);
+        const visible =
+          distance < 100 ** 2 && frustum.intersectsBox(item.trunkAndCrown);
         const material = item.fade(
           visible && ray.intersectsBox(item.bounds),
           dt,
@@ -236,10 +238,7 @@ export function grove(group: T.Group, solid: T.MeshLambertMaterial) {
         item.individual.material = material;
         item.individual.visible = visible && material !== solid;
         if (visible && material === solid) {
-          if (
-            item.individual.position.distanceToSquared(ray.origin) >
-            32 ** 2
-          ) {
+          if (distance > 32 ** 2) {
             far.setMatrixAt(distant++, item.individual.matrix);
           } else {
             batch.setMatrixAt(count++, item.individual.matrix);

@@ -403,36 +403,18 @@ test("courtyard music is opt-in, plays and pauses on both control schemes", asyn
   await expect(button).toHaveAttribute("aria-pressed", "false");
 });
 
-test("demo resolution changes the world and portrait without changing the save", async ({
+test("the wardrobe uses the shared pixel style and restores world framing", async ({
   page,
-  hasTouch,
 }) => {
   await page.goto("/");
-  const picker = page.getByRole("combobox", { name: "Pixelation" });
   const canvas = page.locator("body > canvas");
-  const viewport = page.viewportSize();
-  if (!viewport) {
-    throw new Error("Missing viewport");
-  }
-  await expect(picker).toHaveValue("fine");
-  const fine = Number(await canvas.getAttribute("height"));
-  await picker.selectOption("classic");
-  expect(Number(await canvas.getAttribute("height"))).toBeLessThan(fine);
-  await picker.selectOption("native");
-  await expect(canvas).toHaveAttribute("width", String(viewport.width));
-  await expect(canvas).toHaveCSS("image-rendering", "auto");
-  const edit = page.getByRole("button", { name: "Wardrobe" });
-  if (hasTouch) {
-    await edit.tap();
-  } else {
-    await edit.click();
-  }
-  await expect(page.locator("#portrait canvas")).toHaveAttribute(
-    "width",
-    "420",
-  );
+  await expect(page.locator("#resolution")).toHaveCount(0);
+  const initial = await canvas.getAttribute("height");
+  await expect(canvas).toHaveCSS("image-rendering", "pixelated");
+  await page.getByRole("button", { name: "Wardrobe" }).click();
+  const portrait = page.locator("#portrait canvas");
+  await expect(portrait).toHaveAttribute("width", "240");
+  await expect(portrait).toHaveCSS("image-rendering", "pixelated");
   await page.getByRole("button", { name: "Cancel" }).click();
-  await expect(canvas).toHaveAttribute("height", String(viewport.height));
-  await page.reload();
-  await expect(picker).toHaveValue("fine");
+  await expect(canvas).toHaveAttribute("height", String(initial));
 });

@@ -10,6 +10,8 @@ Weeks later, you’re back in the courtyard. It’s raining on the roof tiles. Y
 
 **A place to come home to, a reason to go far away, and something to show for the trip.**
 
+See [Art direction and visual roadmap](ART.md) for the visual style, current priority and review checklist.
+
 ## What we’re leaning toward
 
 - A cozy, historically grounded Korean game without fantasy. Late Joseon around 1800 is a candidate. Explore life as a commoner and what opportunities that background would allow.

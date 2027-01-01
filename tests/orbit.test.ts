@@ -1,0 +1,95 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { Vector3 } from "three";
+import { opening, limits, orbitControls, followCamera } from "../orbit.ts";
+import {
+  worldSize,
+  pixelsPerMetre,
+  portraitSpan,
+  portraitSize,
+} from "../pixels.ts";
+import { heightAt } from "../terrain.ts";
+import { places } from "../content/landscape.ts";
+import { renderBudgets } from "./render-budgets.ts";
+
+await test("drag, zoom, temporary landscape and reset preserve separate requests", () => {
+  const orbit = orbitControls();
+  orbit.drag(75, 900, 400, 700);
+  orbit.zoom(99);
+  assert.equal(orbit.target.pitch, limits.low);
+  assert.equal(orbit.target.scale, limits.wide);
+  const prior = { ...orbit.target };
+  assert.ok(orbit.landscape(-2));
+  orbit.drag(-60, -920, 400, 700);
+  orbit.zoom(0.01);
+  assert.equal(orbit.target.pitch, limits.high);
+  assert.equal(orbit.target.scale, limits.close);
+  assert.ok(!orbit.landscape(1));
+  assert.deepEqual(orbit.target, prior);
+  orbit.landscape(2);
+  orbit.reset();
+  assert.deepEqual(orbit.target, opening);
+});
+await test("projection keeps the same pixel scale across device shapes at matching zoom", () => {
+  const rig = followCamera();
+  for (const aspect of [16 / 9, 390 / 844, 1, 21 / 9, 9 / 21]) {
+    const { width, height } = worldSize(aspect);
+    assert.ok(width * height <= renderBudgets.framePixels);
+    for (const scale of [1, limits.wide, limits.close]) {
+      const request = { ...opening, scale };
+      for (let i = 0; i < 80; i++) {
+        rig.advance(request, 1 / 60, aspect, "walk");
+      }
+      rig.place({ x: 0, z: 0 }, aspect);
+      const origin = new Vector3(0, 1.35, 0);
+      const right = new Vector3(1, 0, 0).applyQuaternion(rig.camera.quaternion);
+      const a = origin.clone().project(rig.camera);
+      const b = origin.add(right).project(rig.camera);
+      assert.ok(
+        Math.abs(((b.x - a.x) * width) / 2 - pixelsPerMetre / scale) < 0.2,
+      );
+    }
+  }
+  assert.equal(portraitSize.height / portraitSpan, 3.125 * pixelsPerMetre);
+});
+await test("temporary framing eases back to the exact requested orbit", () => {
+  const rig = followCamera();
+  const request = { ...opening, yaw: Math.PI * 2 - 0.2, pitch: limits.low };
+  const first = rig.advance(request, 1 / 60, 1, "walk");
+  assert.ok(first.moving && Math.sin(first.yaw) < Math.sin(opening.yaw));
+  for (const focus of ["walk", "talk", "meal", "walk"] as const) {
+    for (let i = 0; i < 80; i++) {
+      rig.advance(request, 1 / 60, 1, focus);
+    }
+    assert.ok(!rig.advance(request, 1 / 60, 1, focus).moving);
+    rig.place({ x: 0, z: 0 }, 1);
+    if (focus === "walk") {
+      assert.equal(rig.camera.view?.offsetY, 0);
+      assert.ok(
+        Math.abs(
+          Math.atan2(rig.camera.position.x, rig.camera.position.z) + 0.2,
+        ) < 1e-6,
+      );
+    } else {
+      assert.ok((rig.camera.view?.offsetY ?? 0) > 0);
+    }
+  }
+});
+await test("a low, wide camera clears the ground in every direction at survey stops", () => {
+  const rig = followCamera();
+  for (const p of places) {
+    for (let i = 0; i < 8; i++) {
+      const request = {
+        yaw: (i * Math.PI) / 4,
+        scale: limits.wide,
+        pitch: limits.low,
+      };
+      for (let j = 0; j < 10; j++) {
+        rig.advance(request, 0.1, 1, "walk");
+      }
+      rig.place(p, 1);
+      const { x, y, z } = rig.camera.position;
+      assert.ok(y + heightAt(p.x, p.z) > heightAt(p.x + x, p.z + z) + 0.8);
+    }
+  }
+});

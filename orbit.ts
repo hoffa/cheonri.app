@@ -1,0 +1,152 @@
+import { referenceHeight, pixelsPerMetre, worldSize } from "./pixels.ts";
+import { PerspectiveCamera } from "three";
+import { heightAt } from "./terrain.ts";
+import type { Direction } from "./walk.ts";
+
+const radians = Math.PI / 180;
+export const opening = { yaw: 15 * radians, pitch: 39 * radians, scale: 1 };
+export const limits = {
+  low: 7 * radians,
+  high: 76 * radians,
+  close: 0.39,
+  wide: 2.35,
+};
+export type Orbit = typeof opening;
+const clamp = (x: number, min: number, max: number) =>
+  Math.max(min, Math.min(max, x));
+function halfViewportHeight(aspect: number) {
+  return worldSize(aspect).height / (2 * pixelsPerMetre);
+}
+
+// The input owns a requested orbit. A temporary focus never edits it.
+export function orbitControls() {
+  let target = { ...opening };
+  let previous: Orbit | undefined;
+  function zoom(factor: number) {
+    target.scale = clamp(target.scale * factor, limits.close, limits.wide);
+  }
+  return {
+    get target() {
+      return target;
+    },
+    zoom,
+    drag(dx: number, dy: number, width: number, height: number) {
+      target.yaw -= (dx * Math.PI) / Math.min(width * 0.65, 440);
+      target.pitch = clamp(
+        target.pitch - (dy * 1.4) / Math.min(height * 0.72, 420),
+        limits.low,
+        limits.high,
+      );
+    },
+    landscape(yaw: number) {
+      if (previous) {
+        target = previous;
+        previous = undefined;
+        return false;
+      }
+      previous = target;
+      target = { yaw, pitch: limits.low, scale: 0.66 };
+      return true;
+    },
+    reset() {
+      target = { ...opening };
+      previous = undefined;
+    },
+  };
+}
+
+function ease(from: number, to: number, dt: number) {
+  const delta = to - from;
+  return Math.abs(delta) < 0.0001 ? to : to - delta * Math.exp(-15 * dt);
+}
+export function followCamera() {
+  const camera = new PerspectiveCamera(30, 1, 0.45, 5700);
+  const current = { ...opening };
+  let frame = 0;
+  function advance(
+    request: Orbit,
+    dt: number,
+    aspect: number,
+    focus: "walk" | "talk" | "meal",
+  ) {
+    const half = halfViewportHeight(aspect);
+    const meal = focus === "meal";
+    const target =
+      focus === "walk"
+        ? request
+        : {
+            ...opening,
+            yaw: meal ? 0.49 : request.yaw,
+            scale: meal ? Math.max(1 / 1.82, 3.15 / (half * aspect)) : 1,
+          };
+    const offset = meal ? 0.11 : Number(focus === "talk") * 0.48;
+    const delta = target.yaw - current.yaw;
+    const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
+    current.yaw =
+      Math.abs(turn) < 0.0001
+        ? target.yaw
+        : ease(target.yaw - turn, target.yaw, dt);
+    current.pitch = ease(current.pitch, target.pitch, dt);
+    current.scale = ease(current.scale, target.scale, dt);
+    frame = ease(frame, offset, dt);
+    return {
+      yaw: current.yaw,
+      moving:
+        current.yaw !== target.yaw ||
+        current.pitch !== target.pitch ||
+        current.scale !== target.scale ||
+        frame !== offset,
+    };
+  }
+  function place(p: Direction, aspect: number) {
+    // Broaden the lens near the horizon. Preserve the player's on-screen size
+    // at a given zoom by solving for distance at the focus plane.
+    const { yaw, pitch, scale } = current;
+    const low = clamp(
+      (opening.pitch - pitch) / (opening.pitch - limits.low),
+      0,
+      1,
+    );
+    const half = (referenceHeight * scale) / 2;
+    const distance = half / Math.tan(((30 + 28 * low * low) * radians) / 2);
+    const fov =
+      (2 * Math.atan((halfViewportHeight(aspect) * scale) / distance)) /
+      radians;
+    const x = Math.sin(yaw);
+    const z = Math.cos(yaw);
+    const aim = 1.35 + low * Math.min(1, half * 0.2);
+    const run = distance * Math.cos(pitch);
+    let rise = distance * Math.sin(pitch);
+    // Clear intervening ridgelines as well as the ground under the camera.
+    const base = heightAt(p.x, p.z);
+    const steps = Math.ceil(run / 2);
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      const y = heightAt(p.x + x * run * t, p.z + z * run * t) - base;
+      rise = Math.max(rise, (y + 0.85 - aim) / t);
+    }
+    camera.position.set(x * run, aim + rise, z * run);
+    camera.lookAt(0, aim, 0);
+    if (
+      camera.aspect !== aspect ||
+      camera.fov !== fov ||
+      camera.view?.offsetY !== frame
+    ) {
+      camera.fov = fov;
+      camera.setViewOffset(2 * aspect, 2, 0, frame, 2 * aspect, 2);
+    }
+    camera.updateMatrixWorld();
+    // The detailed tiles extend at least 64 m in every direction. Allow
+    // for the outer corner of the view and for ground falling away.
+    const angle = Math.atan2(rise, run);
+    const tangent = Math.tan((fov * radians) / 2);
+    const down = Math.sin(angle) - Math.cos(angle) * tangent;
+    if (down <= 0) {
+      return true;
+    }
+    const depth = (aim + rise + base) / down;
+    const forward = depth * (Math.cos(angle) + Math.sin(angle) * tangent);
+    return Math.hypot(forward - run, depth * tangent * aspect) >= 60;
+  }
+  return { camera, advance, place };
+}

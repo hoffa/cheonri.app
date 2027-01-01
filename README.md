@@ -2,7 +2,7 @@
 
 [cheonri.app](https://cheonri.app) · [Design notes](DESIGN.md)
 
-Walk from the village into the woods, cross the river to the school or climb the western mountains. Use WASD or the arrow keys to walk and drag horizontally with the mouse to rotate. On touchscreens, drag with one finger to walk and two to rotate. Walking follows the camera. Reload to resume your walk with guidance paused.
+Walk from the village into the woods, cross the river to the school or climb the western mountains. Use WASD or the arrow keys to walk and drag to rotate horizontally or tilt vertically. Scroll to zoom. On touchscreens, drag with one finger to walk, drag with two to look around and pinch to zoom. The circular arrow restores the opening camera. Walking follows the camera. Reload to resume your walk with guidance paused.
 
 ## Dialogue
 
@@ -24,7 +24,7 @@ Follow the arrow or use the walk button near the lane. A tap starts an ordinary 
 
 Choose **△ Summit** by the village lane near home or walk west past the market. Two paths meet at the fork and again below the 712 m summit. Assisted walking follows the shorter route from your position. From home that covers about 2.38 km on the map in 12 minutes of play. Stop or steer at any point to explore. Cliffs, water, rocks and trunks block movement. Off the trail, the arrow beside the clock points straight toward the nearest path and can point across an obstacle. Return to a path for guided walking home or toward an errand.
 
-Toggle **Landscape view** with the mountain icon and rotate to look around. Toggle again to restore your previous overhead angle. Try **North woods**, **South valley**, **High ridge** and **Summit** in the [playground](https://cheonri.app/?playground). Change season to winter to see the snow.
+Toggle **Landscape view** with the mountain icon and rotate to look around. Toggle again to restore your previous angle and zoom. Try **North woods**, **South valley**, **High ridge** and **Summit** in the [playground](https://cheonri.app/?playground). Change season to winter to see the snow.
 
 ### Adding terrain and paths
 
@@ -106,9 +106,11 @@ Place a jangdokdae (장독대), pyeongsang (평상) or tiled wall in `layout.ts`
 
 Tap the music note to start **After the Rain**, an original plucked-string loop inspired by gayageum playing. This is a synthesized piece. Playback pauses in hidden tabs and the audio downloads only after you enable it. To edit the melody or timbre, change `music/render.mjs` and run `node music/render.mjs` with FFmpeg installed. The committed MP3 keeps synthesis out of the browser and FFmpeg out of routine builds.
 
-## Demo rendering
+## Camera and rendering
 
-Use the selector beside the music button to compare **Fine pixels** (default), **Classic pixels** and **Pixels off**. Fine renders 24 pixels per world metre, up from 18. Pixels off uses the viewport's CSS dimensions and disables nearest-neighbor canvas scaling. It can cost substantially more on large screens. The wardrobe uses a corresponding 240, 180 or 420 pixel square preview. The selector resets on reload.
+`orbit.ts` eases the requested angle and scale into one walking camera. The mountain button frames a landmark and saves the previous orbit. Dialogue and meals temporarily reframe the shot. The camera samples intervening terrain to clear ridges. The horizon renders only when the view can extend beyond nearby tiles. Village detail disappears beyond the streaming area while residents keep their schedules.
+
+`pixels.ts` sets 24 render pixels per metre at the focus plane at 1×. Camera distance is independent of screen size. The field of view adjusts to the available pixel grid. A wider screen or a higher device pixel ratio never increases the world buffer beyond about 190,000 pixels. The editor uses the same density at 3.125× for its 3.2 m full-body crop, with closer face and pet framing. All views use nearest-neighbour scaling. Perspective and terrain clearance can change the exact number of pixels on a feature.
 
 When a tree or building blocks the camera, it fades over 200 ms and returns over 320 ms. Each obstructing object can reverse its fade independently. Fully opaque trees return to the shared species batch.
 

@@ -20,11 +20,6 @@ export const en = {
     butterfly: "Butterfly",
     gourd: "Gourd",
   },
-  resolutions: {
-    classic: "Classic pixels",
-    fine: "Fine pixels",
-    native: "Pixels off",
-  },
   speeds: {
     slow: "Text · Slow",
     normal: "Text · Normal",
@@ -32,6 +27,7 @@ export const en = {
     instant: "Text · Instant",
   },
   ui: {
+    resetView: "Reset camera",
     view: "Landscape view",
     textSpeed: "Dialogue speed",
     reveal: "Show full line",
@@ -39,7 +35,6 @@ export const en = {
     more: "Keep talking",
     give: "Give",
     goodbye: "See you later",
-    resolution: "Pixelation",
     lantern: "Hand lantern",
     music: "Music",
     design: "Norigae design",
@@ -58,8 +53,8 @@ export const en = {
     brand: "Cheonri",
     walk: "Walk around the courtyard",
     preview: "Character preview",
-    desktop: "WASD or arrows to walk · Drag to rotate",
-    touch: "One finger to walk · Two to rotate",
+    desktop: "WASD or arrows to walk · Drag to look · Scroll to zoom",
+    touch: "One finger to walk · Two to look · Pinch to zoom",
     wardrobe: "Wardrobe",
     notice: "Storage unavailable. Changes last until reload.",
     left: "Turn left",
@@ -153,7 +148,6 @@ type Option =
 export type Messages = Pick<typeof en, "language" | "ui" | "parts"> & {
   speeds: Record<Pace, string>;
   seasons: Record<Season, string>;
-  resolutions: Record<keyof typeof en.resolutions, string>;
   dyes: Record<Dye, string>;
   patterns: Record<Pattern, string>;
   ornament: Record<

@@ -1,3 +1,4 @@
+import { orbitControls } from "./orbit.ts";
 import type { Direction } from "./walk";
 
 const keys: Record<string, Direction> = {
@@ -15,7 +16,7 @@ export function controls(canvas: HTMLCanvasElement, blocked: () => boolean) {
   const held = new Set<string>();
   const pointers = new Map<number, PointerEvent>();
   let origin: PointerEvent | undefined;
-  let yaw = Math.PI / 12;
+  const orbit = orbitControls();
   const drag = { x: 0, z: 0 };
   window.addEventListener("keydown", (e) => {
     if (blocked() || !keys[e.code] || e.ctrlKey || e.metaKey || e.altKey) {
@@ -43,6 +44,18 @@ export function controls(canvas: HTMLCanvasElement, blocked: () => boolean) {
     pointers.set(e.pointerId, e);
     resetDrag();
   };
+  canvas.addEventListener(
+    "wheel",
+    (e) => {
+      if (blocked()) {
+        return;
+      }
+      e.preventDefault();
+      const units = [1, 16, canvas.clientHeight];
+      orbit.zoom(Math.exp(e.deltaY * (units[e.deltaMode] ?? 1) * 0.0015));
+    },
+    { passive: false },
+  );
   canvas.onpointermove = (e) => {
     const previous = pointers.get(e.pointerId);
     if (!previous) {
@@ -51,9 +64,29 @@ export function controls(canvas: HTMLCanvasElement, blocked: () => boolean) {
 
     pointers.set(e.pointerId, e);
     if (!origin) {
-      // Each contact contributes its share of the horizontal midpoint change.
-      const delta = (e.clientX - previous.clientX) / pointers.size;
-      yaw -= (delta * Math.PI) / Math.min(canvas.clientWidth * 0.65, 440);
+      const count = pointers.size;
+      if (count === 2) {
+        for (const other of pointers.values()) {
+          if (other.pointerId === e.pointerId) {
+            continue;
+          }
+          const span = (point: PointerEvent) =>
+            Math.max(
+              12,
+              Math.hypot(
+                point.clientX - other.clientX,
+                point.clientY - other.clientY,
+              ),
+            );
+          orbit.zoom(span(previous) / span(e));
+        }
+      }
+      orbit.drag(
+        (e.clientX - previous.clientX) / count,
+        (e.clientY - previous.clientY) / count,
+        canvas.clientWidth,
+        canvas.clientHeight,
+      );
       return;
     }
     const x = e.clientX - origin.clientX;
@@ -79,7 +112,7 @@ export function controls(canvas: HTMLCanvasElement, blocked: () => boolean) {
   document.addEventListener("visibilitychange", clear);
   function read() {
     if (origin) {
-      return { direction: drag, yaw };
+      return drag;
     }
     let x = 0;
     let z = 0;
@@ -91,13 +124,11 @@ export function controls(canvas: HTMLCanvasElement, blocked: () => boolean) {
       x += key.x;
       z += key.z;
     }
-    return { direction: { x: Math.sign(x), z: Math.sign(z) }, yaw };
+    return { x: Math.sign(x), z: Math.sign(z) };
   }
   return {
     read,
     clear,
-    face(angle: number) {
-      yaw = angle;
-    },
+    orbit,
   };
 }

@@ -1,3 +1,4 @@
+import { villageClearance } from "./terrain.ts";
 import { wilderness } from "./wilderness.ts";
 import { riverDetail, understory } from "./ground-detail.ts";
 import { road, roadTiles, crossings, elevation } from "./crossings.ts";
@@ -152,8 +153,11 @@ export function courtyard() {
   const models = new Map<Style, T.BufferGeometry>();
   const solid = new T.MeshLambertMaterial({ vertexColors: true });
   const groundTint = new T.Color();
-  const layer = sceneryLayer(group);
-  const updateGround = wilderness(layer, solid, groundTint);
+  const village = new T.Group();
+  group.add(village);
+  const layer = sceneryLayer(village);
+  const tiles = sceneryLayer(group);
+  const updateGround = wilderness(tiles, solid, groundTint);
   let seasonNow: Season = "spring";
   const centers = roadTiles(width);
   const patches = new Map<number, ReturnType<typeof yard>>();
@@ -215,7 +219,7 @@ export function courtyard() {
   const stacks = flues.map((f) => {
     const part = new T.Mesh(chimney, brick);
     part.position.set(f.x, 0.845, f.z);
-    group.add(part);
+    village.add(part);
     return part;
   });
   const puffs = new T.InstancedMesh(
@@ -228,7 +232,7 @@ export function courtyard() {
     }),
     stacks.length * 5,
   );
-  group.add(puffs);
+  village.add(puffs);
   const wind = breeze();
   group.add(wind.mesh);
   const puff = new T.Object3D();
@@ -236,6 +240,9 @@ export function courtyard() {
   function updateAmbient(dt: number) {
     time += dt;
     wind.update(time, -group.position.x, -group.position.y, -group.position.z);
+    if (!village.visible) {
+      return;
+    }
     stacks.forEach(({ position }, i) => {
       for (let j = 0; j < 5; j++) {
         const age = (time * 0.275 + i * 0.37 + j * 0.2) % 1;
@@ -261,8 +268,9 @@ export function courtyard() {
   const sight = new T.Ray();
   const eye = new T.Vector3(0, 1.08, 0);
   const hit = new T.Vector3();
-  function place(player: Direction, camera: T.Camera, dt: number) {
+  function place(player: Direction, camera: T.PerspectiveCamera, dt: number) {
     const y = elevation(player);
+    village.visible = villageClearance(player.x, player.z) < 110;
     updateYards(player);
     const features = updateGround(player, seasonNow);
     if (features) {
@@ -270,12 +278,7 @@ export function courtyard() {
     }
     group.position.set(-player.x, -y, -player.z);
     sight.origin.set(player.x, 1.08 + y, player.z);
-    camera.updateMatrixWorld();
-    if (camera instanceof T.PerspectiveCamera) {
-      sight.direction.copy(camera.position).sub(eye).normalize();
-    } else {
-      camera.getWorldDirection(sight.direction).negate();
-    }
+    sight.direction.copy(camera.position).sub(eye).normalize();
     projection.multiplyMatrices(
       camera.projectionMatrix,
       camera.matrixWorldInverse,
@@ -284,6 +287,10 @@ export function courtyard() {
     projection.multiply(group.matrix);
     frustum.setFromProjectionMatrix(projection);
     forest.reveal(sight, frustum, dt);
+    tiles.cull(frustum);
+    if (!village.visible) {
+      return;
+    }
     layer.cull(frustum);
     for (const { mesh, bounds, site, fade } of buildings) {
       if (!mesh.visible) {
@@ -312,6 +319,7 @@ export function courtyard() {
     wind.change(season, time);
   }
   return {
+    village,
     visibleMotion: visibleMotion(frustum),
     lightWindows(strength: number) {
       for (const update of windows) {

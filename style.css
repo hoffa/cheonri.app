@@ -674,12 +674,7 @@ html[lang="ko"] h2 {
   flex-direction: column;
 }
 
-#resolution {
-  position: fixed;
-  bottom: max(12px, env(safe-area-inset-bottom));
-  right: 62px;
-}
-
+#reset-view,
 #view,
 #lantern,
 #music {
@@ -694,6 +689,10 @@ html[lang="ko"] h2 {
 
 #lantern {
   bottom: max(64px, calc(env(safe-area-inset-bottom) + 64px));
+}
+
+#reset-view {
+  bottom: max(168px, calc(env(safe-area-inset-bottom) + 168px));
 }
 
 #view {
@@ -718,6 +717,11 @@ html[lang="ko"] h2 {
 
 @media (width < 830px) {
   #hint {
+    max-width: calc(100vw - 148px);
+    white-space: normal;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.15;
     bottom: 68px;
   }
 }
@@ -845,8 +849,9 @@ body:has(#conversation[open])
     h1,
     #talk,
     #village-time,
-    #resolution,
     #lantern,
+    #view,
+    #reset-view,
     #feed,
     #music,
     #hint,

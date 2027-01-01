@@ -115,7 +115,6 @@ export function distantLand() {
 }
 
 export function outlook(scene: T.Scene, group: T.Group, tint: T.Color) {
-  const camera = new T.PerspectiveCamera(68, 1, 0.19, 5700);
   const land = distantLand();
   const material = new T.MeshBasicMaterial({ vertexColors: true });
   material.color = tint;
@@ -123,6 +122,7 @@ export function outlook(scene: T.Scene, group: T.Group, tint: T.Color) {
   far.frustumCulled = false;
   group.add(far);
   const haze = new T.FogExp2(0xc5dbdb, 0.00048);
+  scene.fog = haze;
   const sky = new T.SphereGeometry(5100, 32, 18);
   const vertices = sky.getAttribute("position");
   const colors: number[] = [];
@@ -150,31 +150,14 @@ export function outlook(scene: T.Scene, group: T.Group, tint: T.Color) {
   dome.material.color = tint;
   dome.renderOrder = 3;
   scene.add(dome);
-  return (active: boolean, p: Direction, yaw: number, season: Season) => {
+  return (active: boolean, p: Direction, season: Season) => {
     far.visible = active;
     dome.visible = active;
-    scene.fog = active ? haze : null;
+    haze.density = active ? 0.00048 : 0;
     if (!active) {
       return;
     }
     land.update(p, season);
     haze.color.setHex(0xcededc).multiply(tint);
-    const aspect = innerWidth / innerHeight;
-    if (camera.aspect !== aspect) {
-      camera.aspect = aspect;
-      camera.updateProjectionMatrix();
-    }
-    const d = aspect < 1 ? 7.6 : 6.6;
-    const x = d * Math.sin(yaw);
-    const z = d * Math.cos(yaw);
-    const slope = vertexHeight(p.x + x, p.z + z) - vertexHeight(p.x, p.z);
-    camera.position.set(
-      x,
-      3.45 + slope * 0.86 + Math.min(2.5, vertexHeight(p.x, p.z) / 260),
-      z,
-    );
-    camera.lookAt(0, 2.58, 0);
-    camera.updateMatrixWorld();
-    return camera;
   };
 }

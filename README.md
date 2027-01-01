@@ -2,7 +2,7 @@
 
 [cheonri.app](https://cheonri.app) · [Design notes](DESIGN.md)
 
-Explore a village, a forest road and a riverside school. Use WASD or the arrow keys to walk and drag horizontally with the mouse to rotate. On touchscreens, drag with one finger to walk and two to rotate. Walking follows the camera. Reload to reset your position.
+Explore a village, a mountain trail, a forest road and a riverside school. Use WASD or the arrow keys to walk and drag horizontally with the mouse to rotate. On touchscreens, drag with one finger to walk and two to rotate. Walking follows the camera. Reload to resume your walk with guidance paused.
 
 ## Dialogue
 
@@ -17,8 +17,16 @@ Ask Mother **Who needs help on the road?** Follow the lane east to Yeon just pas
 Follow the arrow or use the walk button near the lane. A tap starts an ordinary walk, so you can turn the camera, stop, or steer manually. The companion follows your trail. The world clock keeps running. Reloading restores your position and your parcel, with guided walking paused. Try **Bridge steps**, **Pine bridge**, **Yeon 7h** and **Yun 6h** in the playground.
 
 - `crossings.ts` defines the east–west road, surface height, stair dimensions and barriers. `bridge.ts` builds a single mesh from the same dimensions. The camera follows a continuous slope through the tread centres. Characters sample the surface at their own positions.
-- `travel.ts` handles position validation and assisted movement on this straight lane. The whole area stays resident. The renderer culls individual terrain patches, buildings, tree instances and fixture groups. More distant regions would need measured memory and simulation budgets before extending this indefinitely.
+- `travel.ts` handles position validation and assisted movement on this straight lane. The village and eastern road stay resident. The renderer culls individual terrain patches, buildings, tree instances and fixture groups.
 - `content/errands.ts` defines the sender, recipient, pay, completion memory and bilingual text. `content/road.ts` generates choices for the participants. `simulation/deliveries.ts` checks ownership, participants and payout day inside the same transaction as other effects.
+
+## West mountain trail
+
+Choose **△ Summit** near home or walk west past the market. The trail climbs 112 metres over 400 metres westward, with a few flatter stretches between climbs. The distance on the button measures progress along the east–west axis. Following the bends takes a little over two minutes from home. Steer to stop guidance, or tap **Stop walking**. Use the road button to return home or continue toward your current errand. The playground includes **Trailhead**, **High ridge** and **Summit**.
+
+- Edit the legs in `mountain.ts`. For example, `{ end: 96, height: 27, bend: -8 }` reaches 27 metres above the village 96 metres west of the trailhead. The path bows eight metres north halfway through that leg. Use increasing multiples of 16 for endpoints and finish with a flat section for the summit. The shared profile drives walking limits, guided travel, the companion, the camera and the terrain.
+- `ridge.ts` builds deterministic meshes from those samples, seeded by section number. Up to seven 16-metre sections are resident at once. Leaving the area or changing season disposes their geometry. The village stays loaded. `panorama.ts` creates a single 1024 × 288 backdrop on first ascent and reuses it as the camera turns.
+- `tests/mountain.test.ts` checks the round trip, steering, saves and disposal. The route is a continuous westward ridge with protected edges. Branching trails and switchbacks crossing the same east–west coordinate would need a different route representation.
 
 ## Extending the courtyard
 

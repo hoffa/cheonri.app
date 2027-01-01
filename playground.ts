@@ -1,3 +1,4 @@
+import { profile, trailhead, summit } from "./mountain.ts";
 import { pineBridge, halfRun } from "./crossings.ts";
 import { day, minutesPerDay, startTime } from "./simulation/story";
 import type { Life } from "./simulation/life";
@@ -109,6 +110,16 @@ export function storyPlayground(
       visitActor(mother.pose);
     }
   });
+  for (const [label, x] of [
+    ["Trailhead", trailhead],
+    ["High ridge", trailhead - 222],
+    ["Summit", summit],
+  ] as const) {
+    jump(label, () => {
+      life.end();
+      visitActor({ x, z: profile(trailhead - x).z }, 0);
+    });
+  }
   jump("Bridge steps", () => {
     life.end();
     visitActor({ x: pineBridge.x - halfRun(pineBridge), z: pineBridge.z }, 0);

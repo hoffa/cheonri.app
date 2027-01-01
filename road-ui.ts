@@ -1,3 +1,4 @@
+import { onTrail, summit } from "./mountain.ts";
 import { onRoad } from "./crossings.ts";
 import type { Life } from "./simulation/life";
 import type { Language } from "./locales";
@@ -14,6 +15,13 @@ export function roadControl(
     throw new Error("Missing road control");
   }
   const control = button;
+  const climb = document.querySelector<HTMLButtonElement>("#summit");
+  if (!climb) {
+    throw new Error("Missing summit control");
+  }
+  climb.onclick = () => {
+    guide.start(summit);
+  };
   let target = 0;
   control.onclick = () => {
     if (guide.active) {
@@ -24,7 +32,7 @@ export function roadControl(
   };
   return (lang: Language, goal: Life["actors"][number] | undefined) => {
     const next = goal?.visit.place.x ?? 0;
-    if (next !== target && guide.active) {
+    if (next !== target && guide.active && guide.destination !== summit) {
       if (goal) {
         guide.start(next);
       } else {
@@ -32,9 +40,30 @@ export function roadControl(
       }
     }
     target = next;
-    const distance = Math.abs(target - player.x);
+    const distance = Math.abs((guide.destination ?? target) - player.x);
+    const trail = onTrail(player);
+    const toTop = player.x - summit;
+    const showClimb =
+      !guide.active &&
+      toTop > 0.25 &&
+      (trail || (onRoad(player) && player.x <= 5));
+    if (climb.hidden === showClimb) {
+      climb.hidden = !showClimb;
+    }
+    if (showClimb) {
+      const label =
+        (lang === "en" ? "△ Summit" : "△ 정상까지") +
+        " · " +
+        String(Math.ceil(toTop)) +
+        " m";
+      if (climb.textContent !== label) {
+        climb.textContent = label;
+      }
+    }
     const available =
-      onRoad(player) && distance > 2.5 && (goal !== undefined || distance > 6);
+      (onRoad(player) || trail) &&
+      distance > 2.5 &&
+      (goal !== undefined || distance > 6);
     const hidden = !guide.active && !available;
     if (hidden !== control.hidden) {
       control.hidden = hidden;

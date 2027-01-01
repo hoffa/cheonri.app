@@ -1,3 +1,5 @@
+import { trailhead } from "./mountain.ts";
+import { panorama } from "./panorama.ts";
 import { elevation } from "./crossings.ts";
 import { meals } from "./meals";
 import { lanterns, lamplight } from "./lanterns";
@@ -95,6 +97,8 @@ export function walkingScene(
   const sun = new T.DirectionalLight(0xffebca, 2.15);
   sun.position.set(-5, 8, 3);
   const ground = groundPlane();
+  const view = panorama(camera, ground.material.color);
+  scene.add(camera);
   const yard = courtyard();
   let pet = petModel(look.pet);
   yard.group.add(pet.mesh);
@@ -248,7 +252,17 @@ export function walkingScene(
       lastYaw = yaw;
     }
     // Scroll the ground under the camera so a long walk never reaches an edge.
-    ground.position.set(-player.x % 16, -elevation(player), -player.z % 16);
+    const altitude = elevation(player);
+    view(player.x < trailhead ? altitude : 0, yaw);
+    shadow.rotation.y =
+      altitude === 0
+        ? 0
+        : Math.atan(
+            (elevation({ x: player.x + 0.2, z: player.z }) -
+              elevation({ x: player.x - 0.2, z: player.z })) /
+              0.4,
+          );
+    ground.position.set(-player.x % 16, -altitude, -player.z % 16);
     yard.place(player, camera, dt);
     pet.place(follower, time, life.eating > 0 && !life.dining);
     showMeals(follower);

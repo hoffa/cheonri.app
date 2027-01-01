@@ -1,3 +1,4 @@
+import { ridge } from "./ridge.ts";
 import { riverDetail, understory } from "./ground-detail.ts";
 import { road, roadTiles, crossings, elevation } from "./crossings.ts";
 import { windowLight, type Pane } from "./window-light";
@@ -150,6 +151,8 @@ export function courtyard() {
   const pathTint = new T.Color();
   const models = new Map<Style, T.BufferGeometry>();
   const solid = new T.MeshLambertMaterial({ vertexColors: true });
+  const updateRidge = ridge(group, solid);
+  let seasonNow: Season = "spring";
   // Long village blocks have loose bounding spheres. Test their boxes
   // alongside houses using the same local frustum as the trees.
   const sceneryMeshes: { mesh: T.Mesh; bounds: T.Box3 }[] = [];
@@ -251,6 +254,7 @@ export function courtyard() {
   const hit = new T.Vector3();
   function place(player: Direction, camera: T.Camera, dt: number) {
     const y = elevation(player);
+    updateRidge(player.x, seasonNow);
     group.position.set(-player.x, -y, -player.z);
     sight.origin.set(player.x, 1.08 + y, player.z);
     camera.getWorldDirection(sight.direction).negate();
@@ -282,6 +286,7 @@ export function courtyard() {
     }
   }
   function setSeason(season: Season) {
+    seasonNow = season;
     for (const patch of patches) {
       const old = patch.material.map;
       patch.material.map = yardTexture(season, patch.position.x);

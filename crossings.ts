@@ -1,9 +1,10 @@
+import { profile, trailhead } from "./mountain.ts";
 import type { Bounds } from "./layout.ts";
 import type { Direction } from "./walk.ts";
 
 // Painted lane, navigation and texture coverage share these limits.
 export const road = {
-  west: -43,
+  west: trailhead,
   east: 132,
   z: 0,
   width: 3.1,
@@ -69,6 +70,9 @@ export function barriers(c: Crossing): Bounds[] {
 }
 // Follow the slope through tread centres to avoid snapping the camera up each step.
 export function elevation(point: Direction) {
+  if (point.x < trailhead) {
+    return profile(trailhead - point.x).y;
+  }
   for (const c of crossings) {
     const run = halfRun(c) - Math.abs(point.x - c.x);
     if (run > 0 && Math.abs(point.z - c.z) <= c.width / 2) {

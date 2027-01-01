@@ -1,3 +1,4 @@
+import { onTrail, profile, trailhead } from "./mountain.ts";
 import { road } from "./crossings.ts";
 import { createWalker, walkerRadius, walk, type Direction } from "./walk.ts";
 import type { Bounds } from "./layout.ts";
@@ -28,7 +29,8 @@ export function restorePosition(
       typeof facing !== "number" ||
       !Number.isFinite(facing) ||
       Math.abs(x) > 100000 ||
-      Math.abs(z) > 100000
+      Math.abs(z) > 100000 ||
+      (x < trailhead && !onTrail({ x, z }))
     ) {
       return player;
     }
@@ -55,6 +57,9 @@ export function roadWalk() {
     target = undefined;
   }
   return {
+    get destination() {
+      return target;
+    },
     get active() {
       return target !== undefined;
     },
@@ -76,7 +81,9 @@ export function roadWalk() {
         return walk(player, input, dt, yaw, obstacles);
       }
       const dx = target - player.x;
-      const dz = road.z - player.z;
+      const dz =
+        (player.x < trailhead ? profile(trailhead - player.x).z : road.z) -
+        player.z;
       if (Math.abs(dx) < 0.2 && Math.abs(dz) < 0.2) {
         stop();
         return false;

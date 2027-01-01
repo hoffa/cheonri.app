@@ -945,6 +945,7 @@ body:has(dialog[open]) #feed {
   grid-column: 1 / -1;
 }
 
+#summit,
 #road {
   position: fixed;
   bottom: max(66px, calc(env(safe-area-inset-bottom) + 66px));
@@ -958,10 +959,21 @@ body:has(dialog[open]) #feed {
   box-shadow: 0 3px #382b1e;
 }
 
+#summit {
+  background: #30594c;
+}
+
+#summit[hidden],
+body:has(dialog[open]) #summit,
 #road[hidden],
 body:has(dialog[open]) #road,
 body:has(#road:not([hidden])) #hint {
   display: none;
+}
+
+#road:not([hidden]) + #summit,
+body:has(#hint:not([hidden])) #summit {
+  bottom: max(118px, calc(env(safe-area-inset-bottom) + 118px));
 }
 
 .dialogue-heading {

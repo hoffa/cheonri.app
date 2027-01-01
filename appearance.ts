@@ -107,6 +107,7 @@ export function decodeLook(raw: string | null): Appearance {
   if (raw === null) {
     return look;
   }
+
   try {
     const data: unknown = JSON.parse(raw);
     if (typeof data === "object" && data !== null) {
@@ -120,6 +121,7 @@ export function decodeLook(raw: string | null): Appearance {
           look[key] = match;
         }
       }
+
       // Older saves combined cut and dye in one bottom ID.
       if ("bottom" in data) {
         if (data.bottom === "pine" || data.bottom === "cloud") {
@@ -137,9 +139,11 @@ export function decodeLook(raw: string | null): Appearance {
       ) {
         look.norigae = oldTassels[data.norigaeColor] ?? initialLook.norigae;
       }
+
       for (const key of catalogKeys(appearanceOptions)) {
         restore(key, appearanceOptions[key]);
       }
+
       for (const item of dyeable) {
         restore(`${item}Color`, palettes[item]);
       }
@@ -147,5 +151,6 @@ export function decodeLook(raw: string | null): Appearance {
   } catch {
     return { ...initialLook };
   }
+
   return look;
 }

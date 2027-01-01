@@ -13,6 +13,7 @@ test("take Dalsu’s free catch home for supper across a reload", async ({
       await button.click();
     }
   };
+
   await page.goto("/?playground");
   await page.locator("summary").click();
   await hit("Dalsu 6h");

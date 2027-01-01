@@ -7,5 +7,6 @@ export function catalogKeys<T extends object>(definition: T) {
       keys.push(key);
     }
   }
+
   return keys;
 }

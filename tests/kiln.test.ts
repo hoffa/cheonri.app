@@ -85,6 +85,7 @@ await test("a pouch gift, invitation, unfinished lesson and completed bowl survi
   for (const n of [-5, 2, 9, 4]) {
     life.press(n);
   }
+
   assert.equal(life.inventory.made, 1);
   life.more();
   life.choose("display");
@@ -121,9 +122,11 @@ await test("Father walks between home and the wheel, and cannot teach en route",
     if (hour !== 6) {
       life.seek((hour || 24) * 60 - 1);
     }
+
     for (let i = 0; i < 80; i++) {
       life.tick(0.1);
     }
+
     assert.ok(
       Math.hypot(
         actor.pose.x - actor.visit.place.x,
@@ -144,8 +147,10 @@ await test("dawn, day, dusk and night recur smoothly through midnight", () => {
   );
   const sample = (minutes: number) => {
     light(minutes, false);
+
     return ground.getHex();
   };
+
   assert.equal(new Set([0, 6, 12, 18].map((h) => sample(h * 60))).size, 4);
   assert.equal(sample(1439), sample(1440));
   assert.equal(sample(480), sample(1920));

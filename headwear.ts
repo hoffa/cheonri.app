@@ -46,11 +46,13 @@ export function winterCap(
       ).rotation.z = s * 0.15;
     }
   }
+
   oval(head, silk, 0, 0.372, 0.532, 0.045, 0.165, 0.039);
   oval(head, gold, 0, 0.42, 0.535, 0.068, 0.06, 0.055);
   oval(head, 0xffedbf, 0, 0.42, 0.579, 0.032, 0.032, 0.027);
   oval(head, silk, 0, 0.238, 0.578, 0.061, 0.097, 0.048);
 }
+
 export function hairOrnament(
   look: Appearance,
   head: Group,
@@ -63,6 +65,7 @@ export function hairOrnament(
     if (look.hat !== "none") {
       return;
     }
+
     const y = look.hair === "bun" ? 0.48 : 0.25;
     oval(head, 0xffc456, 0, y, -0.365, 0.61, 0.023, 0.022, false).rotation.z =
       0.11;
@@ -74,6 +77,7 @@ export function hairOrnament(
     if (look.hat !== "none") {
       return;
     }
+
     for (const s of [-1, 1]) {
       oval(
         head,
@@ -88,6 +92,7 @@ export function hairOrnament(
       ).rotation.z = s * 0.22;
       oval(head, 0xffb642, s * 0.14, -0.5, -0.542, 0.067, 0.028, 0.016);
     }
+
     oval(head, 0xe12c42, 0, -0.089, -0.477, 0.144, 0.083, 0.091);
     oval(head, 0xffce60, 0, -0.098, -0.561, 0.042, 0.041, 0.023);
   } else if (look.pin !== "none") {
@@ -104,6 +109,7 @@ export function hairOrnament(
         0.058,
       );
     }
+
     oval(head, 0xffcd54, 0.416, 0.219, 0.36, 0.053, 0.055, 0.042);
   }
 }

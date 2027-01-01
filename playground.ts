@@ -14,6 +14,7 @@ export function storyPlayground(
   if (!tools) {
     throw new Error("Missing playground");
   }
+
   tools.hidden = false;
   const status = document.createElement("div");
   tools.append(status);
@@ -29,6 +30,7 @@ export function storyPlayground(
         JSON.stringify({ ...life.inventory, ...life.memories });
     }
   };
+
   const jump = (label: string, run: () => void) => {
     const button = document.createElement("button");
     button.textContent = label;
@@ -37,8 +39,10 @@ export function storyPlayground(
       tools.open = false;
       save();
     };
+
     tools.append(button);
   };
+
   function prepare(stage: "invite" | "play" | "bowl" | "home") {
     life.reset();
     const mother = life.actors.find((a) => a.person.id === "mother");
@@ -46,6 +50,7 @@ export function storyPlayground(
     if (!mother || !father) {
       return;
     }
+
     life.talk(mother.pose);
     life.choose("invite");
     life.end();
@@ -57,13 +62,16 @@ export function storyPlayground(
       story.begin();
       life.choose("wheel");
       story.show();
+
       return;
     }
+
     life.talk(father.pose);
     life.choose("wheel");
     for (const mark of [8, -12, 4]) {
       life.press(mark);
     }
+
     life.end();
     visitActor(mother.pose);
     if (stage === "home") {
@@ -74,6 +82,7 @@ export function storyPlayground(
       visitActor(father.pose);
     }
   }
+
   jump("Start lesson", () => {
     prepare("invite");
   });
@@ -99,11 +108,13 @@ export function storyPlayground(
     if (!vendor) {
       return;
     }
+
     life.talk(vendor.pose);
     for (const command of ["sell", "buy-yakgwa", "buy-tea", "dusk"] as const) {
       life.choose(command);
       life.more();
     }
+
     life.end();
     const mother = life.actors.find((a) => a.person.id === "mother");
     if (mother) {
@@ -116,6 +127,7 @@ export function storyPlayground(
       visitActor(place, 0);
     });
   }
+
   jump("Bridge steps", () => {
     life.end();
     visitActor({ x: pineBridge.x - halfRun(pineBridge), z: pineBridge.z }, 0);
@@ -132,11 +144,13 @@ export function storyPlayground(
         if (minutes < life.minutes) {
           minutes += minutesPerDay;
         }
+
         life.seek(minutes);
         visitActor(actor.pose);
       });
     }
   }
+
   jump("Next morning", () => {
     life.seek(day(life.minutes) * minutesPerDay + startTime);
     visitActor({ x: 0, z: 0 });

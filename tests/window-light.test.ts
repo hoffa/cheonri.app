@@ -19,6 +19,7 @@ await test("only paper brightens, repeated night frames skip uploads, dawn resto
         paper.add(i);
       }
     }
+
     assert.ok(paper.size > 0);
     illuminate(lamplight(17.5 * 60));
     const dusk = colors.array.slice();
@@ -34,6 +35,7 @@ await test("only paper brightens, repeated night frames skip uploads, dawn resto
         assert.equal(colors.getX(i), before[i * 3]);
       }
     }
+
     illuminate(lamplight(22 * 60));
     assert.equal(colors.version, version);
     illuminate(lamplight(8 * 60));

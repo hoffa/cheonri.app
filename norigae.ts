@@ -10,6 +10,7 @@ type Detail = {
   ry: number;
   angle: number;
 };
+
 function bead(
   tone: number,
   x: number,
@@ -21,12 +22,14 @@ function bead(
 ): Detail {
   return { tone, x, y, z, rx, ry, angle };
 }
+
 const gold = 0xffbe43;
 const pearl = 0xfff2ca;
 const jade = 0x12bba5;
 const cinnabar = 0xce263b;
 const indigo = 0x304080;
 const orchid = 0x9d62da;
+
 function knot(thread: number, center: number) {
   return [
     bead(thread, 0, 52, 0, 13, 72),
@@ -35,9 +38,11 @@ function knot(thread: number, center: number) {
     bead(center, 0, 85, 24, 18),
   ];
 }
+
 function silk(tone: number, x: number, length: number, angle = 0) {
   return bead(tone, x, 310 + length / 2, 4, 32, length / 2, angle);
 }
+
 function fringe(left: number, middle: number, right: number, clasp: number) {
   return [
     silk(left, -52, 204, -0.26),
@@ -46,6 +51,7 @@ function fringe(left: number, middle: number, right: number, clasp: number) {
     bead(clasp, 0, 300, 14, 47, 36),
   ];
 }
+
 const pieces = {
   jade: [
     ...knot(cinnabar, gold),
@@ -59,6 +65,7 @@ const pieces = {
     ...knot(0x761737, pearl),
     ...Array.from({ length: 5 }, (_, i) => {
       const a = (i * Math.PI * 2) / 5;
+
       return bead(
         i % 2 ? 0xff8593 : 0xe83d60,
         62 * Math.sin(a),
@@ -97,6 +104,7 @@ export const designs = catalogKeys(pieces);
 export function pendant(id: Norigae) {
   return pieces[id];
 }
+
 export const oldTassels: Record<string, Norigae> = {
   gold: "gourd",
   jade: "jade",

@@ -11,6 +11,7 @@ await test("a two-dimensional map loads only nearby cells, even across million-c
       radius: { x: 2, z: 2 },
       contains: () => {
         queries++;
+
         return true;
       },
     },
@@ -20,6 +21,7 @@ await test("a two-dimensional map loads only nearby cells, even across million-c
       const id = [x, z, season].join("/");
       assert.ok(!cells.has(id));
       cells.add(id);
+
       return id;
     },
     (id) => {
@@ -36,6 +38,7 @@ await test("a two-dimensional map loads only nearby cells, even across million-c
     stream.update(i * 1000000, -i * 1000000, "summer");
     assert.equal(cells.size, 25);
   }
+
   assert.equal(queries, 102 * 25);
   stream.update(100000000, -100000000, "winter");
   assert.ok(cells.has("100000000/-100000000/winter"));

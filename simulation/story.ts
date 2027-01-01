@@ -53,6 +53,7 @@ export const minutesPerDay = 1440;
 export function day(minutes: number) {
   return Math.floor(minutes / minutesPerDay) + 1;
 }
+
 export function visitAt(person: Resident, minutes: number) {
   const hour = (minutes % minutesPerDay) / 60;
   let visit = person.schedule[0];
@@ -61,8 +62,10 @@ export function visitAt(person: Resident, minutes: number) {
       visit = next;
     }
   }
+
   return visit;
 }
+
 export function decodeStory(raw: string | null, village: Village): Save {
   const fresh: Save = {
     minutes: startTime,
@@ -73,6 +76,7 @@ export function decodeStory(raw: string | null, village: Village): Save {
   if (raw === null) {
     return fresh;
   }
+
   try {
     const data: unknown = JSON.parse(raw);
     if (
@@ -87,6 +91,7 @@ export function decodeStory(raw: string | null, village: Village): Save {
     ) {
       return fresh;
     }
+
     const events: GiftGiven[] = [];
     const entries: unknown[] = data.events;
     for (const value of entries) {
@@ -105,6 +110,7 @@ export function decodeStory(raw: string | null, village: Village): Save {
       ) {
         continue;
       }
+
       const person = village.residents.find((p) => p.id === value.to);
       const item = village.keepsakes.find((i) => i.id === value.item);
       if (
@@ -121,6 +127,7 @@ export function decodeStory(raw: string | null, village: Village): Save {
         });
       }
     }
+
     const today = day(data.minutes);
     const memories: Memories = {};
     if (
@@ -142,8 +149,10 @@ export function decodeStory(raw: string | null, village: Village): Save {
         }
       }
     }
+
     const parcel =
       "parcel" in data ? parcels.find((key) => key === data.parcel) : undefined;
+
     return {
       ...(parcel === undefined ? {} : { parcel }),
       minutes: data.minutes,

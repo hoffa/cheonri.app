@@ -28,6 +28,7 @@ export function placeName(p: Direction) {
   if (distance(p, trailhead) < 60) {
     return { en: "Mountain trail", ko: "등산로" };
   }
+
   let best = 145;
   let name = { en: "Wilderness", ko: "산야" };
   for (const place of places) {
@@ -37,5 +38,6 @@ export function placeName(p: Direction) {
       name = place;
     }
   }
+
   return name;
 }

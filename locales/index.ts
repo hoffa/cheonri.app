@@ -15,5 +15,6 @@ export function chooseLanguage(
       return match;
     }
   }
+
   return "en";
 }

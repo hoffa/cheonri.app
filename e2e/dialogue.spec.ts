@@ -22,10 +22,12 @@ test("a reveal gesture never takes a reply", async ({ page, hasTouch }) => {
     if (!bounds) {
       throw new Error("Missing choice");
     }
+
     await page.touchscreen.tap(bounds.x + 20, bounds.y + 15);
   } else {
     await page.keyboard.press("Space");
   }
+
   await expect(spoken).toContainText("crisp rice");
   expect(await choices.boundingBox()).toEqual(before);
   await page

@@ -16,19 +16,25 @@ async function sample(page: Page) {
         const gl = canvas?.getContext("webgl2");
         if (!canvas || !gl) {
           reject(new Error("WebGL 2 unavailable"));
+
           return;
         }
+
         const { width, height } = canvas;
         const data = new Uint8Array(width * height * 4);
+
         function read() {
           if (!gl) {
             return;
           }
+
           gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, data);
           if ((data[3] ?? 0) === 0) {
             requestAnimationFrame(read);
+
             return;
           }
+
           const pixels = [];
           for (let i = 0; i < data.length; i += 16) {
             const r = data[i] ?? 0;
@@ -36,6 +42,7 @@ async function sample(page: Page) {
             const b = data[i + 2] ?? 0;
             pixels.push(r * 65536 + g * 256 + b);
           }
+
           resolve({
             width,
             height,
@@ -43,6 +50,7 @@ async function sample(page: Page) {
             pixels,
           });
         }
+
         requestAnimationFrame(read);
       }),
   );
@@ -73,6 +81,7 @@ test("the courtyard renders, rotates and responds to walking", async ({
   expect(start.width * start.height).toBeLessThan(renderBudgets.framePixels);
 
   const session = await page.context().newCDPSession(page);
+
   async function touch(
     type: "touchStart" | "touchMove" | "touchEnd",
     xs: number[],
@@ -82,6 +91,7 @@ test("the courtyard renders, rotates and responds to walking", async ({
       touchPoints: xs.map((x, id) => ({ x, y: 480, id })),
     });
   }
+
   if (hasTouch) {
     await touch("touchStart", [70, 140]);
     await touch("touchMove", [192, 262]);
@@ -92,6 +102,7 @@ test("the courtyard renders, rotates and responds to walking", async ({
     await page.mouse.move(400, 300);
     await page.mouse.up();
   }
+
   // Ambient smoke changes a few pixels even when the world is stationary.
   const pixelDifference = (
     previous: typeof start,
@@ -101,6 +112,7 @@ test("the courtyard renders, rotates and responds to walking", async ({
       pixels.filter((p, i) => p !== previous.pixels[i]).length / pixels.length
     );
   };
+
   await expect
     .poll(async () => pixelDifference(start, await sample(page)))
     .toBeGreaterThan(0.2);
@@ -112,6 +124,7 @@ test("the courtyard renders, rotates and responds to walking", async ({
   } else {
     await page.keyboard.down("d");
   }
+
   await expect(hint).toBeHidden();
   await expect
     .poll(async () => pixelDifference(rotated, await sample(page)))
@@ -121,6 +134,7 @@ test("the courtyard renders, rotates and responds to walking", async ({
   } else {
     await page.keyboard.up("d");
   }
+
   // The first rendered frame after release can still include the final
   // movement transition. Check multiple idle frames for continuing motion.
   await sample(page);
@@ -130,6 +144,7 @@ test("the courtyard renders, rotates and responds to walking", async ({
     expect(pixelDifference(stopped, next)).toBeLessThan(0.05);
     stopped = next;
   }
+
   expect(errors).toEqual([]);
 });
 
@@ -142,6 +157,7 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   await page.goto("/");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
+
   async function choose(name: string) {
     if (hasTouch) {
       await button(name).tap();
@@ -149,6 +165,7 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
       await button(name).click();
     }
   }
+
   const wardrobe = page.getByRole("dialog");
   const preview = wardrobe.locator("#portrait canvas");
   const before = await sample(page);
@@ -212,6 +229,7 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   ]) {
     await expect(button(name)).toHaveAttribute("aria-pressed", "true");
   }
+
   await choose("Skirt · Chima");
   await expect(button("Skirt · Plum")).toHaveAttribute("aria-pressed", "true");
   await choose("Pants · Baji");
@@ -221,6 +239,7 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   for (const name of ["Smiling", "Arched", "Yeonji", "Coral"]) {
     await expect(button(name)).toHaveAttribute("aria-pressed", "true");
   }
+
   await choose("Items");
   await expect(button("Gat")).toHaveAttribute("aria-pressed", "true");
   await expect(button("Norigae")).toHaveAttribute("aria-pressed", "true");
@@ -239,6 +258,7 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   for (const name of ["Amber", "Twin buns", "Gold"]) {
     await expect(button(name)).toHaveAttribute("aria-pressed", "true");
   }
+
   await choose("Short");
   await choose("Cancel");
   await choose("Wardrobe");
@@ -293,6 +313,7 @@ test("season previews repaint the world and reset on reload", async ({
       expect(delta).toBeGreaterThan(0.1);
     }
   }
+
   await season.selectOption("winter");
   await page.getByRole("combobox", { name: "Language" }).selectOption("ko");
   await expect(page.getByRole("combobox", { name: "계절" })).toHaveValue(
@@ -311,6 +332,7 @@ test("preview companions, save a tabby and soft eyes, and cancel a swap", async 
   await page.goto("/");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
+
   async function choose(name: string) {
     if (hasTouch) {
       await button(name).tap();
@@ -318,6 +340,7 @@ test("preview companions, save a tabby and soft eyes, and cancel a swap", async 
       await button(name).click();
     }
   }
+
   await choose("Wardrobe");
   await choose("Face");
   await choose("Almond");
@@ -393,6 +416,7 @@ test("courtyard music is opt-in, plays and pauses on both control schemes", asyn
       await button.click();
     }
   };
+
   await toggle();
   await expect(button).toHaveAttribute("aria-pressed", "true");
   await expect

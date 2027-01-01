@@ -25,6 +25,7 @@ export class Model {
       this.colors.push(color.r, color.g, color.b);
     }
   }
+
   finish() {
     const geometry = new T.BufferGeometry();
     geometry.setAttribute(
@@ -36,6 +37,7 @@ export class Model {
       new T.Float32BufferAttribute(this.colors, 3),
     );
     geometry.computeVertexNormals();
+
     return geometry;
   }
 }

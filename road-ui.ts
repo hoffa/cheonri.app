@@ -16,14 +16,17 @@ export function roadControl(
   if (!button) {
     throw new Error("Missing road control");
   }
+
   const control = button;
   const climb = document.querySelector<HTMLButtonElement>("#summit");
   if (!climb) {
     throw new Error("Missing summit control");
   }
+
   climb.onclick = () => {
     guide.start(summit);
   };
+
   let target = { x: 0, z: road.z };
   let toLane = routes.towards(target);
   const ascent = routes.towards(summit);
@@ -34,6 +37,7 @@ export function roadControl(
       guide.start(target);
     }
   };
+
   return (lang: Language, goal: Life["actors"][number] | undefined) => {
     const next = goal?.visit.place.x ?? 0;
     if (next !== target.x) {
@@ -47,6 +51,7 @@ export function roadControl(
         }
       }
     }
+
     const hit = routes.nearest(player);
     const trail = !onRoad(player) && hit.gap < 3;
     const toTop = ascent(hit).remaining;
@@ -69,6 +74,7 @@ export function roadControl(
         climb.textContent = label;
       }
     }
+
     const available =
       (onRoad(player) || trail) &&
       remaining > 2.5 &&
@@ -80,12 +86,14 @@ export function roadControl(
     if (control.hidden) {
       return;
     }
+
     const name = goal?.person.name[lang] ?? (lang === "en" ? "home" : "집");
     let text =
       lang === "en" ? "Walk " + (goal ? "to " : "") + name : name + "까지 걷기";
     if (guide.active) {
       text = lang === "en" ? "Stop walking" : "걷기 중지";
     }
+
     text += " · " + String(Math.ceil(remaining)) + " m";
     if (control.textContent !== text) {
       control.textContent = text;

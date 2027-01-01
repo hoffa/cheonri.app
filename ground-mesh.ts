@@ -37,11 +37,13 @@ export function groundMesh(
       }
     }
   }
+
   const mesh = new T.BufferGeometry();
   mesh.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
   mesh.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
   mesh.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
   mesh.setIndex(faces);
   mesh.computeBoundingBox();
+
   return mesh;
 }

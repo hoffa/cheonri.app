@@ -29,8 +29,10 @@ export function storyUI(
     if (!(found instanceof kind)) {
       throw new Error("Missing village control " + selector);
     }
+
     return found;
   }
+
   const box = element("#conversation", HTMLDialogElement);
   const prompt = element("#talk", HTMLButtonElement);
   const feed = element("#feed", HTMLButtonElement);
@@ -39,6 +41,7 @@ export function storyUI(
       save();
     }
   };
+
   const clock = element("#village-time", HTMLElement);
   const responses = element("#responses", HTMLElement);
   const dialogue = dialogueUI(box, responses, language, saves);
@@ -48,20 +51,25 @@ export function storyUI(
     save();
     show();
   });
+
   function action(label: string, onClick: () => void, style = "") {
     const button = document.createElement("button");
     button.textContent = label;
     button.className = style;
     button.onclick = onClick;
     responses.append(button);
+
     return button;
   }
+
   let greeting: string | undefined;
+
   function show(repeated = false) {
     const current = life.conversation();
     if (!current) {
       return;
     }
+
     const lang = language.current;
     const ui = language.messages.ui;
     name.textContent = current.person.name[lang];
@@ -85,8 +93,10 @@ export function storyUI(
         },
         "leave",
       );
+
       return;
     }
+
     const line = current.line[lang];
     dialogue.show(line, repeated && line === greeting);
     if (!current.reply) {
@@ -120,17 +130,21 @@ export function storyUI(
             if (life.dining && !seated) {
               sit();
             }
+
             save();
             if (!life.talking) {
               close();
+
               return;
             }
+
             show();
           },
           option.kind ?? "chapter",
         ).disabled = option.disabled;
       }
     }
+
     action(
       ui.goodbye,
       () => {
@@ -141,13 +155,16 @@ export function storyUI(
     if (!box.open) {
       box.showModal();
     }
+
     dialogue.focus();
   }
+
   function begin() {
     clear();
     life.talk(player);
     show();
   }
+
   // Clear the paused simulation synchronously so a touch immediately after
   // dismissal can start a new walk. The native close event arrives later.
   function close() {
@@ -158,10 +175,12 @@ export function storyUI(
     clear();
     box.close();
   }
+
   box.oncancel = (event) => {
     event.preventDefault();
     close();
   };
+
   prompt.onclick = begin;
   document.addEventListener("keydown", (event) => {
     if (
@@ -174,6 +193,7 @@ export function storyUI(
     }
   });
   let last = "";
+
   function update(yaw: number, updateRoad: ReturnType<typeof roadControl>) {
     const lang = language.current;
     const actor = life.nearby(player);
@@ -194,6 +214,7 @@ export function storyUI(
         Math.atan2(goal.pose.z - player.z, goal.pose.x - player.x) + yaw;
       arrow = "→↘↓↙←↖↑↗".charAt((Math.round((angle * 4) / Math.PI) + 8) % 8);
     }
+
     const minutes = Math.floor(life.minutes);
     const outside = villageClearance(player.x, player.z) > 0;
     const height = outside
@@ -240,6 +261,7 @@ export function storyUI(
     if (id === last) {
       return;
     }
+
     last = id;
     const hh = String(Math.floor(minutes / 60) % 24).padStart(2, "0");
     const mm = String(minutes % 60).padStart(2, "0");
@@ -261,6 +283,7 @@ export function storyUI(
         "  ·  " +
         target.visit.place.name[lang];
     }
+
     const full = life.memories.fed === day(minutes);
     feed.hidden = full && !life.eating;
     feed.disabled = full;
@@ -271,12 +294,14 @@ export function storyUI(
         parts.push(products[item].name[lang]);
       }
     }
+
     if (state.coins) {
       parts.push(String(state.coins) + (lang === "en" ? " coins" : "문"));
     }
     if (arrow && goal) {
       parts.push(arrow + " " + goal.person.name[lang]);
     }
+
     journal.textContent = parts.filter(Boolean).join("  ·  ");
     journal.hidden = !journal.textContent;
     prompt.hidden = !actor;
@@ -286,5 +311,6 @@ export function storyUI(
       prompt.setAttribute("aria-label", prompt.textContent);
     }
   }
+
   return { update, begin, show };
 }

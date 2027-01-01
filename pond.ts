@@ -9,6 +9,7 @@ export function bankGeometry() {
   const model = new Model();
   const rock = new T.IcosahedronGeometry(0.5);
   let index = 0;
+
   function edge(x: number, z: number, dx: number, dz: number) {
     const count = Math.ceil(Math.hypot(dx, dz) / 0.46);
     for (let i = 0; i < count; i++) {
@@ -36,9 +37,11 @@ export function bankGeometry() {
           );
         }
       }
+
       index++;
     }
   }
+
   pond.forEach((b, i) => {
     const left = b.x - b.halfX;
     const right = b.x + b.halfX;
@@ -56,6 +59,7 @@ export function bankGeometry() {
       edge(left, b.z + b.halfZ, 2 * b.halfX, 0);
     }
   });
+
   return model.finish();
 }
 
@@ -67,6 +71,7 @@ export function paintPond(c: CanvasRenderingContext2D, season: Season) {
   for (const b of pond) {
     shoreline.rect(b.x - b.halfX, b.z - b.halfZ, b.halfX * 2, b.halfZ * 2);
   }
+
   c.strokeStyle = "#66583880";
   c.lineWidth = 0.6;
   c.stroke(shoreline);
@@ -82,12 +87,14 @@ export function paintPond(c: CanvasRenderingContext2D, season: Season) {
       const shift = Math.sin(z * 8.3) * 0.15 + Math.sin(j * 4.23) * 0.09;
       const start = west + 0.22 + shift;
       const end = east - 0.18 + shift;
+
       function band(x: number, right: number, tint: string) {
         c.fillStyle = tint;
         if (right > x) {
           c.fillRect(x, z, right - x, 0.072);
         }
       }
+
       band(start, end, "#85b4a0");
       if (depth >= 1) {
         band(start + 0.37, end - 0.26, "#58978b");
@@ -114,12 +121,14 @@ export function paintPond(c: CanvasRenderingContext2D, season: Season) {
       }
     }
   }
+
   for (let i = 0; i < 105; i++) {
     const x = 2.1 + 3.58 * Math.sin(i * 7.17);
     const z = 7.15 + ((i * 1.758) % 5.14);
     c.fillStyle = i % 5 ? "#76aba2" : "#c5dfbc";
     c.fillRect(x, z, 0.14 + (i % 4) * 0.11, 0.063);
   }
+
   if (season === "winter") {
     c.fillStyle = "#aed5eee0";
     c.fill(shoreline);
@@ -132,9 +141,12 @@ export function paintPond(c: CanvasRenderingContext2D, season: Season) {
         0.085,
       );
     }
+
     c.restore();
+
     return;
   }
+
   function pad(x: number, z: number, r: number, flower = false) {
     c.fillStyle = "#2d5652";
     c.beginPath();
@@ -160,6 +172,7 @@ export function paintPond(c: CanvasRenderingContext2D, season: Season) {
       c.fillRect(x - 0.09, z - 0.075, 0.18, 0.11);
     }
   }
+
   pad(-0.6, 8.88, 0.36, true);
   pad(-0.21, 8.22, 0.24);
   pad(-0.98, 9.46, 0.2);

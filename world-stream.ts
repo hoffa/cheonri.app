@@ -13,16 +13,20 @@ export function worldStream<Variant, Resource>(
 ) {
   const active = new Map<string, Resource>();
   let previous: { x: number; z: number; variant: Variant } | undefined;
+
   function clear() {
     if (!previous) {
       return;
     }
+
     for (const resource of active.values()) {
       release(resource);
     }
+
     active.clear();
     previous = undefined;
   }
+
   function update(x: number, z: number, variant: Variant) {
     if (previous?.x === x && previous.z === z && previous.variant === variant) {
       return;
@@ -30,6 +34,7 @@ export function worldStream<Variant, Resource>(
     if (previous?.variant !== variant) {
       clear();
     }
+
     previous = { x, z, variant };
     const needed = new Map<string, Direction>();
     for (let i = x - window.radius.x; i <= x + window.radius.x; i++) {
@@ -39,6 +44,7 @@ export function worldStream<Variant, Resource>(
         }
       }
     }
+
     // Release first so a jump across the world never doubles the live set.
     for (const [id, resource] of active) {
       if (!needed.has(id)) {
@@ -46,11 +52,13 @@ export function worldStream<Variant, Resource>(
         active.delete(id);
       }
     }
+
     for (const [id, cell] of needed) {
       if (!active.has(id)) {
         active.set(id, create(cell.x, cell.z, variant));
       }
     }
   }
+
   return { update, clear };
 }

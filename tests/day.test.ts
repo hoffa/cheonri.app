@@ -19,14 +19,17 @@ function visit(life: Life, id: string) {
   life.talk(actor.pose);
   assert.equal(life.conversation()?.person.id, id);
 }
+
 function shape(life: Life) {
   visit(life, "father");
   life.choose("wheel");
   for (const mark of [0, 8, 0]) {
     life.press(mark);
   }
+
   life.more();
 }
+
 function choose(life: Life, command: string) {
   assert.ok(
     life.conversation()?.choices.some((c) => c.command === command) === true,
@@ -35,6 +38,7 @@ function choose(life: Life, command: string) {
   life.choose(command);
   life.more();
 }
+
 await test("the market, kiln and meal share durable ownership, independent of the open menu", () => {
   let life = villageLife(village, obstacles);
   assert.ok(life.feed());
@@ -110,6 +114,7 @@ await test("Bori walks to the market, trades only there and leaves at eight", ()
     for (let i = 0; i < 90; i++) {
       life.tick(0.1);
     }
+
     assert.ok(
       Math.hypot(
         bori.pose.x - bori.visit.place.x,

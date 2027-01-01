@@ -12,6 +12,7 @@ function talk(life: Life, id = "fisherman") {
   life.talk(actor.pose);
   assert.equal(life.conversation()?.person.id, id);
 }
+
 await test("each fish is sold once per inventory slot, only at the open pond stall", () => {
   assert.equal(fishIds.length, 5);
   for (const id of fishIds) {

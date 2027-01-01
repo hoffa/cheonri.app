@@ -9,14 +9,18 @@ export function polyline(points: readonly Direction[]) {
     if (!b) {
       return [];
     }
+
     const size = distance(a, b);
     if (!(size > 0)) {
       throw new Error("Duplicate path vertex");
     }
+
     return [{ a, b, size, dx: (b.x - a.x) / size, dz: (b.z - a.z) / size }];
   });
+
   return { spans, nearest: project(spans) };
 }
+
 type Segment = {
   a: Direction;
   b: Direction;
@@ -24,12 +28,15 @@ type Segment = {
   dx: number;
   dz: number;
 };
+
 function project(spans: Segment[]) {
   const first = spans[0];
   if (!first) {
     throw new Error("A path needs two points");
   }
+
   const initial = first;
+
   return (p: Direction) => {
     let gap = Infinity;
     let edge = initial;
@@ -47,6 +54,7 @@ function project(spans: Segment[]) {
         offset = t;
       }
     }
+
     return {
       edge,
       gap: Math.sqrt(gap),
@@ -62,28 +70,34 @@ export function network(lines: readonly { spans: Segment[] }[]) {
   const nearest = project(spans);
   const key = (p: Direction) => String(p.x) + "/" + String(p.z);
   const links = new Map<string, Direction[]>();
+
   function connect(a: Direction, b: Direction) {
     const list = links.get(key(a)) ?? [];
     list.push(b);
     links.set(key(a), list);
   }
+
   for (const { a, b } of spans) {
     connect(a, b);
     connect(b, a);
   }
+
   function towards(goal: Direction) {
     const end = nearest(goal);
     const costs = new Map<string, { cost: number; next: Direction }>();
     const pending: Direction[] = [];
+
     function offer(p: Direction, next: Direction, cost: number) {
       if ((costs.get(key(p))?.cost ?? Infinity) > cost) {
         costs.set(key(p), { cost, next });
         pending.push(p);
       }
     }
+
     for (const p of [end.edge.a, end.edge.b]) {
       offer(p, end.point, distance(p, end.point));
     }
+
     // Propagate costs once per destination. Each frame only projects the walker.
     for (const p of pending) {
       const entry = costs.get(key(p));
@@ -93,6 +107,7 @@ export function network(lines: readonly { spans: Segment[] }[]) {
         }
       }
     }
+
     return (start: ReturnType<typeof nearest>) => {
       const { a, b } = start.edge;
       const via = (p: Direction) =>
@@ -100,10 +115,12 @@ export function network(lines: readonly { spans: Segment[] }[]) {
       const direct = start.edge === end.edge;
       const first = via(a) <= via(b) ? a : b;
       const length = direct ? distance(start.point, end.point) : via(first);
+
       function waypoints() {
         if (!Number.isFinite(length)) {
           return [];
         }
+
         const result = [start.point];
         let p: Direction | undefined = direct ? end.point : first;
         while (p) {
@@ -111,12 +128,16 @@ export function network(lines: readonly { spans: Segment[] }[]) {
           if (p === end.point) {
             break;
           }
+
           p = costs.get(key(p))?.next;
         }
+
         return result;
       }
+
       return { remaining: start.gap + length, waypoints };
     };
   }
+
   return { nearest, towards };
 }

@@ -30,6 +30,7 @@ export function installProbe() {
         const instances = args[indexed ? 4 : 3] ?? 1;
         triangles += (count * instances) / 3;
       }
+
       Reflect.apply(original, this, args);
     };
   }

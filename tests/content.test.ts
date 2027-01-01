@@ -14,15 +14,19 @@ await test("the registry resolves every dialogue, route, schedule and shop", () 
   for (const route of village.routes) {
     assert.ok(ids.has(route.to));
   }
+
   const checked = new Set<Dialogue>();
+
   function check(node: Dialogue) {
     if (checked.has(node)) {
       return;
     }
+
     checked.add(node);
     if (node.speaker !== undefined) {
       assert.ok(ids.has(node.speaker), node.speaker);
     }
+
     for (const choice of node.choices ?? []) {
       assert.ok(choice.command.trim());
       if (choice.next) {
@@ -30,11 +34,13 @@ await test("the registry resolves every dialogue, route, schedule and shop", () 
       }
     }
   }
+
   for (const [id, node] of Object.entries(village.dialogues)) {
     assert.ok(ids.has(id), id);
     assert.ok(node);
     check(node);
   }
+
   for (const good of goods) {
     const { price, name, receipt } = products[good];
     assert.ok(Number.isSafeInteger(price) && price > 0);
@@ -42,11 +48,13 @@ await test("the registry resolves every dialogue, route, schedule and shop", () 
       assert.ok(line.en.trim() && line.ko.trim());
     }
   }
+
   for (const activity of Object.values(activities)) {
     if ("stock" in activity) {
       assert.equal(new Set(activity.stock).size, activity.stock.length);
     }
   }
+
   for (const resident of village.residents) {
     let previous = -1;
     assert.equal(resident.schedule[0].hour, 0);
@@ -66,6 +74,7 @@ await test("every registered resident reaches every stop and offers unambiguous 
       if (actor.moving || seen.has(actor.visit)) {
         continue;
       }
+
       const { x, z } = actor.visit.place;
       assert.ok(
         Math.hypot(actor.pose.x - x, actor.pose.z - z) < 0.001,
@@ -81,6 +90,7 @@ await test("every registered resident reaches every stop and offers unambiguous 
       seen.add(actor.visit);
     }
   }
+
   assert.equal(
     seen.size,
     village.residents.reduce((n, p) => n + p.schedule.length, 0),

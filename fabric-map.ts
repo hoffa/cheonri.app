@@ -8,6 +8,7 @@ const width = 16 * columns;
 const height = 65;
 export function fabricMap(look: Appearance) {
   const pixels = new Uint8Array(width * height * 4).fill(255);
+
   function strip(part: "jacket" | "pants" | "skirt", offset: number) {
     const tile = textile(look[part], look[`${part}Pattern`]);
     for (let row = 0; row < 32; row++) {
@@ -19,16 +20,19 @@ export function fabricMap(look: Appearance) {
           line.set([255, 207, 110, 255], x);
         }
       }
+
       for (let x = 0; x < width; x += 16) {
         pixels.set(line, 4 * ((row + offset) * width + x));
       }
     }
   }
+
   strip("jacket", 1);
   strip(look.cut, 33);
   const map = new T.DataTexture(pixels, width, height);
   map.colorSpace = T.SRGBColorSpace;
   map.needsUpdate = true;
+
   return map;
 }
 
@@ -45,6 +49,7 @@ export function mapCloth(
       // Lathe rings are unevenly spaced, especially near the hem.
       v = (geometry.getAttribute("position").getY(i) - 0.19) / 0.804;
     }
+
     uv.setXY(
       i,
       (uv.getX(i) * repeats) / columns,

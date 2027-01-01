@@ -11,6 +11,7 @@ function inputs(page: Page, touch: boolean) {
       await button.click();
     }
   };
+
   const shape = async () => {
     // Freeze only the timing challenge so CI load cannot push a tap into the red.
     const now = await page.evaluate(() => Date.now());
@@ -31,11 +32,14 @@ function inputs(page: Page, touch: boolean) {
         await button.click();
       }
     }
+
     await page.clock.resume();
     await expect(page.locator("#wheel")).toBeHidden();
   };
+
   return { hit, shape };
 }
+
 test("walk to the kiln, shape a bowl, keep it through reload, gift it and hear Father's reaction", async ({
   page,
   hasTouch,
@@ -49,6 +53,7 @@ test("walk to the kiln, shape a bowl, keep it through reload, gift it and hear F
   await hit("See you later");
   await expect(page.locator("#journey")).toContainText("→ Father");
   const session = await page.context().newCDPSession(page);
+
   async function walkEast() {
     if (hasTouch) {
       for (const type of ["touchStart", "touchMove"] as const) {
@@ -70,6 +75,7 @@ test("walk to the kiln, shape a bowl, keep it through reload, gift it and hear F
       await page.mouse.up();
       await page.keyboard.down("d");
     }
+
     await expect(
       page.getByRole("button", { name: "Talk · Father" }),
     ).toBeVisible({
@@ -84,6 +90,7 @@ test("walk to the kiln, shape a bowl, keep it through reload, gift it and hear F
       await page.keyboard.up("d");
     }
   }
+
   await walkEast();
   await hit("Talk · Father");
   await shape();
@@ -120,6 +127,7 @@ test("the isolated workshop can sell, spend, and run a Korean lesson", async ({
     await page.locator("summary").click();
     await hit(label);
   };
+
   await jump("Spawn bowl");
   await jump("Bori 7h");
   await hit("Talk · Bori");

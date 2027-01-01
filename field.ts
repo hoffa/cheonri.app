@@ -9,6 +9,7 @@ export function field(season: Season) {
   if (!ctx) {
     throw new Error("Canvas 2D is unavailable");
   }
+
   let seed = 147;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   ctx.fillStyle = palette.grass;
@@ -27,6 +28,7 @@ export function field(season: Season) {
       ctx.fillRect(x + 1, y - 3, 2, 2);
     }
   }
+
   // Small stationary flower patches make turns legible in the open field.
   if (season === "spring" || season === "summer") {
     for (const [cx, cy, color] of [
@@ -45,5 +47,6 @@ export function field(season: Season) {
       }
     }
   }
+
   return tile;
 }

@@ -7,21 +7,26 @@ import type { createWalker } from "./walk.ts";
 
 export function lamplight(minutes: number) {
   const hour = (minutes % minutesPerDay) / 60;
+
   return Math.min(1, Math.max(0, 7 - hour, hour - 17));
 }
+
 function handLamp() {
   const model = new Model();
   for (const side of [-1, 1]) {
     model.add(0, side * 0.175, 0, 0.32, 0.056, 0.32, 0xa33123);
     model.add(side * 0.11, 0.29, 0, 0.024, 0.23, 0.024, 0x522719);
   }
+
   model.add(0, 0.405, 0, 0.24, 0.03, 0.04, 0x522719);
   model.add(0, 0, 0, 0.25, 0.31, 0.25, 0xffec8a);
+
   return new T.Mesh(
     model.finish(),
     new T.MeshBasicMaterial({ vertexColors: true }),
   );
 }
+
 // A single transparent batch for soft pools and camera-facing paper glows.
 export function lanterns(scene: T.Scene) {
   const posts = furnishings.filter((f) => f.kind === "lantern");
@@ -29,6 +34,7 @@ export function lanterns(scene: T.Scene) {
     .filter((s) => s.style === "choga" || s.style === "giwa")
     .map((s) => {
       const offset = houses[s.style].depth / 2 + 0.65;
+
       return {
         x: s.x + Math.sin(s.yaw) * offset,
         z: s.z + Math.cos(s.yaw) * offset,
@@ -42,6 +48,7 @@ export function lanterns(scene: T.Scene) {
   if (!ctx) {
     throw new Error("Missing light texture context");
   }
+
   const fade = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
   fade.addColorStop(0, "#fff");
   fade.addColorStop(0.32, "#ffffff85");
@@ -63,6 +70,7 @@ export function lanterns(scene: T.Scene) {
   scene.add(paper, glow);
   const stamp = new T.Object3D();
   const tint = new T.Color();
+
   function pool(x: number, z: number, amount: number, base: number) {
     stamp.position.set(x, base + 0.025, z);
     stamp.rotation.set(-Math.PI / 2, 0, 0);
@@ -74,7 +82,9 @@ export function lanterns(scene: T.Scene) {
       tint.set(0xffad49).multiplyScalar(amount * 0.15),
     );
   }
+
   const facing = new T.Quaternion();
+
   function add(x: number, y: number, z: number, amount: number, base = 0) {
     pool(x, z, amount, base);
     stamp.position.y = base + y;
@@ -89,6 +99,7 @@ export function lanterns(scene: T.Scene) {
       tint.set(0xffbb56).multiplyScalar(amount * 0.55),
     );
   }
+
   return (
     player: ReturnType<typeof createWalker>,
     strength: number,
@@ -102,6 +113,7 @@ export function lanterns(scene: T.Scene) {
     if (!glow.visible) {
       return;
     }
+
     glow.count = 0;
     if (dining) {
       paper.rotation.y = 0;
@@ -121,6 +133,7 @@ export function lanterns(scene: T.Scene) {
           pool(x, z, strength * 1.95, ground);
         }
       }
+
       for (const post of posts) {
         const x = post.x - player.x;
         const z = post.z - player.z;
@@ -129,6 +142,7 @@ export function lanterns(scene: T.Scene) {
         }
       }
     }
+
     glow.instanceMatrix.needsUpdate = true;
     if (glow.instanceColor) {
       glow.instanceColor.needsUpdate = true;

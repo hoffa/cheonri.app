@@ -22,6 +22,7 @@ test("zoom and tilt stay within the rendering budget through village, woods and 
   expect(Number(initial[0]) * Number(initial[1])).toBeLessThan(
     renderBudgets.framePixels,
   );
+
   async function measure() {
     // Measure settled frames, keeping test instrumentation out of the game.
     const start = await page.evaluate(() => performance.now());
@@ -33,19 +34,25 @@ test("zoom and tilt stay within the rendering budget through village, woods and 
     if (!frame) {
       throw new Error("No WebGL frame");
     }
+
     expect(await dimensions()).toEqual(initial);
     expect(frame.triangles).toBeGreaterThan(10000);
+
     return frame;
   }
+
   async function check(place: keyof typeof explorationBudgets) {
     const sample = await measure();
     const budget = explorationBudgets[place];
     expect(sample.draws, place).toBeLessThanOrEqual(budget.draws);
     expect(sample.triangles, place).toBeLessThanOrEqual(budget.triangles);
+
     return sample;
   }
+
   const opening = await measure();
   const session = await page.context().newCDPSession(page);
+
   async function gesture(span: number, y: number) {
     for (const type of ["touchStart", "touchMove", "touchEnd"] as const) {
       const moving = type === "touchMove";
@@ -62,12 +69,14 @@ test("zoom and tilt stay within the rendering budget through village, woods and 
       });
     }
   }
+
   if (hasTouch) {
     await gesture(32, 360);
   } else {
     await page.mouse.move(580, 310);
     await page.mouse.wheel(0, 1400);
   }
+
   const wide = await check("village");
   expect(wide.triangles).toBeGreaterThan(opening.triangles * 1.25);
   if (hasTouch) {
@@ -77,6 +86,7 @@ test("zoom and tilt stay within the rendering budget through village, woods and 
     await page.mouse.move(580, 540);
     await page.mouse.up();
   }
+
   const tilted = await check("village");
   expect(tilted.triangles).not.toEqual(wide.triangles);
   await page.getByRole("button", { name: "Reset camera" }).click();
@@ -89,11 +99,14 @@ test("zoom and tilt stay within the rendering budget through village, woods and 
     await page.mouse.move(580, 310);
     await page.mouse.wheel(0, 1400);
   }
+
   await check("village");
+
   async function visit(name: string) {
     await page.locator("summary").click();
     await page.getByRole("button", { name, exact: true }).click();
   }
+
   await visit("North woods");
   await check("woods");
   await visit("Summit");

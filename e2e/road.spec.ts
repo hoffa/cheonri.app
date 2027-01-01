@@ -15,10 +15,12 @@ test("work, cross the steps, resume on the bridge and complete both errands", as
       await button.click();
     }
   };
+
   const jump = async (name: string) => {
     await page.locator("summary").click();
     await hit(name);
   };
+
   await page.goto("/?playground");
   await hit("Talk · Mother");
   await hit("Who needs help on the road?");

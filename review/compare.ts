@@ -46,6 +46,7 @@ function assets(reference: boolean) {
       : readFileSync(path);
     files.set(path.slice("docs".length), file);
   }
+
   return files;
 }
 
@@ -85,8 +86,10 @@ async function measure(
       const body = files.get(path);
       if (url.origin !== "https://game.test" || !body) {
         await route.abort();
+
         return;
       }
+
       const ext = path.slice(path.lastIndexOf(".") + 1);
       await route.fulfill({
         body,
@@ -104,6 +107,7 @@ async function measure(
     if (!first) {
       throw new Error("No rendered frame");
     }
+
     await page.keyboard.down("d");
     await page.evaluate(() => {
       window.review.frames = [];
@@ -119,6 +123,7 @@ async function measure(
       .sort((a, b) => a - b);
     const percentile = (fraction: number) =>
       Number(intervals[Math.ceil(fraction * intervals.length) - 1]?.toFixed(2));
+
     return {
       screenshot,
       metrics: {
@@ -145,9 +150,12 @@ function comparePixels(view: string, before: Buffer, after: Buffer) {
     if (different) {
       changed++;
     }
+
     diff.data.writeUInt32BE(different ? 0xff526aff : 0x212332ff, i);
   }
+
   writeFileSync(out + "/" + view + "-diff.png", PNG.sync.write(diff));
+
   return ((100 * changed) / (a.width * a.height)).toFixed(2);
 }
 
@@ -158,6 +166,7 @@ function bundleBytes(files: Map<string, Buffer>) {
       bytes += gzipSync(file).length;
     }
   }
+
   return bytes;
 }
 
@@ -169,6 +178,7 @@ const rows = [
   "| View | Measure | Base | Proposed | Change |",
   "|---|---|---:|---:|---:|",
 ];
+
 function row(view: string, metric: string, before: number, after: number) {
   rows.push(
     ["", view, metric, before, after, (after - before).toFixed(2), ""].join(
@@ -176,6 +186,7 @@ function row(view: string, metric: string, before: number, after: number) {
     ),
   );
 }
+
 try {
   const before = assets(true);
   const after = assets(false);
@@ -186,9 +197,11 @@ try {
     for (const key of catalogKeys(a.metrics)) {
       row(view, key, a.metrics[key], b.metrics[key]);
     }
+
     const percent = comparePixels(view, a.screenshot, b.screenshot);
     rows.push("|" + view + "|Changed pixels| | |" + percent + "%|");
   }
+
   const summary = rows.join("\n") + "\n";
   writeFileSync(out + "/summary.md", summary);
   process.stdout.write(summary);

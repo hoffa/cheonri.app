@@ -59,6 +59,7 @@ export function residents(group: T.Group, life: Life, shadow: T.Mesh) {
     let model = walker(wearing);
     root.add(shadow.clone(), model.body);
     let heading = actor.pose.facing;
+
     return (time: number, dt: number) => {
       if (wearing !== actor.look) {
         model.body.removeFromParent();
@@ -67,6 +68,7 @@ export function residents(group: T.Group, life: Life, shadow: T.Mesh) {
         model = walker(wearing);
         root.add(model.body);
       }
+
       root.position.set(actor.pose.x, elevation(actor.pose), actor.pose.z);
       const job = life.working(actor);
       const task = job && activities[job].motion;
@@ -74,6 +76,7 @@ export function residents(group: T.Group, life: Life, shadow: T.Mesh) {
         wheel.rotation.y = time * 3.6;
         wheel.scale.y = 1 + 0.17 * Math.sin(time * 2.6);
       }
+
       const seated =
         life.dining &&
         (actor.person.id === "mother" || actor.person.id === "father");
@@ -91,6 +94,7 @@ export function residents(group: T.Group, life: Life, shadow: T.Mesh) {
       body.rotation.y = heading;
     };
   });
+
   return (time: number, dt: number) => {
     for (const view of views) {
       view(time, dt);

@@ -11,6 +11,7 @@ export function wheelUI(life: Life, root: HTMLElement, finish: () => void) {
   if (!clay || !cursor || !band || !button) {
     throw new Error("Missing wheel controls");
   }
+
   band.setAttribute("x", String(140 - collapseLimit));
   band.setAttribute("width", String(2 * collapseLimit));
   let frame = 0;
@@ -19,11 +20,13 @@ export function wheelUI(life: Life, root: HTMLElement, finish: () => void) {
     root.hidden = true;
     button.onclick = null;
   };
+
   const start = (lang: Language) => {
     const session = life.session;
     if (!session) {
       return;
     }
+
     root.hidden = false;
     let began = performance.now();
     let offset = -100;
@@ -42,6 +45,7 @@ export function wheelUI(life: Life, root: HTMLElement, finish: () => void) {
       cursor.setAttribute("cx", String(140 + offset));
       frame = requestAnimationFrame(draw);
     };
+
     const label = () => {
       const index = session.stage;
       const stage = stages[index];
@@ -49,21 +53,26 @@ export function wheelUI(life: Life, root: HTMLElement, finish: () => void) {
         button.textContent = String(index + 1) + " / 3 · " + words[stage][lang];
       }
     };
+
     button.onclick = () => {
       life.press(offset);
       if (!life.session) {
         stop();
         finish();
+
         return;
       }
+
       began = performance.now();
       cancelAnimationFrame(frame);
       draw(began);
       label();
     };
+
     label();
     draw(began);
     button.focus();
   };
+
   return { start, stop };
 }

@@ -26,6 +26,7 @@ export function walk(
   if (!length) {
     return false;
   }
+
   const scale =
     (walkingSpeed * seconds * terrainSpeed(player)) / Math.max(1, length);
   const startX = player.x;
@@ -40,6 +41,7 @@ export function walk(
     ) {
       continue;
     }
+
     const edge = b.halfX + radius;
     if (startX <= b.x - edge) {
       player.x = Math.min(player.x, b.x - edge);
@@ -48,6 +50,7 @@ export function walk(
       player.x = Math.max(player.x, b.x + edge);
     }
   }
+
   player.z += z * scale;
   for (const b of obstacles) {
     if (
@@ -56,6 +59,7 @@ export function walk(
     ) {
       continue;
     }
+
     const edge = b.halfZ + radius;
     if (startZ <= b.z - edge) {
       player.z = Math.min(player.z, b.z - edge);
@@ -64,9 +68,11 @@ export function walk(
       player.z = Math.max(player.z, b.z + edge);
     }
   }
+
   constrainTerrain(player, startX, startZ);
   const traveled = Math.hypot(player.x - startX, player.z - startZ);
   player.distance += traveled;
   player.facing = Math.atan2(x, z);
+
   return traveled > 1e-9;
 }

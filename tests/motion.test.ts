@@ -21,5 +21,6 @@ await test("resident turns are bounded by time and take the short path", () => {
   for (let i = 0; i < 3; i++) {
     angle = turn(angle, 2, 1 / 60);
   }
+
   assert.equal(angle, turn(0, 2, 1 / 20));
 });

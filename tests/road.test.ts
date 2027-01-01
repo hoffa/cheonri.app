@@ -32,6 +32,7 @@ await test("walk all the way to school and back, with independent pet elevation 
         peak = Math.max(peak, elevation(player));
         petPeak = Math.max(petPeak, elevation(companion.follower));
       }
+
       assert.ok(!guide.active);
       assert.ok(Math.abs(player.x - x) < 0.21);
       assert.equal(peak, 1.44);
@@ -63,6 +64,7 @@ await test("water and railings block shortcuts, manual input interrupts and inva
     assert.deepEqual(restorePosition(invalid, obstacles), createWalker());
   }
 });
+
 function visit(life: Life, id: string) {
   life.end();
   const actor = life.actors.find((a) => a.person.id === id);
@@ -70,6 +72,7 @@ function visit(life: Life, id: string) {
   life.talk(actor.pose);
   assert.equal(life.conversation()?.person.id, id);
 }
+
 await test("work takes time and pays once, each delivery persists and pays only its recipient's handoff", () => {
   let life = villageLife(village, obstacles);
   visit(life, "mother");
@@ -100,6 +103,7 @@ await test("work takes time and pays once, each delivery persists and pays only 
     visit(life, job.from);
     assert.ok(!life.choose("carry-" + id));
   }
+
   life.seek(minutesPerDay + startTime);
   visit(life, "printer");
   assert.ok(life.choose("carry-paper"));

@@ -117,6 +117,7 @@ export function matches(ctx: Context, test?: Condition): boolean {
     if (!test.when) {
       return true;
     }
+
     return date === day(minutes) - (test.when === "yesterday" ? 1 : 0);
   }
   if ("not" in test) {
@@ -125,6 +126,7 @@ export function matches(ctx: Context, test?: Condition): boolean {
   if ("any" in test) {
     return test.any.some((c) => matches(ctx, c));
   }
+
   return test.all.every((c) => matches(ctx, c));
 }
 
@@ -132,6 +134,7 @@ export function matches(ctx: Context, test?: Condition): boolean {
 // advance the clock. No state is copied while exploring the dialogue.
 export function applyEffects(ctx: Context, effects: readonly Effect[]) {
   const draft = structuredClone(ctx.state);
+
   function run(effect: Effect): boolean {
     const bag = draft.inventory;
     if ("if" in effect) {
@@ -150,7 +153,9 @@ export function applyEffects(ctx: Context, effects: readonly Effect[]) {
       ) {
         return false;
       }
+
       draft.minutes += effect.elapse;
+
       return true;
     }
     if ("accept" in effect) {
@@ -169,7 +174,9 @@ export function applyEffects(ctx: Context, effects: readonly Effect[]) {
       if (bag.goods[effect.grant] === true) {
         return false;
       }
+
       bag.goods[effect.grant] = true;
+
       return true;
     }
     if ("bowl" in effect) {
@@ -179,17 +186,23 @@ export function applyEffects(ctx: Context, effects: readonly Effect[]) {
       if (!(effect.advance >= 0 && effect.advance < 24)) {
         return false;
       }
+
       const start = (day(draft.minutes) - 1) * minutesPerDay;
       draft.minutes = Math.max(draft.minutes, start + effect.advance * 60);
+
       return true;
     }
     if ("forget" in effect) {
       draft.memories[effect.forget] = undefined;
+
       return true;
     }
+
     draft.memories[effect.remember] = day(draft.minutes);
+
     return true;
   }
+
   return effects.every(run) ? draft : undefined;
 }
 
@@ -197,15 +210,19 @@ export function saleLabel(state: Save): Line {
   const amount = String(
     state.inventory.carried ? price(state.inventory.carried) : 0,
   );
+
   return { en: "Sell for " + amount + " coins", ko: amount + "문에 팔기" };
 }
+
 type Shop = {
   [Id in Activity]: "stock" extends keyof (typeof activities)[Id] ? Id : never;
 }[Activity];
 export function stock(at: Shop) {
   const activity = activities[at];
+
   return activity.stock.map((item) => {
     const { name, price: cost, receipt } = products[item];
+
     return {
       command: "buy-" + item,
       label: {

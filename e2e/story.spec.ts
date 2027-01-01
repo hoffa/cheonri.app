@@ -16,12 +16,14 @@ test("talk, give a keepsake, continue the next morning and keep sandbox state se
       await button.click();
     }
   };
+
   await page.goto("/");
   if (hasTouch) {
     await choose("Talk · Mother");
   } else {
     await page.keyboard.press("e");
   }
+
   const line = page.locator("#line");
   await expect(line).toContainText("crisp rice");
   await choose("Do you still have my little bowl?");

@@ -1,3 +1,5 @@
+import { pavilions } from "./buildings.ts";
+import { deckHeight } from "./pavilion.ts";
 import { river, trailhead } from "./content/landscape.ts";
 import { heightAt } from "./terrain.ts";
 import type { Bounds } from "./layout.ts";
@@ -80,6 +82,13 @@ export function elevation(point: Direction) {
     const run = halfRun(c) - Math.abs(point.x - c.x);
     if (run > 0 && Math.abs(point.z - c.z) <= c.width / 2) {
       return Math.min(c.steps, run / c.tread) * c.rise;
+    }
+  }
+
+  for (const site of pavilions) {
+    const height = deckHeight(site, point);
+    if (height !== undefined) {
+      return height;
     }
   }
 

@@ -1,3 +1,4 @@
+import { pavilions } from "./buildings.ts";
 import { places } from "./content/landscape.ts";
 import { pineBridge, halfRun } from "./crossings.ts";
 import { day, minutesPerDay, startTime } from "./simulation/story";
@@ -125,6 +126,14 @@ export function storyPlayground(
     jump(place.en, () => {
       life.end();
       visitActor(place, 0);
+    });
+  }
+
+  const pavilion = pavilions[0];
+  if (pavilion) {
+    jump("Jeongja", () => {
+      life.end();
+      visitActor(pavilion, 0);
     });
   }
 

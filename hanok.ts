@@ -1,6 +1,7 @@
+import { deck, stairs, tableZ } from "./pavilion.ts";
 import * as T from "three";
 import { paperTint, type Pane } from "./window-light.ts";
-import { houses, type Style } from "./layout.ts";
+import { houses, type Style } from "./buildings.ts";
 
 import { Model } from "./model.ts";
 const jar = new T.DodecahedronGeometry(0.5);
@@ -137,55 +138,7 @@ export function houseGeometry(style: Style, panes: Pane[] = []) {
   const w = width / 2;
   const d = depth / 2;
   if (style === "jeongja") {
-    m.add(0, 0.23, 0, width, 0.46, depth, 0x99877a);
-    m.add(0, 0.52, 0, width, 0.14, depth, 0xa4623b);
-    m.add(0, 0.14, d + 0.23, 1.8, 0.28, 0.45, 0xbbac93);
-    m.add(0, 0.78, 0.93, 1.2, 0.38, 0.74, 0x723523);
-    m.add(0, 0.99, 0.93, 1.34, 0.09, 0.87, 0xc77d43);
-    m.add(0, 1.18, 0.96, 0.35, 0.34, 0.32, 0x81b5a6, jar);
     for (const s of [-1, 1]) {
-      m.add(s * 1.21, 0.65, 0.94, 0.79, 0.12, 0.71, 0x297775);
-      m.add(s * 0.4, 1.135, 1.07, 0.18, 0.18, 0.18, 0xffedc4, cylinder);
-      m.add(s * 1.72, 1.15, d - 0.19, 1.58, 0.14, 0.13, 0xc13a25);
-      for (let i = 0; i < 6; i++) {
-        m.add(
-          s * (1 + i * 0.285),
-          0.84,
-          d - 0.19,
-          0.072,
-          0.54,
-          0.072,
-          0x913826,
-        );
-      }
-
-      for (const end of [-1, 1]) {
-        m.add(
-          s * (w - 0.32),
-          1.74,
-          end * (d - 0.32),
-          0.28,
-          2.62,
-          0.28,
-          0xa33827,
-          cylinder,
-        );
-        m.add(
-          s * (w - 0.32),
-          2.67,
-          end * (d - 0.32),
-          0.53,
-          0.21,
-          0.51,
-          0x18675d,
-        );
-      }
-
-      for (let i = -5; i <= 5; i++) {
-        m.add(s * (w - 0.26), 0.88, i * 0.33, 0.081, 0.65, 0.081, 0x9b3425);
-      }
-
-      m.add(s * (w - 0.26), 1.24, 0, 0.16, 0.13, depth - 0.38, 0xb94428);
       m.add(0, 2.78, s * (d - 0.25), width, 0.22, 0.25, 0x238377);
       m.add(0, 2.66, s * (d - 0.25), width, 0.056, 0.26, 0xe3bd55);
       for (let i = -6; i <= 6; i++) {
@@ -406,6 +359,67 @@ export function houseGeometry(style: Style, panes: Pane[] = []) {
   }
 
   roof(m, style);
+
+  return m.finish();
+}
+
+// Keep the floor, tea setting and railings solid while the roof fades.
+export function pavilionDeck() {
+  const m = new Model();
+  const { width, depth } = houses.jeongja;
+  const w = width / 2;
+  const d = depth / 2;
+  m.add(0, 0.23, 0, width, 0.46, depth, 0x99877a);
+  m.add(0, deck - 0.07, 0, width, 0.14, depth, 0xa4623b);
+  for (let i = 0; i < stairs.count; i++) {
+    const top = (stairs.count - i) * stairs.rise;
+    m.add(
+      0,
+      top / 2,
+      d + (i + 0.5) * stairs.tread,
+      stairs.width,
+      top,
+      stairs.tread,
+      i % 2 ? 0xb7a997 : 0xcfc2ac,
+    );
+  }
+
+  m.add(0, 1.15, -d + 0.19, width - 0.42, 0.14, 0.13, 0xc13a25);
+  for (let i = -8; i <= 8; i++) {
+    m.add(i * 0.28, 0.84, -d + 0.19, 0.072, 0.54, 0.072, 0x913826);
+  }
+
+  m.add(0, 0.78, tableZ, 1.2, 0.38, 0.74, 0x723523);
+  m.add(0, 0.99, tableZ, 1.34, 0.09, 0.87, 0xc77d43);
+  m.add(0, 1.18, tableZ - 0.03, 0.35, 0.34, 0.32, 0x81b5a6, jar);
+  for (const s of [-1, 1]) {
+    m.add(s * 1.21, 0.65, tableZ, 0.79, 0.12, 0.71, 0x297775);
+    m.add(s * 0.4, 1.135, tableZ + 0.14, 0.18, 0.18, 0.18, 0xffedc4, cylinder);
+    m.add(s * 1.72, 1.15, d - 0.19, 1.58, 0.14, 0.13, 0xc13a25);
+    for (let i = 0; i < 6; i++) {
+      m.add(s * (1 + i * 0.285), 0.84, d - 0.19, 0.072, 0.54, 0.072, 0x913826);
+    }
+
+    for (const end of [-1, 1]) {
+      m.add(
+        s * (w - 0.32),
+        1.74,
+        end * (d - 0.32),
+        0.28,
+        2.62,
+        0.28,
+        0xa33827,
+        cylinder,
+      );
+      m.add(s * (w - 0.32), 2.67, end * (d - 0.32), 0.53, 0.21, 0.51, 0x18675d);
+    }
+
+    for (let i = -5; i <= 5; i++) {
+      m.add(s * (w - 0.26), 0.88, i * 0.33, 0.081, 0.65, 0.081, 0x9b3425);
+    }
+
+    m.add(s * (w - 0.26), 1.24, 0, 0.16, 0.13, depth - 0.38, 0xb94428);
+  }
 
   return m.finish();
 }

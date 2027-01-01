@@ -1,3 +1,5 @@
+import { groundStamp } from "./ground-stamp.ts";
+import { radialMask } from "./contact.ts";
 import { detailReach } from "./terrain.ts";
 import { sceneryGroup } from "./visibility.ts";
 import { elevation } from "./crossings.ts";
@@ -29,8 +31,8 @@ function handLamp() {
   );
 }
 
-// A single transparent batch for soft pools and camera-facing paper glows.
-export function lanterns(scene: T.Scene) {
+// Fixed village pools and camera-facing paper glows share one batch.
+export function lanterns(scene: T.Scene, world: T.Group) {
   const posts = furnishings.filter((f) => f.kind === "lantern");
   const entrances = sites
     .filter((s) => s.style === "choga" || s.style === "giwa")
@@ -43,28 +45,21 @@ export function lanterns(scene: T.Scene) {
       };
     });
   const paper = handLamp();
-  const tile = document.createElement("canvas");
-  tile.width = 64;
-  tile.height = 64;
-  const ctx = tile.getContext("2d");
-  if (!ctx) {
-    throw new Error("Missing light texture context");
-  }
-
-  const fade = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  fade.addColorStop(0, "#fff");
-  fade.addColorStop(0.32, "#ffffff85");
-  fade.addColorStop(1, "#ffffff00");
-  ctx.fillStyle = fade;
-  ctx.fillRect(0, 0, 64, 64);
+  const poolRadius = 3.05;
+  const light = new T.MeshBasicMaterial({
+    fog: false,
+    map: radialMask([255, 185, 123, 78, 41, 18]),
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+  });
+  // The moving pool owns its tint. The fixed batch uses instance colours.
+  const carried = groundStamp(poolRadius, light.clone());
+  carried.mesh.renderOrder = 1;
+  world.add(carried.mesh);
   const glow = new T.InstancedMesh(
     new T.PlaneGeometry(),
-    new T.MeshBasicMaterial({
-      map: new T.CanvasTexture(tile),
-      transparent: true,
-      depthWrite: false,
-      blending: T.AdditiveBlending,
-    }),
+    light,
     2 * (posts.length + 1) + entrances.length,
   );
   glow.frustumCulled = false;
@@ -78,7 +73,7 @@ export function lanterns(scene: T.Scene) {
   function pool(x: number, z: number, amount: number, base: number) {
     stamp.position.set(x, base + 0.025, z);
     stamp.rotation.set(-Math.PI / 2, 0, 0);
-    stamp.scale.setScalar(6.1);
+    stamp.scale.setScalar(2 * poolRadius);
     stamp.updateMatrix();
     glow.setMatrixAt(glow.count, stamp.matrix);
     glow.setColorAt(
@@ -89,9 +84,8 @@ export function lanterns(scene: T.Scene) {
 
   const facing = new T.Quaternion();
 
-  function add(x: number, y: number, z: number, amount: number, base = 0) {
-    pool(x, z, amount, base);
-    stamp.position.y = base + y;
+  function halo(x: number, y: number, z: number, amount: number) {
+    stamp.position.set(x, y, z);
     stamp.quaternion.copy(facing);
     // Keep the luminous paper just in front of the opaque lantern housing.
     stamp.translateZ(0.41);
@@ -113,7 +107,8 @@ export function lanterns(scene: T.Scene) {
   ) => {
     facing.copy(camera.quaternion);
     paper.visible = held || dining;
-    glow.visible = held || strength > 0;
+    carried.mesh.visible = held && !dining;
+    glow.visible = held || dining || strength > 0;
     if (!glow.visible) {
       return;
     }
@@ -122,11 +117,15 @@ export function lanterns(scene: T.Scene) {
     if (dining) {
       paper.rotation.y = 0;
       paper.position.set(-1, 0.21, -0.91);
-      add(-1, 0.21, -0.91, 1);
+      pool(-1, -0.91, 1, 0);
+      halo(-1, 0.21, -0.91, 1);
     } else if (held) {
       paper.rotation.y = player.facing;
       paper.position.set(0.532, 0.415, 0.046).applyQuaternion(paper.quaternion);
-      add(paper.position.x, 0.415, paper.position.z, 0.35 + 0.65 * strength);
+      carried.place(player.x + paper.position.x, player.z + paper.position.z);
+      const amount = 0.35 + 0.65 * strength;
+      carried.mesh.material.color.set(0xffad49).multiplyScalar(amount * 0.16);
+      halo(paper.position.x, 0.415, paper.position.z, amount);
     }
     if (strength > 0) {
       const ground = -elevation(player);
@@ -142,7 +141,8 @@ export function lanterns(scene: T.Scene) {
         const x = post.x - player.x;
         const z = post.z - player.z;
         if (x * x + z * z < detailReach ** 2) {
-          add(x, 1.59, z, strength, ground);
+          pool(x, z, strength, ground);
+          halo(x, 1.59 + ground, z, strength);
         }
       }
     }

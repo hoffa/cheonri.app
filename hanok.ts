@@ -1,4 +1,4 @@
-import { deck, stairs, tableZ } from "./pavilion.ts";
+import { deck, stairs, tableZ, pavilionStep } from "./pavilion.ts";
 import * as T from "three";
 import { paperTint, type Pane } from "./window-light.ts";
 import { houses, type Style } from "./buildings.ts";
@@ -372,11 +372,11 @@ export function pavilionDeck() {
   m.add(0, 0.23, 0, width, 0.46, depth, 0x99877a);
   m.add(0, deck - 0.07, 0, width, 0.14, depth, 0xa4623b);
   for (let i = 0; i < stairs.count; i++) {
-    const top = (stairs.count - i) * stairs.rise;
+    const { z, y: top } = pavilionStep(i);
     m.add(
       0,
       top / 2,
-      d + (i + 0.5) * stairs.tread,
+      z,
       stairs.width,
       top,
       stairs.tread,

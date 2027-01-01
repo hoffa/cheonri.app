@@ -1,5 +1,5 @@
 import * as T from "three";
-import { tileSize, tileRadius } from "./terrain.ts";
+import { tileSize, tileRadius, detailReach } from "./terrain.ts";
 import {
   terrainGrid,
   terrainMaterial,
@@ -60,7 +60,7 @@ export function outlook(scene: T.Scene, group: T.Group, tint: T.Color) {
 
   group.add(far);
   const mist = new T.Color(0xc2d5db);
-  const haze = new T.FogExp2(mist, 0);
+  const haze = new T.Fog(mist, 0, 1);
   scene.fog = haze;
   const sky = new T.SphereGeometry(5100, 32, 18);
   const vertices = sky.getAttribute("position");
@@ -92,15 +92,20 @@ export function outlook(scene: T.Scene, group: T.Group, tint: T.Color) {
   dome.renderOrder = 3;
   scene.add(dome);
 
-  return (active: boolean, p: Direction, season: Season) => {
+  return (active: boolean, p: Direction, season: Season, camera: T.Camera) => {
     far.visible = active;
     dome.visible = active;
-    haze.density = active ? 0.00065 : 0;
+    // Fog uses camera depth. Move both limits with zoom and open up
+    // longer views as the player climbs above the valley floor.
+    const distance = camera.position.length();
+    haze.near = distance + 20;
+    haze.far =
+      distance + detailReach * 1.45 + Math.max(0, -group.position.y) * 3;
+    haze.color.copy(mist).multiply(tint);
     if (!active) {
       return;
     }
 
     land.update(p, season);
-    haze.color.copy(mist).multiply(tint);
   };
 }

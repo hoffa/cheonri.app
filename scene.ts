@@ -1,8 +1,8 @@
+import { groundStamp } from "./ground-stamp.ts";
 import { contactShadow } from "./contact.ts";
 import { worldSize, portraitSize, portraitSpan } from "./pixels.ts";
 import { followCamera, type Orbit } from "./orbit.ts";
 import { outlook } from "./horizon.ts";
-import { elevation } from "./crossings.ts";
 import { meals } from "./meals";
 import { lanterns, lamplight } from "./lanterns";
 import { daylight } from "./daylight";
@@ -28,21 +28,22 @@ export function walkingScene(
   const orbit = followCamera();
   const { camera } = orbit;
   let carrying = false;
-  const lights = lanterns(scene);
 
   const sun = new T.DirectionalLight(0xffebca, 2.15);
   sun.position.set(-5, 8, 3);
   const yard = courtyard();
+  const lights = lanterns(scene, yard.group);
   const vista = outlook(scene, yard.group, yard.groundTint);
 
   let pet = petModel(look.pet);
   yard.group.add(pet.mesh);
   scene.add(yard.group);
   let model = walker(look);
-  const shadowNormal = new T.Vector3();
-  const up = new T.Vector3(0, 0, 1);
   const shadow = contactShadow(0.73, 0.39);
-  shadow.position.set(0.11, 0.01, -0.06);
+  shadow.position.set(0.11, 0.016, -0.06);
+  const playerShade = groundStamp(0.73, shadow.material);
+  const petShade = groundStamp(0.45, shadow.material);
+  yard.group.add(playerShade.mesh, petShade.mesh);
   const sky = new T.HemisphereLight(0xfff6e8, 0xffcec2, 1.55);
   const illuminate = daylight(
     sun,
@@ -53,7 +54,7 @@ export function walkingScene(
   );
   const showMeals = meals(yard.group, life);
   const showBowl = displayBowl(yard.village);
-  scene.add(sun, sky, model.body, shadow);
+  scene.add(sun, sky, model.body);
 
   const drawResidents = residents(yard.village, life, shadow);
   // The fitting room borrows the game canvas while the simulation is paused.
@@ -154,25 +155,15 @@ export function walkingScene(
     dt: number,
     follower: ReturnType<typeof companionTrail>["follower"],
   ) {
-    const normal = shadowNormal
-      .set(
-        elevation({ x: player.x - 0.5, z: player.z }) -
-          elevation({ x: player.x + 0.5, z: player.z }),
-        1,
-        elevation({ x: player.x, z: player.z - 0.5 }) -
-          elevation({ x: player.x, z: player.z + 0.5 }),
-      )
-      .normalize();
-    shadow.quaternion.setFromUnitVectors(up, normal);
-    shadow.position.y =
-      0.018 -
-      (normal.x * shadow.position.x + normal.z * shadow.position.z) / normal.y;
-    vista(orbit.place(player, innerWidth / innerHeight), player, current);
+    playerShade.place(player.x + 0.11, player.z - 0.06);
+    petShade.place(follower.x, follower.z);
+    const active = orbit.place(player, innerWidth / innerHeight);
     yard.place(player, camera, dt);
     pet.place(follower, time, life.eating > 0 && !life.dining);
     showMeals(follower);
     showBowl(life.inventory.displayed);
     illuminate(life.minutes, current === "winter", life.dining);
+    vista(active, player, current, camera);
     const strength = lamplight(life.minutes);
     yard.lightWindows(strength);
     lights(player, strength, carrying, life.dining, camera);

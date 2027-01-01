@@ -1,5 +1,5 @@
 import { Model } from "./model.ts";
-import { halfRun, type Crossing } from "./crossings.ts";
+import { halfRun, bridgeStep, type Crossing } from "./crossings.ts";
 
 // One mesh per crossing, culled with the nearby buildings.
 export function bridgeGeometry(c: Crossing) {
@@ -27,8 +27,9 @@ export function bridgeGeometry(c: Crossing) {
   for (const side of [-1, 1]) {
     const z = (side * width) / 2;
     for (let i = 0; i < c.steps; i++) {
-      const x = side * (halfRun(c) - (i + 0.5) * c.tread);
-      const y = (i + 0.5) * c.rise;
+      const step = bridgeStep(c, i);
+      const x = side * step.x;
+      const y = step.y;
       m.add(x, y / 2, 0, c.tread, y, width, i % 2 === 0 ? 0xafa18c : 0xc7b8a2);
       for (const edge of [-1, 1]) {
         m.add(

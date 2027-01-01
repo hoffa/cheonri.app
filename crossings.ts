@@ -1,5 +1,5 @@
 import { pavilions } from "./buildings.ts";
-import { deckHeight } from "./pavilion.ts";
+import { deckHeight, deck, stairs, pavilionStep } from "./pavilion.ts";
 import { river, trailhead } from "./content/landscape.ts";
 import { heightAt } from "./terrain.ts";
 import type { Bounds } from "./layout.ts";
@@ -55,6 +55,10 @@ export function halfRun(c: Crossing) {
   return c.span / 2 + c.steps * c.tread;
 }
 
+export function bridgeStep(c: Crossing, i: number) {
+  return { x: halfRun(c) - (i + 0.5) * c.tread, y: (i + 0.5) * c.rise };
+}
+
 export function barriers(c: Crossing): Bounds[] {
   const bounds: Bounds[] = [];
   for (const sign of [-1, 1]) {
@@ -94,3 +98,45 @@ export function elevation(point: Direction) {
 
   return heightAt(point.x, point.z);
 }
+
+// Horizontal tops receive shadows and light at their visible heights.
+// Walking uses the interpolated ramp between these same tread centres.
+export const raisedSurfaces = [
+  ...crossings.flatMap((c) => {
+    const halfZ = c.width / 2;
+    const parts = [
+      { x: c.x, z: c.z, halfX: c.span / 2, halfZ, y: c.steps * c.rise },
+    ];
+    for (let i = 0; i < c.steps; i++) {
+      const step = bridgeStep(c, i);
+      for (const side of [-1, 1]) {
+        parts.push({
+          x: c.x + side * step.x,
+          z: c.z,
+          halfX: c.tread / 2,
+          halfZ,
+          y: step.y,
+        });
+      }
+    }
+
+    return parts;
+  }),
+  ...pavilions.flatMap((site) => {
+    const parts = [
+      { x: site.x, z: site.z, halfX: site.halfX, halfZ: site.halfZ, y: deck },
+    ];
+    for (let i = 0; i < stairs.count; i++) {
+      const { z: offset, y } = pavilionStep(i);
+      parts.push({
+        x: site.x + site.frontX * offset,
+        z: site.z + site.frontZ * offset,
+        halfX: (site.frontX ? stairs.tread : stairs.width) / 2,
+        halfZ: (site.frontZ ? stairs.tread : stairs.width) / 2,
+        y,
+      });
+    }
+
+    return parts;
+  }),
+];

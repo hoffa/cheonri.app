@@ -19,7 +19,7 @@ Work down the checklist in order. Each box can take more than one PR. When a cha
 - [x] **Trees.** [PR #25](https://github.com/hoffa/cheonri.app/pull/25) removed the 32 m model change. Pines and plums retain the same branching silhouette. The shared fade uses a fixed pixel pattern in the last quarter of the detailed range. Check the North woods walking sequence in the review artifact. The distant treeline still ends within the loaded area. Revisit how it blends into the hills during the atmosphere pass.
 - [x] **Mountain descent.** [PR #26](https://github.com/hoffa/cheonri.app/pull/26) anchored each terrain level to a world grid and blends heights and colours into the next coarser triangle. The same fix covers lowlands. Tiny raster differences remain at boundaries. Check rock fades and the transition out of forest cover in future scenery passes.
 - [x] **World model continuity.** [PR #26](https://github.com/hoffa/cheonri.app/pull/26) applies distance handling when a model joins a scenery group, including later additions to nested groups. Put ordinary world models there, using standard Three.js materials. Opaque surfaces use pixel coverage, transparent materials fade in alpha. Instances retain a single coverage per root. The ground and sky stay separate. Test custom shaders and alternate models explicitly before adding them.
-- [x] **Distance and atmosphere.** The same pass cools and softens distant ridges, with mist meeting the sky and following the time of day. Distant details remain approximate. Recheck the palette alongside the final materials pass.
+- [x] **Distance and atmosphere.** The same pass cools and softens distant ridges, with mist meeting the sky and following the time of day. Distant details remain approximate. Valley mist follows the zoom distance and opens up with elevation. Check the river from Pine bridge at low pitch and compare the skyline on Sky ridge.
 
 - [x] **Open buildings.** The jeongja separates the overhead mesh from its permanent deck and rails. Check the Jeongja playground stop, rotate the camera and walk out through the front steps. The tea setting stays at the back.
 
@@ -40,7 +40,7 @@ Work down the checklist in order. Each box can take more than one PR. When a cha
 ### 5. Materials and light
 
 - [x] Baked cooler shade into existing vertices under eaves and softened the painted ground shadows. Added a few variations to giwa tiles. Retained the separate daylight and lamplight colouring of hanji.
-- [x] Compared the courtyard under warmer sun and cooler fill light. Replaced hard contact discs with one small shared radial mask and reduced the contrast and density of pond glints. No shadow pass. Check dusk, winter and repeated wardrobe changes as this develops.
+- [x] Compared the courtyard under warmer sun and cooler fill light. Banded masks give contact shadows and lantern pools a common edge style. The walker, pet and held light use the terrain triangles and raised tread tops. Fixed village pools remain batched. No shadow pass. Check dusk, winter and repeated wardrobe changes as this develops.
 
 ## How to review each change
 

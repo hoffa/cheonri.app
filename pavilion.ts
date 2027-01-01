@@ -10,6 +10,13 @@ const d = houses.jeongja.depth / 2;
 const run = count * stairs.tread;
 const foot = run + stairs.tread / 2;
 
+export function pavilionStep(i: number) {
+  return {
+    z: d + (i + 0.5) * stairs.tread,
+    y: (stairs.count - i) * stairs.rise,
+  };
+}
+
 // Quarter turns keep the footprints axis-aligned. Use the same local
 // coordinates as the model, with the entrance toward positive Z.
 export function pavilionBarriers(site: Site): Bounds[] {

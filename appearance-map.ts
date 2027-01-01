@@ -23,7 +23,15 @@ export function appearanceMap(look: Appearance) {
       const start = (15 - (row % 16)) * 64;
       const line = tile.slice(start, start + 64);
       // Finish decorated skirts with two narrow woven bands.
-      if (part === "skirt" && (row === 1 || row === 3)) {
+      if (part === "skirt" && row < 5) {
+        // A narrow embroidered diamond between two threads at the hem.
+        for (let x = 0; x < 16; x++) {
+          const diamond = Math.abs((x % 8) - 4) + Math.abs(row - 2) === 2;
+          if (diamond || row === 0 || row === 4) {
+            line.set([255, 209, 125, 255], x * 4);
+          }
+        }
+      } else if (part !== "skirt" && row === 1) {
         for (let x = 0; x < 64; x += 4) {
           line.set([255, 207, 110, 255], x);
         }

@@ -1,3 +1,4 @@
+import { loft } from "./loft.ts";
 import { appearanceMap, faceSurface, mapCloth } from "./appearance-map.ts";
 import { dyes, type Appearance } from "./appearance.ts";
 import * as T from "three";
@@ -55,6 +56,20 @@ export function modelParts(look: Appearance) {
       rows.map(([r, y]) => new T.Vector2(r, y)),
       segments,
     );
+    if (garment === "skirt") {
+      const pos = geometry.getAttribute("position");
+      // The gathers narrow as they approach the waistband.
+      for (let i = 0; i < pos.count; i++) {
+        const t = (pos.getY(i) - 0.19) / 0.804;
+        const fold =
+          Math.floor(i / rows.length) % 2 === 0 ? 1 : 0.952 + 0.038 * t;
+        pos.setX(i, pos.getX(i) * fold);
+        pos.setZ(i, pos.getZ(i) * fold);
+      }
+
+      geometry.computeVertexNormals();
+    }
+
     const colors: number[] = [];
     for (let i = 0; i <= segments; i++) {
       for (const [, , dye] of rows) {
@@ -77,30 +92,19 @@ export function modelParts(look: Appearance) {
 
   function cloth(
     part: "jacket" | "pants",
-    x: number,
-    y: number,
-    z: number,
-    rx: number,
-    ry: number,
-    rz: number,
+    profile: [number, number, number][],
   ) {
-    if (look[`${part}Pattern`] === "plain") {
-      oval(body, dyes[look[part]].color, x, y, z, rx, ry, rz);
-
-      return;
+    const dye = dyes[look[part]].color;
+    const geometry = loft(profile.map(([y, w, d]) => [y, w, d, dye]));
+    if (look[`${part}Pattern`] !== "plain") {
+      mapCloth(geometry, part);
+    } else {
+      geometry.getAttribute("uv").array.fill(0);
     }
 
-    const geometry = new T.SphereGeometry(1, 14, 10);
-    geometry.setAttribute(
-      "color",
-      new T.Float32BufferAttribute(
-        new Float32Array(geometry.getAttribute("position").count * 3),
-        3,
-      ),
-    );
-    mapCloth(geometry, part);
-    geometry.scale(rx, ry, rz).translate(x, y, z);
     surfaces.push(geometry);
+
+    return geometry;
   }
 
   function bake() {
@@ -157,5 +161,5 @@ export function modelParts(look: Appearance) {
     });
   }
 
-  return { body, face, oval, cloth, surface, smallSphere, bake, dispose };
+  return { body, face, oval, cloth, surface, bake, dispose };
 }

@@ -1,3 +1,4 @@
+import { paint } from "../paint.ts";
 import { appearanceMap, faceStart, height } from "../appearance-map.ts";
 import { renderBudgets } from "./render-budgets.ts";
 import { Mesh, InstancedMesh, type Object3D } from "three";
@@ -191,4 +192,14 @@ await test("cheek designs change only the portrait pixels, keeping the same silh
 
   base.dispose();
   assert.equal(signatures.size, appearanceOptions.cheeks.length);
+});
+
+await test("the back of a painted head stays clear even when a stroke crosses the profile", () => {
+  const pixels = new Uint8Array(32 * 32 * 4);
+  paint(pixels, 32, 0x112233)(0xffffff, 0.94, 0, 0.3, 0.2);
+  for (let y = 0; y < 32; y++) {
+    assert.equal(pixels[(y * 32 + 31) * 4], 17);
+  }
+
+  assert.equal(pixels[(16 * 32 + 28) * 4], 255);
 });

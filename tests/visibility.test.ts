@@ -26,6 +26,7 @@ await test("fade timing is independent of frame rate", () => {
     for (let i = 0; i < hz / 10; i++) {
       fade(true, 1 / hz);
     }
+
     assert.ok(Math.abs(fade(true, 0).opacity - 0.5525) < 1e-6);
   }
 });

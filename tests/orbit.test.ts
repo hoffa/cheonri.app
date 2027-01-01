@@ -40,6 +40,7 @@ await test("projection keeps the same pixel scale across device shapes at matchi
       for (let i = 0; i < 80; i++) {
         rig.advance(request, 1 / 60, aspect, "walk");
       }
+
       rig.place({ x: 0, z: 0 }, aspect);
       const origin = new Vector3(0, 1.35, 0);
       const right = new Vector3(1, 0, 0).applyQuaternion(rig.camera.quaternion);
@@ -50,6 +51,7 @@ await test("projection keeps the same pixel scale across device shapes at matchi
       );
     }
   }
+
   assert.equal(portraitSize.height / portraitSpan, 3.125 * pixelsPerMetre);
 });
 await test("temporary framing eases back to the exact requested orbit", () => {
@@ -61,6 +63,7 @@ await test("temporary framing eases back to the exact requested orbit", () => {
     for (let i = 0; i < 80; i++) {
       rig.advance(request, 1 / 60, 1, focus);
     }
+
     assert.ok(!rig.advance(request, 1 / 60, 1, focus).moving);
     rig.place({ x: 0, z: 0 }, 1);
     if (focus === "walk") {
@@ -87,6 +90,7 @@ await test("a low, wide camera clears the ground in every direction at survey st
       for (let j = 0; j < 10; j++) {
         rig.advance(request, 0.1, 1, "walk");
       }
+
       rig.place(p, 1);
       const { x, y, z } = rig.camera.position;
       assert.ok(y + heightAt(p.x, p.z) > heightAt(p.x + x, p.z + z) + 0.8);

@@ -16,8 +16,10 @@ export const road = {
 export function roadTiles(size: number) {
   const first = Math.round(road.west / size);
   const last = Math.round(road.east / size);
+
   return Array.from({ length: last - first + 1 }, (_, i) => (first + i) * size);
 }
+
 export function onRoad(p: Direction) {
   return (
     p.x >= road.west - road.width / 2 &&
@@ -50,6 +52,7 @@ export const crossings = [pineBridge];
 export function halfRun(c: Crossing) {
   return c.span / 2 + c.steps * c.tread;
 }
+
 export function barriers(c: Crossing): Bounds[] {
   const bounds: Bounds[] = [];
   for (const sign of [-1, 1]) {
@@ -67,8 +70,10 @@ export function barriers(c: Crossing): Bounds[] {
       halfZ: 0.1,
     });
   }
+
   return bounds;
 }
+
 // Follow the slope through tread centres to avoid snapping the camera up each step.
 export function elevation(point: Direction) {
   for (const c of crossings) {
@@ -77,5 +82,6 @@ export function elevation(point: Direction) {
       return Math.min(c.steps, run / c.tread) * c.rise;
     }
   }
+
   return heightAt(point.x, point.z);
 }

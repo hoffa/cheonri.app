@@ -27,6 +27,7 @@ await test("a whole day follows the schedule through walkable paths", () => {
           Math.abs(actor.pose.z - wall.z) >= wall.halfZ,
       );
     }
+
     if (!actor.moving) {
       assert.ok(
         Math.hypot(
@@ -37,6 +38,7 @@ await test("a whole day follows the schedule through walkable paths", () => {
       visited.add(actor.visit);
     }
   }
+
   assert.equal(visited.size, mother.schedule.length);
   assert.equal(visitAt(mother, startTime), actor.visit);
 });

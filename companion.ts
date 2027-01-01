@@ -17,9 +17,11 @@ export function companionTrail(origin: Direction = { x: 0, z: 0 }) {
     follower.x = origin.x;
     follower.z = origin.z;
   }
+
   let last = { x: origin.x, z: origin.z };
   const path: Direction[] = [last];
   let pending = Math.hypot(origin.x - follower.x, origin.z - follower.z);
+
   function follow(player: Direction, dt: number) {
     const step = Math.hypot(player.x - last.x, player.z - last.z);
     if (step >= 0.085) {
@@ -27,12 +29,14 @@ export function companionTrail(origin: Direction = { x: 0, z: 0 }) {
       path.push(last);
       pending += step;
     }
+
     let travel = Math.min(4.6 * dt, Math.max(0, pending - followDistance));
     while (travel > 0.00001) {
       const target = path[0];
       if (!target) {
         break;
       }
+
       const dx = target.x - follower.x;
       const dz = target.z - follower.z;
       const length = Math.hypot(dx, dz);
@@ -42,6 +46,7 @@ export function companionTrail(origin: Direction = { x: 0, z: 0 }) {
       if (length < 1e-8) {
         continue;
       }
+
       const move = Math.min(length, travel);
       follower.x += (dx * move) / length;
       follower.z += (dz * move) / length;
@@ -51,5 +56,6 @@ export function companionTrail(origin: Direction = { x: 0, z: 0 }) {
       travel -= move;
     }
   }
+
   return { follower, follow };
 }

@@ -16,6 +16,7 @@ export function dialogueUI(
   if (!speed || !line || !spoken || !skip) {
     throw new Error("Missing dialogue controls");
   }
+
   const key = "cheonri.textSpeed";
   let pace = dialoguePace(
     saves.load(key),
@@ -45,6 +46,7 @@ export function dialogueUI(
     writer.setPace(pace);
     line.focus();
   };
+
   // Capture before choice handlers. The click which starts a new line
   // must never also finish it, and revealing must never take a choice.
   box.addEventListener(
@@ -57,6 +59,7 @@ export function dialogueUI(
       ) {
         return;
       }
+
       event.preventDefault();
       event.stopPropagation();
       writer.finish();
@@ -71,11 +74,13 @@ export function dialogueUI(
     ) {
       return;
     }
+
     event.preventDefault();
     if (!event.repeat) {
       writer.finish();
     }
   });
+
   return {
     show(text: string, immediate = false) {
       // Announce the complete line once. Only the visual span animates.

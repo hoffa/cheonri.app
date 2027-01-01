@@ -15,6 +15,7 @@ import { field } from "./field.ts";
 import type { Direction } from "./walk.ts";
 
 const stone = new T.IcosahedronGeometry(0.5);
+
 function paint(
   left: number,
   top: number,
@@ -30,6 +31,7 @@ function paint(
   if (!ctx) {
     throw new Error("Missing terrain canvas");
   }
+
   const snow = season === "winter";
   ctx.imageSmoothingEnabled = false;
   for (let j = 0; j < tileSize; j += 16) {
@@ -37,6 +39,7 @@ function paint(
       ctx.drawImage(base, i * scale, j * scale, 16 * scale, 16 * scale);
     }
   }
+
   ctx.scale(scale, scale);
   ctx.translate(-left, -top);
   // Strata and vegetation are determined by the land, even beyond the paths.
@@ -50,6 +53,7 @@ function paint(
       }
     }
   }
+
   ctx.globalAlpha = 1;
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
@@ -64,9 +68,11 @@ function paint(
       ) {
         continue;
       }
+
       ctx.moveTo(a.x, a.z);
       ctx.lineTo(b.x, b.z);
     }
+
     ctx.strokeStyle = snow ? "#faffff" : "#a18d61";
     ctx.lineWidth = 3.35;
     ctx.stroke();
@@ -83,6 +89,7 @@ function paint(
       ) {
         continue;
       }
+
       for (let t = 0; t < size; t += 0.75) {
         const x = a.x + dx * t;
         const z = a.z + dz * t;
@@ -94,6 +101,7 @@ function paint(
         ) {
           continue;
         }
+
         ctx.save();
         ctx.translate(x, z);
         ctx.rotate(Math.atan2(dz, dx));
@@ -108,16 +116,19 @@ function paint(
           ctx.fillStyle = snow ? "#eff6ff" : "#f0d6a6";
           ctx.fillRect(0.26, Math.sin(t) * 1.25, 0.23, 0.12);
         }
+
         ctx.restore();
       }
     }
   }
+
   const reach = river.bend + river.halfWidth;
   if (left < river.x + reach && left + tileSize > river.x - reach) {
     for (let z = top; z < top + tileSize; z += 0.25) {
       if (z >= -river.bankLength / 2 && z < river.bankLength / 2) {
         continue;
       }
+
       const x = riverX(z);
       ctx.fillStyle = snow ? "#bdd8e2" : "#70b6a2";
       ctx.fillRect(x - river.halfWidth, z, river.halfWidth * 2, 0.25);
@@ -132,21 +143,25 @@ function paint(
       ctx.fillRect(x + Math.sin(z * 18) * 4, z, 0.48, 0.13);
     }
   }
+
   for (const p of features) {
     if (p.kind === "rock") {
       continue;
     }
+
     understory(
       ctx,
       { ...p, species: p.kind, halfX: p.radius, halfZ: p.radius, yaw: 0 },
       season,
     );
   }
+
   const texture = new T.CanvasTexture(tile);
   texture.colorSpace = T.SRGBColorSpace;
   texture.generateMipmaps = false;
   texture.minFilter = T.NearestFilter;
   texture.magFilter = T.NearestFilter;
+
   return texture;
 }
 
@@ -162,6 +177,7 @@ function details(
     if (p.kind !== "rock") {
       continue;
     }
+
     const { x, y, z, scale: s } = p;
     m.add(x, y, z, 1.95 * s, 2.9 * s, 1.8 * s, 0x746e6a, stone);
     m.add(
@@ -175,6 +191,7 @@ function details(
       stone,
     );
   }
+
   if (
     left <= summit.x &&
     summit.x < left + tileSize &&
@@ -195,6 +212,7 @@ function details(
       );
     }
   }
+
   const rand = seedFor(left, top);
   for (let k = 0; k < 40; k++) {
     const x = left + rand() * tileSize;
@@ -205,12 +223,14 @@ function details(
     ) {
       continue;
     }
+
     const y = heightAt(x, z);
     const flowering = distance({ x, z }, { x: -1130, z: -590 }) < 95;
     const w = flowering ? 0.85 : 0.32;
     const leaf = flowering ? scenery[season].plum[1] : 0x63834b;
     m.add(x, y, z, w, 0.65 * w, w, snow ? 0xf3f9ff : leaf, stone);
   }
+
   return m.vertices.length ? m.finish() : undefined;
 }
 
@@ -237,6 +257,7 @@ export function wilderness(
           }
         }
       }
+
       const material = new T.MeshBasicMaterial({
         map: paint(left, top, base, season, features),
         vertexColors: true,
@@ -249,8 +270,10 @@ export function wilderness(
       if (props) {
         group.add(props);
       }
+
       loaded.add(features);
       changed = true;
+
       return { ground, props, features };
     },
     ({ ground, props, features }) => {
@@ -263,14 +286,17 @@ export function wilderness(
       if (props) {
         group.remove(props);
       }
+
       props?.geometry.dispose();
     },
   );
+
   return (p: Direction, season: Season) => {
     if (current !== season) {
       current = season;
       base = field(season);
     }
+
     stream.update(
       Math.round(p.x / tileSize),
       Math.round(p.z / tileSize),
@@ -279,7 +305,9 @@ export function wilderness(
     if (!changed) {
       return;
     }
+
     changed = false;
+
     return [...loaded].flat();
   };
 }

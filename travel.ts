@@ -12,6 +12,7 @@ export function restorePosition(
   if (raw === null) {
     return player;
   }
+
   try {
     const point: unknown = JSON.parse(raw);
     if (
@@ -23,6 +24,7 @@ export function restorePosition(
     ) {
       return player;
     }
+
     const { x, z, facing } = point;
     if (
       typeof x !== "number" ||
@@ -44,6 +46,7 @@ export function restorePosition(
     ) {
       return player;
     }
+
     return { ...player, x, z, facing };
   } catch {
     return player;
@@ -56,17 +59,21 @@ export function roadWalk() {
   let target: Direction | undefined;
   let stops: Direction[] | undefined;
   let index = 0;
+
   function stop() {
     target = undefined;
     stops = undefined;
   }
+
   return {
     get active() {
       return target !== undefined;
     },
+
     get destination() {
       return target;
     },
+
     start(goal: Direction) {
       target = goal;
       stops = undefined;
@@ -86,15 +93,19 @@ export function roadWalk() {
       if (target === undefined) {
         return walk(player, input, dt, yaw, obstacles);
       }
+
       stops ??= routes.towards(target)(routes.nearest(player)).waypoints();
       let next = stops[index];
       while (next && distance(player, next) < 0.2) {
         next = stops[++index];
       }
+
       if (!next) {
         stop();
+
         return false;
       }
+
       const moved = walk(
         player,
         { x: (next.x - player.x) * 2, z: (next.z - player.z) * 2 },
@@ -105,6 +116,7 @@ export function roadWalk() {
       if (!moved && dt > 0) {
         stop();
       }
+
       return moved;
     },
   };

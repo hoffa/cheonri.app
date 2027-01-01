@@ -22,12 +22,14 @@ export function controls(canvas: HTMLCanvasElement, blocked: () => boolean) {
     if (blocked() || !keys[e.code] || e.ctrlKey || e.metaKey || e.altKey) {
       return;
     }
+
     e.preventDefault();
     held.add(e.code);
   });
   window.addEventListener("keyup", (e) => {
     held.delete(e.code);
   });
+
   function resetDrag() {
     drag.x = 0;
     drag.z = 0;
@@ -36,20 +38,24 @@ export function controls(canvas: HTMLCanvasElement, blocked: () => boolean) {
     origin =
       pointers.size === 1 && only?.pointerType !== "mouse" ? only : undefined;
   }
+
   canvas.onpointerdown = (e) => {
     if (blocked() || e.button !== 0 || pointers.size >= 2) {
       return;
     }
+
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, e);
     resetDrag();
   };
+
   canvas.addEventListener(
     "wheel",
     (e) => {
       if (blocked()) {
         return;
       }
+
       e.preventDefault();
       const units = [1, 16, canvas.clientHeight];
       orbit.zoom(Math.exp(e.deltaY * (units[e.deltaMode] ?? 1) * 0.0015));
@@ -70,6 +76,7 @@ export function controls(canvas: HTMLCanvasElement, blocked: () => boolean) {
           if (other.pointerId === e.pointerId) {
             continue;
           }
+
           const span = (point: PointerEvent) =>
             Math.max(
               12,
@@ -81,39 +88,48 @@ export function controls(canvas: HTMLCanvasElement, blocked: () => boolean) {
           orbit.zoom(span(previous) / span(e));
         }
       }
+
       orbit.drag(
         (e.clientX - previous.clientX) / count,
         (e.clientY - previous.clientY) / count,
         canvas.clientWidth,
         canvas.clientHeight,
       );
+
       return;
     }
+
     const x = e.clientX - origin.clientX;
     const z = e.clientY - origin.clientY;
     const scale = Math.hypot(x, z) < 5 ? 0 : 1 / 48;
     drag.x = x * scale;
     drag.z = z * scale;
   };
+
   function end(e: PointerEvent) {
     if (pointers.delete(e.pointerId)) {
       resetDrag();
     }
   }
+
   canvas.onpointerup = end;
   canvas.onpointercancel = end;
   canvas.onlostpointercapture = end;
+
   function clear() {
     held.clear();
     pointers.clear();
     resetDrag();
   }
+
   window.addEventListener("blur", clear);
   document.addEventListener("visibilitychange", clear);
+
   function read() {
     if (origin) {
       return drag;
     }
+
     let x = 0;
     let z = 0;
     for (const code of held) {
@@ -121,11 +137,14 @@ export function controls(canvas: HTMLCanvasElement, blocked: () => boolean) {
       if (!key) {
         continue;
       }
+
       x += key.x;
       z += key.z;
     }
+
     return { x: Math.sign(x), z: Math.sign(z) };
   }
+
   return {
     read,
     clear,

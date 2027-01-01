@@ -14,6 +14,7 @@ export const limits = {
 export type Orbit = typeof opening;
 const clamp = (x: number, min: number, max: number) =>
   Math.max(min, Math.min(max, x));
+
 function halfViewportHeight(aspect: number) {
   return worldSize(aspect).height / (2 * pixelsPerMetre);
 }
@@ -22,9 +23,11 @@ function halfViewportHeight(aspect: number) {
 export function orbitControls() {
   let target = { ...opening };
   let previous: Orbit | undefined;
+
   function zoom(factor: number) {
     target.scale = clamp(target.scale * factor, limits.close, limits.wide);
   }
+
   return {
     get target() {
       return target;
@@ -38,16 +41,21 @@ export function orbitControls() {
         limits.high,
       );
     },
+
     landscape(yaw: number) {
       if (previous) {
         target = previous;
         previous = undefined;
+
         return false;
       }
+
       previous = target;
       target = { yaw, pitch: limits.low, scale: 0.66 };
+
       return true;
     },
+
     reset() {
       target = { ...opening };
       previous = undefined;
@@ -57,12 +65,15 @@ export function orbitControls() {
 
 function ease(from: number, to: number, dt: number) {
   const delta = to - from;
+
   return Math.abs(delta) < 0.0001 ? to : to - delta * Math.exp(-15 * dt);
 }
+
 export function followCamera() {
   const camera = new PerspectiveCamera(30, 1, 0.45, 5700);
   const current = { ...opening };
   let frame = 0;
+
   function advance(
     request: Orbit,
     dt: number,
@@ -89,6 +100,7 @@ export function followCamera() {
     current.pitch = ease(current.pitch, target.pitch, dt);
     current.scale = ease(current.scale, target.scale, dt);
     frame = ease(frame, offset, dt);
+
     return {
       yaw: current.yaw,
       moving:
@@ -98,6 +110,7 @@ export function followCamera() {
         frame !== offset,
     };
   }
+
   function place(p: Direction, aspect: number) {
     // Broaden the lens near the horizon. Preserve the player's on-screen size
     // at a given zoom by solving for distance at the focus plane.
@@ -125,6 +138,7 @@ export function followCamera() {
       const y = heightAt(p.x + x * run * t, p.z + z * run * t) - base;
       rise = Math.max(rise, (y + 0.85 - aim) / t);
     }
+
     camera.position.set(x * run, aim + rise, z * run);
     camera.lookAt(0, aim, 0);
     if (
@@ -135,6 +149,7 @@ export function followCamera() {
       camera.fov = fov;
       camera.setViewOffset(2 * aspect, 2, 0, frame, 2 * aspect, 2);
     }
+
     camera.updateMatrixWorld();
     // The detailed tiles extend at least 64 m in every direction. Allow
     // for the outer corner of the view and for ground falling away.
@@ -144,9 +159,12 @@ export function followCamera() {
     if (down <= 0) {
       return true;
     }
+
     const depth = (aim + rise + base) / down;
     const forward = depth * (Math.cos(angle) + Math.sin(angle) * tangent);
+
     return Math.hypot(forward - run, depth * tangent * aspect) >= 60;
   }
+
   return { camera, advance, place };
 }

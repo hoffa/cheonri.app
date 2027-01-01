@@ -5,10 +5,12 @@ export function displayBowl(group: T.Group) {
   const material = new T.MeshLambertMaterial();
   let last: Bowl | undefined;
   let mesh: T.Mesh | undefined;
+
   return (item: Bowl | undefined) => {
     if (item === last) {
       return;
     }
+
     last = item;
     if (mesh) {
       mesh.removeFromParent();
@@ -18,6 +20,7 @@ export function displayBowl(group: T.Group) {
     if (!item) {
       return;
     }
+
     const [a, b, c] = item.profile;
     const foot = 0.18 + a * 0.00065;
     const side = 0.33 + b * 0.0006;

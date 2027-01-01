@@ -109,8 +109,10 @@ function errands(id: ResidentId): Option<ResidentId>[] {
       });
     }
   }
+
   return options;
 }
+
 export const printerStory: Dialogue<ResidentId> = {
   choices: [
     ...errands("printer"),

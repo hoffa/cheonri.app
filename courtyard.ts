@@ -18,6 +18,7 @@ import type { Direction } from "./walk";
 
 const width = 96;
 const depth = 36;
+
 function yardTexture(season: Season, center: number) {
   const palette = scenery[season];
   const tile = document.createElement("canvas");
@@ -28,6 +29,7 @@ function yardTexture(season: Season, center: number) {
   if (!c) {
     throw new Error("Canvas 2D is unavailable");
   }
+
   let seed = 21;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   c.translate(tile.width / 2 - center * pixelsPerMetre, tile.height / 2);
@@ -45,6 +47,7 @@ function yardTexture(season: Season, center: number) {
       0.21,
     );
   }
+
   // Narrow paths fan out from the packed earth into the gardens.
   c.strokeStyle = palette.path;
   c.lineCap = "round";
@@ -59,12 +62,14 @@ function yardTexture(season: Season, center: number) {
     c.ellipse(x, road.z, 7, 3.34, 0, 0, 2 * Math.PI);
     c.fill();
   }
+
   for (const house of sites) {
     c.beginPath();
     c.moveTo(house.x, road.z);
     c.lineTo(house.x, house.z);
     c.stroke();
   }
+
   c.beginPath();
   c.moveTo(0, 3);
   c.bezierCurveTo(-0.25, 5, -3.6, 6.3, -4.55, 9.4);
@@ -79,6 +84,7 @@ function yardTexture(season: Season, center: number) {
       0.081,
     );
   }
+
   c.globalCompositeOperation = "source-over";
   for (const b of [...sites, ...furnishings]) {
     const scale = "kind" in b ? 0.32 : 1;
@@ -90,6 +96,7 @@ function yardTexture(season: Season, center: number) {
       b.halfZ * 2 + 1.34 * scale,
     );
   }
+
   // Worn stepping stones leading up to each veranda.
   for (const b of sites) {
     c.save();
@@ -105,8 +112,10 @@ function yardTexture(season: Season, center: number) {
       c.fillStyle = "#e0c8a5";
       c.fillRect(x - 0.4, z, 0.49, 0.06);
     }
+
     c.restore();
   }
+
   for (let j = 0; j < 10; j++) {
     const x = 0.27 - j * 0.46 + Math.sin(j * 0.67) * 0.21;
     const z = 3.2 + j * 0.59;
@@ -115,22 +124,27 @@ function yardTexture(season: Season, center: number) {
     c.fillStyle = j % 2 ? "#c3ad8f" : "#cebaa1";
     c.fillRect(x - 0.48, z - 0.07, 0.92, 0.43);
   }
+
   paintPond(c, season);
   for (const river of crossings) {
     riverDetail(c, river, season, rand);
   }
+
   for (const tree of trees) {
     if (Math.abs(tree.x - center) < width / 2 + 3 * tree.scale) {
       understory(c, tree, season);
     }
   }
+
   const texture = new T.CanvasTexture(tile);
   texture.colorSpace = T.SRGBColorSpace;
   texture.generateMipmaps = false;
   texture.minFilter = T.NearestFilter;
   texture.magFilter = T.NearestFilter;
+
   return texture;
 }
+
 function yard(center: number, tint: T.Color, season: Season) {
   const patch = new T.Mesh(
     new T.PlaneGeometry(width, depth),
@@ -144,6 +158,7 @@ function yard(center: number, tint: T.Color, season: Season) {
   patch.material.color = tint;
   patch.position.set(center, 0.005, 0);
   patch.renderOrder = -1;
+
   return patch;
 }
 
@@ -161,6 +176,7 @@ export function courtyard() {
   let seasonNow: Season = "spring";
   const centers = roadTiles(width);
   const patches = new Map<number, ReturnType<typeof yard>>();
+
   function updateYards(player: Direction) {
     for (const center of centers) {
       const near =
@@ -180,11 +196,13 @@ export function courtyard() {
       }
     }
   }
+
   for (const c of crossings) {
     const bridge = new T.Mesh(bridgeGeometry(c), solid);
     bridge.position.set(c.x, 0, c.z);
     layer.add(bridge);
   }
+
   layer.add(new T.Mesh(bankGeometry(), solid));
   const blocks = new Map<number, typeof furnishings>();
   for (const item of furnishings) {
@@ -193,9 +211,11 @@ export function courtyard() {
     block.push(item);
     blocks.set(key, block);
   }
+
   for (const placements of blocks.values()) {
     layer.add(new T.Mesh(fixtureGeometry(placements), solid));
   }
+
   const forest = grove(group, solid);
   const windows: ReturnType<typeof windowLight>[] = [];
   const buildings = sites.map((site) => {
@@ -207,10 +227,12 @@ export function courtyard() {
         windows.push(windowLight(geometry, panes));
       }
     }
+
     const mesh = new T.Mesh(models.get(site.style), solid);
     mesh.position.set(site.x, 0, site.z);
     mesh.rotation.y = site.yaw;
     const bounds = layer.add(mesh);
+
     return { mesh, site, bounds, fade: occlusionFade(solid) };
   });
   // Short stone flues beside each cottage, with one shared set of smoke puffs.
@@ -220,6 +242,7 @@ export function courtyard() {
     const part = new T.Mesh(chimney, brick);
     part.position.set(f.x, 0.845, f.z);
     village.add(part);
+
     return part;
   });
   const puffs = new T.InstancedMesh(
@@ -237,12 +260,14 @@ export function courtyard() {
   group.add(wind.mesh);
   const puff = new T.Object3D();
   let time = 0;
+
   function updateAmbient(dt: number) {
     time += dt;
     wind.update(time, -group.position.x, -group.position.y, -group.position.z);
     if (!village.visible) {
       return;
     }
+
     stacks.forEach(({ position }, i) => {
       for (let j = 0; j < 5; j++) {
         const age = (time * 0.275 + i * 0.37 + j * 0.2) % 1;
@@ -258,16 +283,19 @@ export function courtyard() {
     });
     puffs.instanceMatrix.needsUpdate = true;
   }
+
   updateAmbient(0);
   puffs.computeBoundingSphere();
   if (puffs.boundingSphere) {
     puffs.boundingSphere.radius += 4;
   }
+
   const frustum = new T.Frustum();
   const projection = new T.Matrix4();
   const sight = new T.Ray();
   const eye = new T.Vector3(0, 1.08, 0);
   const hit = new T.Vector3();
+
   function place(player: Direction, camera: T.PerspectiveCamera, dt: number) {
     const y = elevation(player);
     village.visible = villageClearance(player.x, player.z) < 110;
@@ -276,6 +304,7 @@ export function courtyard() {
     if (features) {
       forest.populate(features);
     }
+
     group.position.set(-player.x, -y, -player.z);
     sight.origin.set(player.x, 1.08 + y, player.z);
     sight.direction.copy(camera.position).sub(eye).normalize();
@@ -291,12 +320,14 @@ export function courtyard() {
     if (!village.visible) {
       return;
     }
+
     layer.cull(frustum);
     for (const { mesh, bounds, site, fade } of buildings) {
       if (!mesh.visible) {
         mesh.material = fade(false, dt);
         continue;
       }
+
       // A roof overhang may include the player even when the house is behind them.
       const inFront =
         (site.x - player.x) * sight.direction.x +
@@ -308,6 +339,7 @@ export function courtyard() {
       );
     }
   }
+
   function setSeason(season: Season) {
     seasonNow = season;
     for (const patch of patches.values()) {
@@ -315,9 +347,11 @@ export function courtyard() {
       patch.material.map = yardTexture(season, patch.position.x);
       old?.dispose();
     }
+
     forest.setSeason(season);
     wind.change(season, time);
   }
+
   return {
     village,
     visibleMotion: visibleMotion(frustum),

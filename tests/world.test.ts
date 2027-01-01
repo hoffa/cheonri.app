@@ -27,6 +27,7 @@ await test("world ticks independently at idle, active and high display rates", (
     for (let i = 0; i < fps; i++) {
       tick(1 / fps);
     }
+
     assert.equal(ticks, 10);
   }
 });
@@ -39,11 +40,13 @@ await test("render cap changes promptly and stalls cannot fast-forward the world
       idle++;
     }
   }
+
   for (let i = 120; i < 240; i++) {
     if (frame((i * 1000) / 120, 60) !== undefined) {
       active++;
     }
   }
+
   assert.equal(idle, 20);
   assert.equal(active, 60);
   assert.equal(frame(30000, 60), 0.1);
@@ -57,6 +60,7 @@ await test("walk up to each wall, slide along it, and count only real steps", ()
       for (let i = 0; i < 30; i++) {
         walk(p, { x: -sign, z: 0 }, 1 / 60, 0, sites);
       }
+
       assert.ok(Math.abs(p.x - site.x) > site.halfX);
       const before = { ...p };
       assert.equal(walk(p, { x: -sign, z: 0 }, 0.1, 0, sites), false);
@@ -76,6 +80,7 @@ await test("the north house blocks a direct approach but leaves a way around", (
       walk(p, { x, z }, 0.05, 0, sites);
     }
   };
+
   step(0, -1, 60);
   assert.ok(p.z > sites[0].z && p.z < -1);
   step(1, 0, 27);
@@ -104,6 +109,7 @@ await test("the shoreline blocks movement and the puppy follows the walk around 
   assert.ok(
     Math.abs(Math.hypot(follower.x, follower.z) - followDistance) < 1e-6,
   );
+
   function travel(x: number, z: number, frames: number) {
     for (let i = 0; i < frames; i++) {
       walk(player, { x, z }, 1 / 30, 0, obstacles);
@@ -116,6 +122,7 @@ await test("the shoreline blocks movement and the puppy follows the walk around 
       }
     }
   }
+
   travel(0, 1, 72);
   assert.equal(player.z, Math.min(...pond.map((b) => b.z - b.halfZ)) - 0.5);
   travel(-1, 0, 40);
@@ -136,6 +143,7 @@ await test("tree species produce finite colored geometry and trunks block moveme
     assert.ok(positions.array.every(Number.isFinite));
     assert.equal(positions.count, geometry.getAttribute("color").count);
   }
+
   for (const tree of trees) {
     const player = { ...createWalker(), x: tree.x, z: tree.z + 1.2 };
     walk(player, { x: 0, z: -1 }, 0.5, 0, [tree]);
@@ -177,6 +185,7 @@ await test("the entire village lane stays open to player and companion in both d
       walk(p, { x, z: 0 }, 1 / 30, 0, obstacles);
       follow(p, 1 / 30);
     }
+
     assert.ok(x * p.x > 43);
     assert.ok(x * follower.x > 40);
   }

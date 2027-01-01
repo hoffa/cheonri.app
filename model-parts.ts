@@ -9,6 +9,7 @@ export function modelParts(look: Appearance) {
   const details: { pose: T.Object3D; color: number }[] = [];
   const large: typeof details = [];
   const smallSphere = new T.SphereGeometry(1, 8, 4);
+
   function oval(
     parent: T.Group,
     color: number,
@@ -26,12 +27,15 @@ export function modelParts(look: Appearance) {
     mesh.position.set(x, y, z);
     mesh.scale.set(rx, ry, rz);
     parent.add(mesh);
+
     return mesh;
   }
+
   const patterned =
     look.jacketPattern !== "plain" || look[`${look.cut}Pattern`] !== "plain";
   const map = patterned ? fabricMap(look) : null;
   const surfaces: T.BufferGeometry[] = [];
+
   // Revolve a colored outline for garments, brims and other rigid details.
   function surface(
     rows: [number, number, number][],
@@ -49,13 +53,16 @@ export function modelParts(look: Appearance) {
         colors.push(c.r, c.g, c.b);
       }
     }
+
     geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
     if (garment && look[`${garment}Pattern`] !== "plain") {
       mapCloth(geometry, garment);
     } else if (map) {
       geometry.getAttribute("uv").array.fill(0);
     }
+
     surfaces.push(geometry);
+
     return geometry;
   }
 
@@ -70,8 +77,10 @@ export function modelParts(look: Appearance) {
   ) {
     if (look[`${part}Pattern`] === "plain") {
       oval(body, dyes[look[part]].color, x, y, z, rx, ry, rz);
+
       return;
     }
+
     const geometry = new T.SphereGeometry(1, 14, 10);
     geometry.setAttribute(
       "color",
@@ -84,12 +93,14 @@ export function modelParts(look: Appearance) {
     geometry.scale(rx, ry, rz).translate(x, y, z);
     surfaces.push(geometry);
   }
+
   function bake() {
     if (surfaces.length) {
       const combined = mergeGeometries(surfaces);
       for (const part of surfaces) {
         part.dispose();
       }
+
       body.add(
         new T.Mesh(
           combined,
@@ -101,9 +112,11 @@ export function modelParts(look: Appearance) {
         ),
       );
     }
+
     // Bake the head tilt and local poses once. Only the feet move independently.
     body.updateMatrixWorld(true);
     const material = new T.MeshLambertMaterial();
+
     function batch(parts: typeof details, geometry: T.SphereGeometry) {
       const instances = new T.InstancedMesh(geometry, material, parts.length);
       parts.forEach(({ pose, color }, i) => {
@@ -113,9 +126,11 @@ export function modelParts(look: Appearance) {
       });
       body.add(instances);
     }
+
     batch(large, new T.SphereGeometry(1, 14, 10));
     batch(details, smallSphere);
   }
+
   function dispose() {
     map?.dispose();
     body.traverse((part) => {

@@ -28,6 +28,7 @@ await test("both sides of the valley lead to the same summit with continuous hei
         assert.ok(Math.abs(heightAt(p.x, p.z) - y) < 0.22);
         assert.ok(distance(p, pet.follower) < 2.5);
       }
+
       assert.ok(distance(p, target === 0 ? { x: 0, z: 0 } : summit) < 0.21);
       assert.equal(heightAt(p.x, p.z), target === 0 ? 0 : 712);
     }
@@ -39,6 +40,7 @@ await test("cross the old west boundary from the fields, leave a path and resume
   for (let i = 0; i < 35; i++) {
     guide.step(p, { x: -1, z: 0 }, 0.1, 0, obstacles);
   }
+
   assert.ok(p.x < trailhead.x);
   assert.ok(paths.every((path) => path.nearest(p).gap > 15));
   assert.equal(restorePosition(JSON.stringify(p), obstacles).z, p.z);
@@ -61,8 +63,10 @@ await test("actual rendered triangles and the walking surface agree across negat
       assert.ok(hit);
       assert.ok(Math.abs(hit.point.y - heightAt(a, z)) < 0.0001);
     }
+
     geometry.dispose();
   }
+
   material.dispose();
 });
 await test("a new branch can turn east, reconnect by coordinate and shorten a journey", () => {
@@ -97,5 +101,6 @@ await test("distant terrain shares the entire near perimeter, reusing the buffer
       assert.ok(Math.abs(buffer.getY(i) - heightAt(x, z)) < 0.0001);
     }
   }
+
   land.mesh.dispose();
 });

@@ -55,7 +55,9 @@ export function bowlLabel(state: Inventory): Line {
   if (!bowl) {
     return { en: "", ko: "" };
   }
+
   const score = String(quality(bowl.profile)) + "/100";
+
   return {
     en: (bowl.glazed ? "Jade bowl" : "Clay bowl") + " · " + score,
     ko: (bowl.glazed ? "비취빛 그릇" : "토기") + " · " + score,

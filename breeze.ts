@@ -15,8 +15,10 @@ export function breeze() {
   const pose = new T.Object3D();
   const tint = new T.Color();
   let season: Season = "spring";
+
   function update(time: number, center = 0, altitude = 0, zCenter = 0) {
     let n = 0;
+
     function mote(
       x: number,
       y: number,
@@ -31,6 +33,7 @@ export function breeze() {
       pose.updateMatrix();
       mesh.setMatrixAt(n++, pose.matrix);
     }
+
     if (season === "winter") {
       const alpine = altitude > 2 || Math.abs(zCenter) > 5;
       const span = alpine ? 32 : 94;
@@ -81,15 +84,18 @@ export function breeze() {
         }
       }
     }
+
     mesh.count = n;
     mesh.instanceMatrix.needsUpdate = true;
   }
+
   const shades = {
     spring: [0xffadb8, 0xffdfce],
     summer: [0xffdb53, 0xffdb53],
     autumn: [0xde5227, 0xff9c2f],
     winter: [0xffffff, 0xffffff],
   } as const;
+
   function change(next: Season, time: number) {
     season = next;
     update(time);
@@ -97,10 +103,13 @@ export function breeze() {
     for (let i = 0; i < mesh.instanceMatrix.count; i++) {
       mesh.setColorAt(i, tint.set(i % 2 ? a : b));
     }
+
     if (mesh.instanceColor) {
       mesh.instanceColor.needsUpdate = true;
     }
   }
+
   change(season, 0);
+
   return { mesh, update, change };
 }

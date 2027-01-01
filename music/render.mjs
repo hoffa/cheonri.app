@@ -71,10 +71,13 @@ const phrases = [
 ];
 const samples = new Float32Array(Math.round(rate * beat * 6 * phrases.length));
 let seed = 407;
+
 function noise() {
   seed = (seed * 16807) % 2147483647;
+
   return seed / 1073741824 - 1;
 }
+
 /**
  * @param {number} start
  * @param {number} note
@@ -103,6 +106,7 @@ function pluck(start, note, touch, bend = 0) {
         Math.sin(phase * h * (1 + 0.000076 * h * h)) *
         Math.exp((-t * (1 + 0.32 * (h - 1))) / life);
     }
+
     const attack = 1 - Math.exp(-t * 390);
     const index = (at + i) % samples.length;
     samples[index] =
@@ -110,6 +114,7 @@ function pluck(start, note, touch, bend = 0) {
       tone * touch * attack * Math.min(1, (4.6 - t) * 6);
   }
 }
+
 phrases.forEach((notes, i) => {
   for (const [when, ...note] of notes) {
     pluck(i * 6 + when, ...note);
@@ -125,6 +130,7 @@ for (let i = 0; i < 52; i++) {
     mix[index] = (mix[index] ?? 0) + level * (samples[j] ?? 0);
   }
 }
+
 const result = spawnSync(
   "ffmpeg",
   [

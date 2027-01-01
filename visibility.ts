@@ -4,6 +4,7 @@ import type { Box3, Group, Mesh, Frustum, MeshLambertMaterial } from "three";
 export function occlusionFade(solid: MeshLambertMaterial) {
   let progress = 0;
   let translucent: MeshLambertMaterial | undefined;
+
   return (blocked: boolean, dt: number) => {
     const duration = blocked ? 0.2 : 0.32;
     progress = Math.max(
@@ -18,8 +19,10 @@ export function occlusionFade(solid: MeshLambertMaterial) {
       translucent.transparent = true;
       translucent.depthWrite = false;
     }
+
     const eased = progress * progress * (3 - 2 * progress);
     translucent.opacity = 1 - 0.895 * eased;
+
     return translucent;
   };
 }
@@ -28,6 +31,7 @@ export function occlusionFade(solid: MeshLambertMaterial) {
 // A flat terrain tile has a very loose bounding sphere, especially from above.
 export function sceneryLayer(group: Group) {
   const bounds = new Map<Mesh, Box3>();
+
   return {
     add(mesh: Mesh) {
       mesh.updateMatrix();
@@ -36,16 +40,20 @@ export function sceneryLayer(group: Group) {
       if (!local) {
         throw new Error("Missing scenery bounds");
       }
+
       const box = local.clone().applyMatrix4(mesh.matrix);
       mesh.frustumCulled = false;
       group.add(mesh);
       bounds.set(mesh, box);
+
       return box;
     },
+
     remove(mesh: Mesh) {
       bounds.delete(mesh);
       mesh.removeFromParent();
     },
+
     cull(frustum: Frustum) {
       for (const [mesh, box] of bounds) {
         mesh.visible = frustum.intersectsBox(box);

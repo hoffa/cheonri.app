@@ -49,6 +49,7 @@ export function understory(
     );
     c.fill();
   }
+
   c.fillStyle = "#29303e47";
   c.fillRect(-0.28, -0.3, 0.75, 0.52);
   for (let i = 0; i < 60; i++) {
@@ -62,6 +63,7 @@ export function understory(
       clump(c, x, z, leaf, flowers, rand);
     }
   }
+
   c.restore();
 }
 
@@ -122,6 +124,7 @@ export function riverDetail(
           if (winter || season === "autumn") {
             c.fillStyle = j % 2 ? "#997540" : "#dab963";
           }
+
           c.fillRect(
             rock + rand() * 0.66 - 0.33,
             z,
@@ -132,6 +135,7 @@ export function riverDetail(
       }
     }
   }
+
   for (let i = 0; i < 200; i++) {
     const x = left + 1 + rand() * (river.span - 2);
     const z = top + rand() * (river.bankLength - 1.4);
@@ -139,6 +143,7 @@ export function riverDetail(
     c.fillRect(x, z, 0.07, 0.2 + rand() * 0.8);
     c.fillRect(x + 0.15, z + 0.14, 0.065, 0.16);
   }
+
   c.fillStyle = "#17383475";
   c.fillRect(
     left,

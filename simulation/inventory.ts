@@ -10,30 +10,42 @@ export function earn(bag: Inventory, amount: number) {
   ) {
     return false;
   }
+
   bag.coins += amount;
+
   return true;
 }
+
 export function spend(bag: Inventory, amount: number) {
   if (!Number.isSafeInteger(amount) || amount < 0 || bag.coins < amount) {
     return false;
   }
+
   bag.coins -= amount;
+
   return true;
 }
+
 export function buy(bag: Inventory, item: Good) {
   if (bag.goods[item] === true || !spend(bag, products[item].price)) {
     return false;
   }
+
   bag.goods[item] = true;
+
   return true;
 }
+
 export function consume(bag: Inventory, item: Good) {
   if (bag.goods[item] !== true) {
     return false;
   }
+
   bag.goods[item] = false;
+
   return true;
 }
+
 export type Bowl = { id: number; profile: Profile; glazed: boolean };
 export type Inventory = {
   goods: Goods;
@@ -46,10 +58,12 @@ export type Inventory = {
 export function emptyInventory(): Inventory {
   return { goods: {}, made: 0, coins: 0, firstDay: 0 };
 }
+
 export const glazeCost = 2;
 export function price(bowl: Bowl) {
   return 1 + Math.floor(quality(bowl.profile) / 20);
 }
+
 function validMark(value: unknown): value is number {
   return (
     typeof value === "number" &&
@@ -57,6 +71,7 @@ function validMark(value: unknown): value is number {
     Math.abs(value) <= collapseLimit
   );
 }
+
 function readBowl(value: unknown): Bowl | undefined {
   if (
     value === null ||
@@ -73,13 +88,16 @@ function readBowl(value: unknown): Bowl | undefined {
   ) {
     return;
   }
+
   const profile: unknown[] = value.profile;
   const [a, b, c] = profile;
   if (validMark(a) && validMark(b) && validMark(c)) {
     return { id: value.id, profile: [a, b, c], glazed: value.glazed };
   }
+
   return undefined;
 }
+
 export function readInventory(value: unknown, today: number): Inventory {
   const result = emptyInventory();
   if (value === null || typeof value !== "object") {
@@ -119,6 +137,7 @@ export function readInventory(value: unknown, today: number): Inventory {
   ) {
     return result;
   }
+
   result.made = value.made;
   result.firstDay = value.firstDay;
   const home = readBowl("displayed" in value ? value.displayed : null);
@@ -129,22 +148,28 @@ export function readInventory(value: unknown, today: number): Inventory {
   if (held && held.id === result.made && held.id !== home?.id) {
     result.carried = held;
   }
+
   return result;
 }
+
 export function craft(state: Inventory, profile: Profile, today: number) {
   if (state.carried || !profile.every(validMark)) {
     return false;
   }
+
   state.firstDay ||= today;
   state.carried = { id: ++state.made, profile, glazed: false };
+
   return true;
 }
+
 export type Transfer = "sell" | "display" | "glaze";
 export function useBowl(state: Inventory, id: number, action: Transfer) {
   const bowl = state.carried;
   if (!bowl || bowl.id !== id) {
     return false;
   }
+
   switch (action) {
     case "glaze":
       if (bowl.glazed || !spend(state, glazeCost)) {
@@ -152,19 +177,24 @@ export function useBowl(state: Inventory, id: number, action: Transfer) {
       }
 
       bowl.glazed = true;
+
       return true;
     case "display":
       if (state.displayed) {
         return false;
       }
+
       state.displayed = bowl;
       break;
     case "sell":
       if (!earn(state, price(bowl))) {
         return false;
       }
+
       break;
   }
+
   delete state.carried;
+
   return true;
 }

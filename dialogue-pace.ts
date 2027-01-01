@@ -21,6 +21,7 @@ export function* lineSteps(line: string) {
     } else if (/[,，、]/u.test(segment)) {
       beats = 3;
     }
+
     yield { end, beats };
   }
 }
@@ -37,10 +38,12 @@ export function typewriter(
     clearTimeout(timer);
     timer = undefined;
   }
+
   function finish() {
     cancel();
     render(line, "");
   }
+
   function advance() {
     const step = steps.next();
     if (
@@ -49,16 +52,20 @@ export function typewriter(
       step.value.end === line.length
     ) {
       finish();
+
       return;
     }
+
     const { end, beats } = step.value;
     render(line.slice(0, end), line.slice(end));
     timer = setTimeout(advance, delays[pace] * beats);
   }
+
   return {
     get playing() {
       return timer !== undefined;
     },
+
     play(text: string, speed: Pace) {
       cancel();
       line = text;
@@ -66,6 +73,7 @@ export function typewriter(
       pace = speed;
       advance();
     },
+
     setPace(speed: Pace) {
       pace = speed;
       if (timer !== undefined) {

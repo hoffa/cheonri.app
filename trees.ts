@@ -13,6 +13,7 @@ export function treeGeometry(species: Species, season: Season = "spring") {
   const pine = species === "pine";
   const [shade, mid, highlight] = scenery[season].plum;
   const bark = pine ? 0x8a5035 : 0x684135;
+
   function branch(start: Point, end: Point, r: number) {
     const a = new T.Vector3(...start);
     const b = new T.Vector3(...end);
@@ -34,6 +35,7 @@ export function treeGeometry(species: Species, season: Season = "spring") {
     );
     model.add(center.x, center.y, center.z, 1, 1, 1, bark, wood);
   }
+
   function foliage([x, y, z]: Point, size: number) {
     const h = (pine ? 0.55 : 1.07) * size;
     model.add(x, y, z, size * 2, h, size * 1.7, pine ? 0x204c3c : shade, crown);
@@ -56,6 +58,7 @@ export function treeGeometry(species: Species, season: Season = "spring") {
       );
     }
   }
+
   const fork: Point = [-0.21, 1.18, 0];
   const bend: Point = [0.35, 2.08, -0.12];
   const top: Point = [0.09, 3.19, 0];
@@ -74,7 +77,9 @@ export function treeGeometry(species: Species, season: Season = "spring") {
     branch(joint, end, 0.076);
     foliage(end, r);
   }
+
   foliage(top, 1.14);
+
   return model.finish();
 }
 
@@ -103,6 +108,7 @@ function distantTree(species: Species, season: Season) {
     season === "winter" || !pine ? colors[2] : 0x46724d,
     crown,
   );
+
   return model.finish();
 }
 
@@ -114,11 +120,13 @@ export function grove(group: T.Group, solid: T.MeshLambertMaterial) {
     new Set(trees.map((t) => t.species)),
     (species) => {
       const geometry = treeGeometry(species);
+
       function slot() {
         const individual = new T.Mesh(geometry, solid);
         individual.matrixAutoUpdate = false;
         individual.visible = false;
         group.add(individual);
+
         return {
           individual,
           fade: occlusionFade(solid),
@@ -126,6 +134,7 @@ export function grove(group: T.Group, solid: T.MeshLambertMaterial) {
           trunkAndCrown: new T.Box3(),
         };
       }
+
       return {
         species,
         geometry,
@@ -137,6 +146,7 @@ export function grove(group: T.Group, solid: T.MeshLambertMaterial) {
       };
     },
   );
+
   function populate(features: Feature[]) {
     for (const entry of entries) {
       const { species, slots, pool, geometry } = entry;
@@ -154,6 +164,7 @@ export function grove(group: T.Group, solid: T.MeshLambertMaterial) {
           });
         }
       }
+
       const positions = new Map(
         points.map((p) => [String(p.x) + "/" + String(p.z), p]),
       );
@@ -165,15 +176,18 @@ export function grove(group: T.Group, solid: T.MeshLambertMaterial) {
           slots.delete(key);
         }
       }
+
       geometry.computeBoundingBox();
       const box = geometry.boundingBox;
       if (!box) {
         throw new Error("Missing tree bounds");
       }
+
       for (const [key, t] of positions) {
         if (slots.has(key)) {
           continue;
         }
+
         const item = pool.pop() ?? entry.slot();
         const mesh = item.individual;
         mesh.geometry = geometry;
@@ -186,6 +200,7 @@ export function grove(group: T.Group, solid: T.MeshLambertMaterial) {
         item.bounds.min.y = t.y + 1.56 * t.scale;
         slots.set(key, item);
       }
+
       if (
         !entry.batch.parent ||
         entry.batch.instanceMatrix.count < slots.size
@@ -210,6 +225,7 @@ export function grove(group: T.Group, solid: T.MeshLambertMaterial) {
       }
     }
   }
+
   function setSeason(season: Season) {
     for (const entry of entries) {
       const geometry = treeGeometry(entry.species, season);
@@ -219,10 +235,12 @@ export function grove(group: T.Group, solid: T.MeshLambertMaterial) {
       for (const item of [...entry.slots.values(), ...entry.pool]) {
         item.individual.geometry = geometry;
       }
+
       entry.geometry.dispose();
       entry.geometry = geometry;
     }
   }
+
   function reveal(ray: T.Ray, frustum: T.Frustum, dt: number) {
     for (const { slots, batch, far } of entries) {
       let distant = 0;
@@ -245,11 +263,13 @@ export function grove(group: T.Group, solid: T.MeshLambertMaterial) {
           }
         }
       }
+
       far.count = distant;
       far.visible = distant > 0;
       if (distant) {
         far.instanceMatrix.needsUpdate = true;
       }
+
       batch.count = count;
       batch.visible = count > 0;
       if (count) {
@@ -257,5 +277,6 @@ export function grove(group: T.Group, solid: T.MeshLambertMaterial) {
       }
     }
   }
+
   return { reveal, setSeason, populate };
 }

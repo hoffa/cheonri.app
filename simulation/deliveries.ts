@@ -13,9 +13,12 @@ export function accept(state: Save, resident: string | undefined, key: Parcel) {
   ) {
     return false;
   }
+
   state.parcel = key;
+
   return true;
 }
+
 export function deliver(
   state: Save,
   resident: string | undefined,
@@ -31,7 +34,9 @@ export function deliver(
   ) {
     return false;
   }
+
   delete state.parcel;
   state.memories[job.completed] = today;
+
   return true;
 }

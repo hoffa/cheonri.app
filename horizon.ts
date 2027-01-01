@@ -46,6 +46,7 @@ export function distantLand() {
       faces.push(a, b, a + stride, b, b + stride, a + stride);
     }
   }
+
   const mesh = new T.BufferGeometry();
   mesh.setAttribute("position", positions);
   mesh.setAttribute("color", colors);
@@ -55,6 +56,7 @@ export function distantLand() {
   const a = new T.Vector3();
   const b = new T.Vector3();
   let key = "";
+
   function update(player: Direction, season: Season) {
     const x = tileSize * Math.round(player.x / tileSize);
     const z = tileSize * Math.round(player.z / tileSize);
@@ -62,6 +64,7 @@ export function distantLand() {
     if (next === key) {
       return;
     }
+
     key = next;
     let n = 0;
     for (const r of rings) {
@@ -88,10 +91,12 @@ export function distantLand() {
           if (Math.abs(u - riverX(v)) < river.halfWidth) {
             shade.setHex(0x4e9096);
           }
+
           colors.setXYZ(n++, shade.r, shade.g, shade.b);
         }
       }
     }
+
     // Shade folds from adjacent samples without more height queries.
     for (let i = 0; i < points - stride; i++) {
       const j = (i + 1) % stride === 0 ? i + 1 - stride : i + 1;
@@ -107,10 +112,13 @@ export function distantLand() {
         colors.getZ(i) * light,
       );
     }
+
     positions.needsUpdate = true;
     colors.needsUpdate = true;
   }
+
   const rock = new T.Color(0x867e79);
+
   return { mesh, update };
 }
 
@@ -137,6 +145,7 @@ export function outlook(scene: T.Scene, group: T.Group, tint: T.Color) {
     );
     colors.push(shade.r, shade.g, shade.b);
   }
+
   sky.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
   const dome = new T.Mesh(
     sky,
@@ -150,6 +159,7 @@ export function outlook(scene: T.Scene, group: T.Group, tint: T.Color) {
   dome.material.color = tint;
   dome.renderOrder = 3;
   scene.add(dome);
+
   return (active: boolean, p: Direction, season: Season) => {
     far.visible = active;
     dome.visible = active;
@@ -157,6 +167,7 @@ export function outlook(scene: T.Scene, group: T.Group, tint: T.Color) {
     if (!active) {
       return;
     }
+
     land.update(p, season);
     haze.color.setHex(0xcededc).multiply(tint);
   };

@@ -8,6 +8,7 @@ await test("diagonal walking covers the same distance across frame rates", () =>
     for (let i = 0; i < frames; i++) {
       walk(p, { x: 1, z: -1 }, 1 / frames);
     }
+
     assert.ok(Math.abs(Math.hypot(p.x, p.z) - 3.5) < 1e-9);
     assert.ok(p.x > 0 && p.z < 0);
   }

@@ -1,5 +1,6 @@
 import { Color, type DirectionalLight, type HemisphereLight } from "three";
 import { minutesPerDay } from "./simulation/story.ts";
+
 function light(
   hour: number,
   direct: number,
@@ -15,6 +16,7 @@ function light(
     tint: new Color(tint),
   };
 }
+
 const night = light(0, 0x566da4, 0x92aaed, 0x765b98, 0x6f82ba);
 const keys = [
   night,
@@ -37,11 +39,13 @@ export function daylight(
   let last = -1;
   let snow = false;
   let warm = false;
+
   return (minutes: number, winter: boolean, dining = false) => {
     const now = Math.floor(minutes % minutesPerDay);
     if (last === now && snow === winter && warm === dining) {
       return;
     }
+
     last = now;
     snow = winter;
     warm = dining;
@@ -52,8 +56,10 @@ export function daylight(
         b = key;
         break;
       }
+
       a = key;
     }
+
     const t =
       b.minute > a.minute ? (now - a.minute) / (b.minute - a.minute) : 0;
     sun.color.lerpColors(a.direct, b.direct, t);
@@ -65,6 +71,7 @@ export function daylight(
       sky.color.set(0xffdbac);
       sky.groundColor.set(0xc27954);
     }
+
     path.copy(ground);
     shadow.set(winter ? 0x495578 : 0x413047).multiply(ground);
   };

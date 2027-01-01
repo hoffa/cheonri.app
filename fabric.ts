@@ -19,6 +19,7 @@ const blossom = [
 export function textile(dye: Dye, pattern: Pattern) {
   const base = dyes[dye].color;
   const tile = new Uint8ClampedArray(16 * 16 * 4);
+
   function stitch(x: number, y: number, rgb: number) {
     const i = 4 * (16 * y + x);
     tile[i] = (rgb >> 16) & 255;
@@ -26,6 +27,7 @@ export function textile(dye: Dye, pattern: Pattern) {
     tile[i + 2] = rgb & 255;
     tile[i + 3] = 255;
   }
+
   const light = dye === "ivory" || dye === "cloud" || dye === "hemp";
   const gold = light ? 0x9c4e22 : 0xffcd5b;
   for (let y = 0; y < 16; y++) {
@@ -47,8 +49,10 @@ export function textile(dye: Dye, pattern: Pattern) {
           if (dx + dy >= 15) {
             thread = gold;
           }
+
           break;
         }
+
         case "brocade":
           if (dx + dy === 8 || dx + dy === 7 || Math.max(dx, dy) === 3) {
             thread = gold;
@@ -56,6 +60,7 @@ export function textile(dye: Dye, pattern: Pattern) {
           if (dx + dy <= 1 || dx + dy >= 15) {
             thread = 0xf17557;
           }
+
           break;
         case "bands":
           thread =
@@ -71,8 +76,10 @@ export function textile(dye: Dye, pattern: Pattern) {
             ][Math.floor(y / 2)] ?? base;
           break;
       }
+
       stitch(x, y, thread);
     }
   }
+
   return tile;
 }

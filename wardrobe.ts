@@ -41,6 +41,7 @@ function element(selector: string) {
   if (!found) {
     throw new Error("Missing wardrobe element " + selector);
   }
+
   return found;
 }
 
@@ -57,12 +58,15 @@ export function wardrobe(
   let mode: PreviewMode = "outfit";
   const stage = element("#portrait");
   const updates: (() => void)[] = [];
+
   function refresh() {
     for (const update of updates) {
       update();
     }
+
     editor.preview(draft, angle, mode);
   }
+
   function option<K extends keyof Appearance>(key: K, id: Appearance[K]) {
     const button = document.createElement("button");
     button.onclick = () => {
@@ -75,24 +79,30 @@ export function wardrobe(
         ) {
           draft = { ...draft, hat: "none" };
         }
+
         angle = back ? Math.PI * 0.85 : 0;
       }
       if (key === "hat") {
         angle = 0;
       }
+
       refresh();
     };
+
     updates.push(() => {
       button.setAttribute("aria-pressed", String(draft[key] === id));
     });
     element("#" + key).append(button);
+
     return button;
   }
+
   function swatch(button: HTMLButtonElement, tint: number) {
     const chip = document.createElement("i");
     chip.style.background = color(tint);
     button.append(chip);
   }
+
   for (const part of ["jacket", "skirt", "pants"] as const) {
     const patternKey = `${part}Pattern` as const;
     for (const id of appearanceOptions[part]) {
@@ -103,6 +113,7 @@ export function wardrobe(
         button.setAttribute("aria-label", t.parts[part] + " · " + t.dyes[id]);
       });
     }
+
     for (const id of patterns) {
       const button = option(patternKey, id);
       const icon = document.createElement("canvas");
@@ -128,6 +139,7 @@ export function wardrobe(
       });
     }
   }
+
   updates.push(() => {
     element("#skirt-panel").hidden = draft.cut !== "skirt";
     element("#pants-panel").hidden = draft.cut !== "pants";
@@ -135,6 +147,7 @@ export function wardrobe(
     element("#bottom-name").textContent =
       language.messages.dyes[draft[draft.cut]];
   });
+
   function choices<
     K extends
       | "pet"
@@ -159,6 +172,7 @@ export function wardrobe(
       if (typeof tint === "number") {
         swatch(button, tint);
       }
+
       const name = document.createElement("span");
       button.append(name);
       language.bind((t) => {
@@ -166,6 +180,7 @@ export function wardrobe(
       });
     }
   }
+
   choices("pet", pets, (t) => t.pet);
   choices("eyes", eyes, (t) => t.eyes);
   choices("brows", brows, (t) => t.brows);
@@ -204,6 +219,7 @@ export function wardrobe(
       button.setAttribute("aria-description", item.description);
     });
   }
+
   for (const id of designs) {
     const button = option("norigae", id);
     const icon = document.createElement("canvas");
@@ -221,6 +237,7 @@ export function wardrobe(
         ctx.fill();
       }
     }
+
     const name = document.createElement("span");
     button.append(icon, name);
     language.bind((t) => {
@@ -231,6 +248,7 @@ export function wardrobe(
       );
     });
   }
+
   updates.push(() => {
     element("#designs").hidden = draft.ornament !== "norigae";
   });
@@ -256,12 +274,14 @@ export function wardrobe(
         );
       });
     }
+
     updates.push(() => {
       panel.hidden = draft.ornament !== item;
       const t = language.messages;
       heading.textContent = t.ui.accent + " · " + label(t, draft[key]);
     });
   }
+
   const pages = dialog.querySelectorAll<HTMLButtonElement>("[aria-controls]");
   for (const tab of pages) {
     tab.onclick = () => {
@@ -272,10 +292,12 @@ export function wardrobe(
       } else if (panel === "companions") {
         mode = "pet";
       }
+
       stage.classList.toggle("close-up", mode !== "outfit");
       if (mode !== "outfit") {
         angle = 0;
       }
+
       editor.preview(draft, angle, mode);
       for (const button of pages) {
         button.setAttribute("aria-pressed", String(tab === button));
@@ -284,12 +306,14 @@ export function wardrobe(
       }
     };
   }
+
   for (const turn of stage.querySelectorAll("button")) {
     turn.onclick = () => {
       angle += (Number(turn.value) * Math.PI) / 4;
       editor.preview(draft, angle, mode);
     };
   }
+
   element("#edit").onclick = () => {
     draft = saved;
     angle = 0;
@@ -299,14 +323,17 @@ export function wardrobe(
     dialog.showModal();
     refresh();
   };
+
   element("#apply").onclick = () => {
     saved = draft;
     editor.save(saved);
     dialog.close();
   };
+
   element("#cancel").onclick = () => {
     dialog.close();
   };
+
   dialog.onclose = () => {
     document.body.prepend(canvas);
     canvas.setAttribute("aria-label", language.messages.ui.walk);

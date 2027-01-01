@@ -13,6 +13,7 @@ test("take the west trail, stop, resume and descend from the summit", async ({
       await control.click();
     }
   };
+
   const road = page.locator("#road");
   const clock = page.locator("#village-time");
   await press("#summit");

@@ -64,7 +64,7 @@ Use `CHROMIUM_PATH=/usr/bin/chromium npm run check` to test with a system Chromi
 - TypeScript checks all handwritten TypeScript and JavaScript, including tests, configuration, and the offline audio renderer. A second pass checks the browser entry point without Node globals. Keep direct browser storage, rendering and Node imports outside `simulation/` and `content/`. Node tests cover movement, timing, collision and geometry budgets.
 - Playwright runs the production build in Chromium with desktop and emulated touch input. It checks the rendered WebGL pixels, movement and camera response, console errors and HTTP errors. Failure traces and screenshots are retained for seven days. Inspect a downloaded trace with `npx playwright show-trace path/to/trace.zip`.
 
-Run `npm run fix` to apply available lint fixes and format the project. Use `catalogKeys` only with game-owned definitions whose keys are known. Validate external input against those definitions. Use braces for every branch and loop, one declaration per statement and simple conditionals without nested ternaries.
+Run `npm run fix` to apply ESLint fixes before Prettier. It adds blank lines between functions and methods, after multiline blocks and before returns that follow other statements. Consecutive guards can stay together. CI checks the same rules. Use `catalogKeys` only with game-owned definitions whose keys are known. Validate external input against those definitions. Use braces for every branch and loop, one declaration per statement and simple conditionals without nested ternaries.
 
 ### Visual and performance review
 

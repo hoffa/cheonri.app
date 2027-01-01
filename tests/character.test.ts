@@ -76,6 +76,7 @@ for (const cut of ["skirt", "pants"] as const) {
                 if (!isMesh(part)) {
                   return;
                 }
+
                 draws++;
                 const count =
                   part.geometry.index?.count ??
@@ -96,6 +97,7 @@ for (const cut of ["skirt", "pants"] as const) {
               for (const foot of feet) {
                 assert.equal(foot.parent, body);
               }
+
               dispose();
             }
           }
@@ -116,6 +118,7 @@ await test("the plum repeat wraps around the skirt while other surfaces stay sol
     if (!isMesh(part) || part instanceof InstancedMesh) {
       return;
     }
+
     const uv = part.geometry.getAttribute("uv");
     for (let i = 0; i < uv.count; i++) {
       if (uv.getY(i) > 0.5) {

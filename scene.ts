@@ -86,22 +86,27 @@ export function walkingScene(
   petCamera.position.y -= 0.71;
   petCamera.zoom = 2.32;
   petCamera.updateProjectionMatrix();
+
   function choosePet(id: Appearance["pet"]) {
     if (id !== pet.id) {
       pet.dispose();
       pet = petModel(id);
     }
   }
+
   let wearing = look;
+
   function dress(next: Appearance) {
     if (wearing === next) {
       return;
     }
+
     wearing = next;
     model.body.removeFromParent();
     model.dispose();
     model = walker(next);
   }
+
   function preview(next: Appearance, angle: number, mode: PreviewMode) {
     const size = portraitSize.height;
     if (canvas.width !== size || canvas.height !== size) {
@@ -113,8 +118,10 @@ export function walkingScene(
       studio.add(pet.mesh);
       pet.pose(angle);
       renderer.render(studio, petCamera);
+
       return;
     }
+
     yard.group.add(pet.mesh);
     dress(next);
     model.body.position.y = 0;
@@ -126,6 +133,7 @@ export function walkingScene(
     studio.add(model.body);
     renderer.render(studio, mode === "face" ? closeCamera : portrait);
   }
+
   function restore(next: Appearance) {
     choosePet(next.pet);
     yard.group.add(pet.mesh);
@@ -138,11 +146,14 @@ export function walkingScene(
     if (model.body.parent === studio || pet.mesh.parent === studio) {
       return;
     }
+
     const { width, height } = worldSize(innerWidth / innerHeight);
     renderer.setSize(width, height, false);
   }
+
   window.addEventListener("resize", resize);
   resize();
+
   function draw(
     player: ReturnType<typeof createWalker>,
     moving: boolean,
@@ -176,6 +187,7 @@ export function walkingScene(
     if (yard.village.visible) {
       drawResidents(time, dt);
     }
+
     animateWalker(
       model,
       player,
@@ -184,6 +196,7 @@ export function walkingScene(
       life.dining ? "supper" : undefined,
     );
     renderer.render(scene, camera);
+
     // Reuse this frame's culling data instead of scanning on skipped frames.
     return (
       !life.talking &&
@@ -191,14 +204,18 @@ export function walkingScene(
       life.actors.some((actor) => yard.visibleMotion(actor.pose, actor.moving))
     );
   }
+
   let current: Season = "spring";
+
   function setSeason(next: Season) {
     if (next === current) {
       return;
     }
+
     current = next;
     yard.setSeason(next);
   }
+
   return {
     advance(request: Orbit, dt: number) {
       let focus: "walk" | "meal" | "talk" = "walk";
@@ -207,8 +224,10 @@ export function walkingScene(
       } else if (life.talking) {
         focus = "talk";
       }
+
       return orbit.advance(request, dt, innerWidth / innerHeight, focus);
     },
+
     setLantern(on: boolean) {
       carrying = on;
     },

@@ -13,10 +13,12 @@ test("feed, trade, return at dusk and share the market treats with both parents"
       await button.click();
     }
   };
+
   const jump = async (name: string) => {
     await page.locator("summary").click();
     await hit(name);
   };
+
   await page.goto("/?playground");
   await jump("Market day");
   await hit("Feed pet");
@@ -30,6 +32,7 @@ test("feed, trade, return at dusk and share the market treats with both parents"
     await hit(command);
     await hit("Keep talking");
   }
+
   await hit("Help pack up until dusk");
   await hit("See you later");
   await expect(page.locator("#journey")).toContainText("2 coins");

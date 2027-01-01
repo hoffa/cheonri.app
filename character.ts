@@ -71,6 +71,7 @@ export function walker(look: Appearance = initialLook) {
       oval(head, sash, side * 0.4, 0.2, -0.08, 0.166, 0.05, 0.15);
     }
   }
+
   for (const s of [-1, 1]) {
     if (look.hair === "sangtu") {
       oval(
@@ -87,9 +88,11 @@ export function walker(look: Appearance = initialLook) {
       oval(head, hair, s * 0.232, 0.278, 0.258, 0.313, 0.161, 0.18).rotation.z =
         -s * 0.38;
     }
+
     oval(head, hair, s * 0.443, 0.049, 0.11, 0.075, 0.207, 0.16);
     oval(head, skin, s * 0.466, -0.104, 0.093, 0.083, 0.092, 0.09);
   }
+
   addFace(look, head, oval);
   hairOrnament(look, head, oval);
   if (look.cut === "skirt") {
@@ -112,8 +115,10 @@ export function walker(look: Appearance = initialLook) {
       cloth("pants", side * 0.18, 0.59, 0, 0.21, 0.42, 0.234);
       oval(body, bottom.color, side * 0.17, 0.235, 0, 0.144, 0.092, 0.155);
     }
+
     cloth("jacket", 0, 0.92, 0, 0.4, 0.208, 0.316);
   }
+
   oval(body, sash, 0.12, 0.884, 0.365, 0.039, 0.181, 0.023).rotation.z = 0.25;
   oval(body, sash, 0.046, 0.926, 0.352, 0.038, 0.125, 0.023).rotation.x = -0.17;
   cloth("jacket", 0, 1.119, 0, 0.38, 0.284, 0.305);
@@ -143,6 +148,7 @@ export function walker(look: Appearance = initialLook) {
         .rotateZ(s * 0.39)
         .translate(s * 0.42, 1.078, 0);
     }
+
     oval(body, skin, s * 0.532, 0.816, 0.046, 0.072, 0.082, 0.081);
     oval(
       body,
@@ -168,11 +174,13 @@ export function walker(look: Appearance = initialLook) {
     foot.scale.set(0.132, 0.105, 0.19);
     foot.position.set(s * 0.16, 0.103, 0.065);
     body.add(foot);
+
     return foot;
   });
   const ornament = addOrnament(look, { body, oval, surface });
   bake();
   body.remove(head, ornament);
+
   return { body, feet, dispose };
 }
 
@@ -204,6 +212,7 @@ function addOrnament(
       0.017,
     );
   }
+
   switch (look.ornament) {
     case "norigae":
       for (const { tone, x, y, z, rx, ry, angle } of pendant(look.norigae)) {
@@ -218,6 +227,7 @@ function addOrnament(
           Math.min(rx, ry, 26) / 1000,
         ).rotation.z = angle;
       }
+
       break;
     case "pouch":
       oval(
@@ -260,9 +270,11 @@ function addOrnament(
       blade.applyMatrix4(ornament.matrix);
       break;
     }
+
     case "none":
       break;
   }
+
   return ornament;
 }
 
@@ -296,8 +308,10 @@ function addFace(
             0.019,
           ).rotation.z = -side * 0.54;
         }
+
         break;
     }
+
     if (look.brows === "straight") {
       oval(head, 0x563335, x, 0.083, 0.443, 0.082, 0.019, 0.019).rotation.y =
         s * 0.37;
@@ -315,6 +329,7 @@ function addFace(
         ).rotation.z = -side * 0.31;
       }
     }
+
     const cheek = cheeks[look.cheeks];
     if (cheek !== null) {
       const dot = look.cheeks === "yeonji";
@@ -330,6 +345,7 @@ function addFace(
       ).rotation.y = s * 0.68;
     }
   }
+
   const tint = lips[look.lips];
   if (tint === null) {
     oval(head, 0x8d4743, 0, -0.174, 0.461, 0.054, 0.023, 0.014);

@@ -9,8 +9,10 @@ export const houses = {
 };
 export type Style = keyof typeof houses;
 export type Bounds = { x: number; z: number; halfX: number; halfZ: number };
+
 function house(style: Style, x: number, z: number, turns: 0 | 1 | 2 | 3) {
   const { width, depth } = houses[style];
+
   return {
     style,
     x,
@@ -20,6 +22,7 @@ function house(style: Style, x: number, z: number, turns: 0 | 1 | 2 | 3) {
     halfZ: (turns % 2 ? width : depth) / 2,
   };
 }
+
 export const sites = [
   house("giwa", 0, -7.55, 0),
   house("choga", -14.8, -5.6, 0),
@@ -73,6 +76,7 @@ export const pond: Bounds[] = banks.map(([west, east], i) => ({
 }));
 
 export type Species = "pine" | "plum";
+
 function tree(
   species: Species,
   x: number,
@@ -81,8 +85,10 @@ function tree(
   yaw: number,
 ) {
   const radius = 0.19 * scale;
+
   return { species, x, z, scale, yaw, halfX: radius, halfZ: radius };
 }
+
 export const trees = [
   tree("pine", -6.1, -5.9, 1.17, 0.2),
   tree("pine", -9.1, -7.45, 0.94, 2.3),
@@ -144,10 +150,13 @@ const footprints = {
   wall: [3.2, 0.41],
 } as const;
 export type Fixture = keyof typeof footprints;
+
 function fixture(kind: Fixture, x: number, z: number) {
   const [width, depth] = footprints[kind];
+
   return { kind, x, z, halfX: width / 2, halfZ: depth / 2 };
 }
+
 export const kiln = fixture("kiln", 10.25, -2.45);
 export const stand = fixture("stand", -1.6, -4.65);
 export const furnishings = [

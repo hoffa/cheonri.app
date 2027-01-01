@@ -1,113 +1,101 @@
+import { distantLand, radius } from "../horizon.ts";
+import { distance, network, polyline } from "../paths.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Group, Mesh, MeshLambertMaterial, type Object3D } from "three";
-import {
-  onTrail,
-  regionAt,
-  profile,
-  trailhead,
-  summit,
-  patchLength,
-  legs,
-} from "../mountain.ts";
-import { ridge } from "../ridge.ts";
+import { Vector3, Mesh, Raycaster, MeshBasicMaterial } from "three";
+import { spacing, heightAt, tileSize, riverX } from "../terrain.ts";
+import { groundMesh } from "../ground-mesh.ts";
+import { summit, places, trailhead, southPath } from "../content/landscape.ts";
+import { passable } from "../landscape.ts";
+import { paths } from "../trails.ts";
 import { createWalker } from "../walk.ts";
 import { roadWalk, restorePosition } from "../travel.ts";
 import { companionTrail } from "../companion.ts";
-import { elevation } from "../crossings.ts";
 import { obstacles } from "../layout.ts";
 
-await test("walk from the courtyard to the summit and back with a pet", () => {
-  for (const hz of [10, 60]) {
-    const p = createWalker();
+await test("both sides of the valley lead to the same summit with continuous heights", () => {
+  for (const start of [trailhead, places[1], southPath[2]]) {
+    assert.ok(start);
+    const p = { ...createWalker(), ...start };
     const pet = companionTrail(p);
     const guide = roadWalk();
-    for (const destination of [summit, 0]) {
-      guide.start(destination);
-      for (let i = 0; i < hz * 820 && guide.active; i++) {
-        const y = elevation(p);
-        guide.step(p, { x: 0, z: 0 }, 1 / hz, 0.8, obstacles);
-        pet.follow(p, 1 / hz);
-        assert.ok(Math.abs(elevation(p) - y) <= 0.17);
-        assert.ok(Math.abs(elevation(p) - elevation(pet.follower)) < 1);
-        if (p.x < trailhead) {
-          assert.ok(onTrail(p));
-        }
+    for (const target of [summit, 0] as const) {
+      guide.start(target === 0 ? { x: 0, z: 0 } : target);
+      for (let i = 0; i < 10000 && guide.active; i++) {
+        const y = heightAt(p.x, p.z);
+        guide.step(p, { x: 0, z: 0 }, 0.1, 1, obstacles);
+        pet.follow(p, 0.1);
+        assert.ok(Math.abs(heightAt(p.x, p.z) - y) < 0.22);
+        assert.ok(distance(p, pet.follower) < 2.5);
       }
-      assert.ok(Math.abs(p.x - destination) < 0.2);
-      assert.equal(elevation(p), destination === summit ? 712 : 0);
+      assert.ok(distance(p, target === 0 ? { x: 0, z: 0 } : summit) < 0.21);
+      assert.equal(heightAt(p.x, p.z), target === 0 ? 0 : 712);
     }
   }
 });
-
-await test("manual walking stays on the ridge and reloads only valid positions", () => {
-  const p = createWalker();
-  p.x = trailhead;
-  const manual = roadWalk();
-  for (let i = 0; i < 10000; i++) {
-    manual.step(p, { x: -1, z: 1 }, 0.1, 0, obstacles);
-    assert.ok(onTrail(p));
+await test("cross the old west boundary from the fields, leave a path and resume there", () => {
+  const p = { ...createWalker(), x: -44, z: 23 };
+  const guide = roadWalk();
+  for (let i = 0; i < 35; i++) {
+    guide.step(p, { x: -1, z: 0 }, 0.1, 0, obstacles);
   }
-  assert.equal(p.x, summit);
-  assert.deepEqual(restorePosition(JSON.stringify(p), obstacles), {
-    ...p,
-    distance: 0,
-  });
-  assert.deepEqual(
-    restorePosition(JSON.stringify({ ...p, z: 7 }), obstacles),
-    createWalker(),
-  );
-  for (const leg of legs) {
-    assert.equal(leg.end % patchLength, 0);
-    assert.equal(profile(leg.end).y, leg.height);
+  assert.ok(p.x < trailhead.x);
+  assert.ok(paths.every((path) => path.nearest(p).gap > 15));
+  assert.equal(restorePosition(JSON.stringify(p), obstacles).z, p.z);
+  assert.notEqual(heightAt(-765, 200), heightAt(-765, -440));
+  assert.ok(!passable(riverX(144), 144));
+  for (const place of places) {
+    assert.ok(passable(place.x, place.z), place.en);
   }
 });
-
-await test("a bounded window disposes every evicted terrain buffer, including season swaps", () => {
-  const group = new Group();
-  const material = new MeshLambertMaterial();
-  const place = ridge(group, material);
-  let released = 0;
-  function isMesh(object: Object3D): object is Mesh {
-    return object instanceof Mesh;
-  }
-  const seen = new WeakSet<Mesh>();
-  let built = 0;
-  for (const season of ["spring", "winter"] as const) {
-    for (let x = 0; x >= summit - patchLength; x -= patchLength) {
-      place(x, season);
-      if (x <= trailhead && x >= summit) {
-        assert.ok(group.children.length > 0);
-      }
-      assert.ok(group.children.length <= 7);
-      for (const mesh of group.children) {
-        assert.ok(isMesh(mesh));
-        if (!seen.has(mesh)) {
-          seen.add(mesh);
-          built++;
-          mesh.geometry.addEventListener("dispose", () => {
-            released++;
-          });
-        }
-      }
-      assert.equal(built - released, group.children.length);
+await test("actual rendered triangles and the walking surface agree across negative tile edges", () => {
+  const material = new MeshBasicMaterial();
+  for (const x of [-1040, -1008, 48]) {
+    const geometry = groundMesh(x, -624);
+    const mesh = new Mesh(geometry, material);
+    for (const u of [0, 0.22, 0.88, 0.99999, 1]) {
+      const a = x + tileSize * u;
+      const z = -612.39;
+      const ray = new Raycaster(new Vector3(a, 900, z), new Vector3(0, -1, 0));
+      const hit = ray.intersectObject(mesh)[0];
+      assert.ok(hit);
+      assert.ok(Math.abs(hit.point.y - heightAt(a, z)) < 0.0001);
     }
-    place(summit, "winter");
+    geometry.dispose();
   }
-  place(0, "spring");
-  assert.equal(built, released);
-  assert.ok(built >= (2 * (trailhead - summit)) / patchLength);
   material.dispose();
 });
-
-await test("every named region can be reached directly and reproduced from its profile", () => {
-  let previous = 0;
-  for (const leg of legs) {
-    const middle = (leg.end + previous) / 2;
-    assert.equal(regionAt(middle), leg.region);
-    assert.equal(profile(middle).z, leg.bend);
-    assert.ok(leg.end > previous);
-    previous = leg.end;
+await test("a new branch can turn east, reconnect by coordinate and shorten a journey", () => {
+  const a = { x: 3, z: 2 };
+  const b = { x: 3, z: 12 };
+  const c = { x: 13, z: 12 };
+  const graph = network([
+    polyline([a, { x: -12, z: 7 }, b, c]),
+    polyline([{ ...a }, { ...b }]),
+  ]);
+  const route = graph.towards({ x: 9, z: 12 })(graph.nearest(a));
+  assert.equal(route.remaining, 16);
+  assert.deepEqual(route.waypoints().slice(-2), [b, { x: 9, z: 12 }]);
+});
+await test("distant terrain shares the entire near perimeter, reusing the buffer after travel", () => {
+  const land = distantLand();
+  const buffer = land.mesh.getAttribute("position");
+  const r = tileSize * (radius + 0.5);
+  for (const p of [summit, trailhead, { x: 614, z: -720 }]) {
+    land.update(p, "winter");
+    assert.equal(land.mesh.getAttribute("position"), buffer);
+    for (let i = 0; i < (8 * r) / spacing; i++) {
+      const x = buffer.getX(i);
+      const z = buffer.getZ(i);
+      assert.equal(
+        Math.max(
+          Math.abs(x - Math.round(p.x / tileSize) * tileSize),
+          Math.abs(z - Math.round(p.z / tileSize) * tileSize),
+        ),
+        r,
+      );
+      assert.ok(Math.abs(buffer.getY(i) - heightAt(x, z)) < 0.0001);
+    }
   }
-  assert.equal(trailhead - summit, 2224);
+  land.mesh.dispose();
 });

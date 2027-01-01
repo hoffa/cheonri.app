@@ -23,7 +23,7 @@ await test("walk all the way to school and back, with independent pet elevation 
     for (const x of [130, 0]) {
       let peak = 0;
       let petPeak = 0;
-      guide.start(x);
+      guide.start({ x, z: 0 });
       for (let i = 0; i < 45 * hz && guide.active; i++) {
         const before = elevation(player);
         guide.step(player, idle, 1 / hz, 1.58, obstacles);
@@ -43,7 +43,7 @@ await test("walk all the way to school and back, with independent pet elevation 
 await test("water and railings block shortcuts, manual input interrupts and invalid positions reset", () => {
   const p = { ...createWalker(), x: 86 };
   const guide = roadWalk();
-  guide.start(130);
+  guide.start({ x: 130, z: 0 });
   guide.step(p, { x: 0, z: 1 }, 1, 0, obstacles);
   assert.equal(guide.active, false);
   assert.ok(p.z > 1 && p.z < 2);

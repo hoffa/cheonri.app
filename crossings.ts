@@ -1,10 +1,11 @@
-import { profile, trailhead } from "./mountain.ts";
+import { river, trailhead } from "./content/landscape.ts";
+import { heightAt } from "./terrain.ts";
 import type { Bounds } from "./layout.ts";
 import type { Direction } from "./walk.ts";
 
 // Painted lane, navigation and texture coverage share these limits.
 export const road = {
-  west: trailhead,
+  west: trailhead.x,
   east: 132,
   z: 0,
   width: 3.1,
@@ -35,14 +36,14 @@ export type Crossing = Direction & {
   bankLength: number;
 };
 export const pineBridge: Crossing = {
-  x: 86,
+  x: river.x,
   z: road.z,
-  span: 12,
+  span: river.halfWidth * 2,
   width: 4.4,
   steps: 8,
   tread: 0.5,
   rise: 0.18,
-  bankLength: 32,
+  bankLength: river.bankLength,
 };
 export const crossings = [pineBridge];
 
@@ -70,14 +71,11 @@ export function barriers(c: Crossing): Bounds[] {
 }
 // Follow the slope through tread centres to avoid snapping the camera up each step.
 export function elevation(point: Direction) {
-  if (point.x < trailhead) {
-    return profile(trailhead - point.x).y;
-  }
   for (const c of crossings) {
     const run = halfRun(c) - Math.abs(point.x - c.x);
     if (run > 0 && Math.abs(point.z - c.z) <= c.width / 2) {
       return Math.min(c.steps, run / c.tread) * c.rise;
     }
   }
-  return 0;
+  return heightAt(point.x, point.z);
 }

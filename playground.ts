@@ -1,4 +1,4 @@
-import { legs, profile, trailhead, summit } from "./mountain.ts";
+import { places } from "./content/landscape.ts";
 import { pineBridge, halfRun } from "./crossings.ts";
 import { day, minutesPerDay, startTime } from "./simulation/story";
 import type { Life } from "./simulation/life";
@@ -110,18 +110,10 @@ export function storyPlayground(
       visitActor(mother.pose);
     }
   });
-  for (const [label, x] of [
-    ["Trailhead", trailhead],
-    ...legs.flatMap(({ region, end }, i) =>
-      i > 0 && legs[i - 1]?.region !== region
-        ? [[region.name.en, trailhead - end + region.run / 2] as const]
-        : [],
-    ),
-    ["Summit", summit],
-  ] as const) {
-    jump(label, () => {
+  for (const place of places) {
+    jump(place.en, () => {
       life.end();
-      visitActor({ x, z: profile(trailhead - x).z }, 0);
+      visitActor(place, 0);
     });
   }
   jump("Bridge steps", () => {

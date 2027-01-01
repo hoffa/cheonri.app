@@ -1,3 +1,4 @@
+import { summit } from "./content/landscape.ts";
 import { roadControl } from "./road-ui";
 import { roadWalk, restorePosition } from "./travel";
 import { seats } from "./content/dialogue";
@@ -66,6 +67,25 @@ const input = controls(
     document.activeElement instanceof HTMLSelectElement,
 );
 const scene = walkingScene(canvas, look, life);
+const view = document.querySelector<HTMLButtonElement>("#view");
+if (view) {
+  let prior = 0;
+  view.onclick = () => {
+    const on = view.ariaPressed !== "true";
+    if (on) {
+      prior = input.read().yaw;
+      const point =
+        Math.hypot(player.x - summit.x, player.z - summit.z) > 50
+          ? summit
+          : { x: 0, z: 0 };
+      input.face(Math.atan2(player.x - point.x, player.z - point.z));
+    } else {
+      input.face(prior);
+    }
+    scene.setOutlook(on);
+    view.ariaPressed = String(on);
+  };
+}
 const lantern = document.querySelector<HTMLButtonElement>("#lantern");
 if (lantern) {
   const setLamp = (on: boolean) => {

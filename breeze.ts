@@ -32,7 +32,7 @@ export function breeze() {
       mesh.setMatrixAt(n++, pose.matrix);
     }
     if (season === "winter") {
-      const alpine = altitude > 2;
+      const alpine = altitude > 2 || Math.abs(zCenter) > 5;
       const span = alpine ? 32 : 94;
       for (let i = 0; i < flakes; i++) {
         const phase = time * 0.73 + i * 0.387;

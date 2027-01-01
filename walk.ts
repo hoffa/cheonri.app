@@ -1,3 +1,5 @@
+import { constrainTerrain } from "./landscape.ts";
+import { terrainSpeed } from "./terrain.ts";
 import type { Bounds } from "./layout";
 export type Direction = { x: number; z: number };
 
@@ -14,7 +16,6 @@ export function walk(
   seconds: number,
   yaw = 0,
   obstacles: readonly Bounds[] = [],
-  constrain?: (point: Direction, startX: number, startZ: number) => void,
 ) {
   // Rotate screen axes into the same ground plane used by the camera.
   const c = Math.cos(yaw);
@@ -25,7 +26,8 @@ export function walk(
   if (!length) {
     return false;
   }
-  const scale = (walkingSpeed * seconds) / Math.max(1, length);
+  const scale =
+    (walkingSpeed * seconds * terrainSpeed(player)) / Math.max(1, length);
   const startX = player.x;
   const startZ = player.z;
   // Resolve axes separately so diagonal movement slides along a wall.
@@ -62,7 +64,7 @@ export function walk(
       player.z = Math.max(player.z, b.z + edge);
     }
   }
-  constrain?.(player, startX, startZ);
+  constrainTerrain(player, startX, startZ);
   const traveled = Math.hypot(player.x - startX, player.z - startZ);
   player.distance += traveled;
   player.facing = Math.atan2(x, z);

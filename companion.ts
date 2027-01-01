@@ -1,4 +1,4 @@
-import { onTrail, profile, trailhead } from "./mountain.ts";
+import { passable } from "./landscape.ts";
 import type { Direction } from "./walk";
 
 // Measure the gap along the path so corners stay walkable.
@@ -13,13 +13,13 @@ export function companionTrail(origin: Direction = { x: 0, z: 0 }) {
     facing: 0.41,
     distance: 0,
   };
-  if (onTrail(origin)) {
-    follower.x = origin.x + followDistance;
-    follower.z = profile(trailhead - follower.x).z;
+  if (!passable(follower.x, follower.z)) {
+    follower.x = origin.x;
+    follower.z = origin.z;
   }
   let last = { x: origin.x, z: origin.z };
   const path: Direction[] = [last];
-  let pending = followDistance;
+  let pending = Math.hypot(origin.x - follower.x, origin.z - follower.z);
   function follow(player: Direction, dt: number) {
     const step = Math.hypot(player.x - last.x, player.z - last.z);
     if (step >= 0.085) {

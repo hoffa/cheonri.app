@@ -1,5 +1,6 @@
-import { constrainTrail, onTrail, profile, trailhead } from "./mountain.ts";
-import { road } from "./crossings.ts";
+import { passable } from "./landscape.ts";
+import { routes } from "./trails.ts";
+import { distance } from "./paths.ts";
 import { createWalker, walkerRadius, walk, type Direction } from "./walk.ts";
 import type { Bounds } from "./layout.ts";
 
@@ -30,7 +31,7 @@ export function restorePosition(
       !Number.isFinite(facing) ||
       Math.abs(x) > 100000 ||
       Math.abs(z) > 100000 ||
-      (x < trailhead && !onTrail({ x, z }))
+      !passable(x, z)
     ) {
       return player;
     }
@@ -49,22 +50,27 @@ export function restorePosition(
   }
 }
 
-// A guided walk uses the same physics as manual input. Waypoints are on the
-// road centreline, never inside a building or at an NPC's moving position.
+// Guidance follows the closest trail in either direction. Ordinary input
+// always goes through the same walker, including away from either trail.
 export function roadWalk() {
-  let target: number | undefined;
+  let target: Direction | undefined;
+  let stops: Direction[] | undefined;
+  let index = 0;
   function stop() {
     target = undefined;
+    stops = undefined;
   }
   return {
-    get destination() {
-      return target;
-    },
     get active() {
       return target !== undefined;
     },
-    start(x: number) {
-      target = x;
+    get destination() {
+      return target;
+    },
+    start(goal: Direction) {
+      target = goal;
+      stops = undefined;
+      index = 0;
     },
     stop,
     step(
@@ -78,21 +84,24 @@ export function roadWalk() {
         stop();
       }
       if (target === undefined) {
-        return walk(player, input, dt, yaw, obstacles, constrainTrail);
+        return walk(player, input, dt, yaw, obstacles);
       }
-      const dx = target - player.x;
-      const dz =
-        (player.x < trailhead ? profile(trailhead - player.x).z : road.z) -
-        player.z;
-      if (Math.abs(dx) < 0.2 && Math.abs(dz) < 0.2) {
+      stops ??= routes.towards(target)(routes.nearest(player)).waypoints();
+      let next = stops[index];
+      while (next && distance(player, next) < 0.2) {
+        next = stops[++index];
+      }
+      if (!next) {
         stop();
         return false;
       }
-      const direction = {
-        x: Math.max(-1, Math.min(1, dx * 2)),
-        z: dz * 2,
-      };
-      const moved = walk(player, direction, dt, 0, obstacles, constrainTrail);
+      const moved = walk(
+        player,
+        { x: (next.x - player.x) * 2, z: (next.z - player.z) * 2 },
+        dt,
+        0,
+        obstacles,
+      );
       if (!moved && dt > 0) {
         stop();
       }

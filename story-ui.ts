@@ -1,4 +1,5 @@
-import { regionAt, onTrail, summit, trailhead, profile } from "./mountain.ts";
+import { villageClearance, heightAt } from "./terrain.ts";
+import { placeName, nearestPath } from "./trails.ts";
 import { dialogueUI } from "./dialogue-ui";
 import type { storage } from "./storage";
 import type { roadControl } from "./road-ui";
@@ -194,16 +195,32 @@ export function storyUI(
       arrow = "→↘↓↙←↖↑↗".charAt((Math.round((angle * 4) / Math.PI) + 8) % 8);
     }
     const minutes = Math.floor(life.minutes);
-    const height = onTrail(player)
-      ? Math.floor(profile(trailhead - player.x).y)
+    const outside = villageClearance(player.x, player.z) > 0;
+    const height = outside
+      ? Math.floor(heightAt(player.x, player.z))
       : undefined;
-    const peak = player.x - summit <= 0.25;
-    const region =
-      height === undefined ? undefined : regionAt(trailhead - player.x);
+    const place = outside ? placeName(player) : undefined;
+    const path = outside ? nearestPath(player) : undefined;
+    const bearing =
+      path && path.gap >= 3
+        ? "→↘↓↙←↖↑↗".charAt(
+            (Math.round(
+              ((Math.atan2(path.point.z - player.z, path.point.x - player.x) +
+                yaw) *
+                4) /
+                Math.PI,
+            ) +
+              8) %
+              8,
+          ) +
+          (lang === "en" ? " Path " : " 길 ") +
+          String(Math.ceil(path.gap)) +
+          " m"
+        : "";
     const id = [
-      region?.name.en,
+      bearing,
+      place?.en,
       height,
-      peak,
       minutes,
       lang,
       actor?.person.id,
@@ -229,10 +246,14 @@ export function storyUI(
     const today = String(day(minutes));
     clock.textContent =
       (lang === "en" ? "Day " + today : today + "일째") + " · " + hh + ":" + mm;
-    if (height !== undefined && region) {
-      const place = peak ? { en: "Summit", ko: "정상" } : region.name;
+    if (height !== undefined && place) {
       clock.textContent +=
-        "  ·  " + place[lang] + "  ↑" + String(height) + " m";
+        "  ·  " +
+        place[lang] +
+        "  ↑" +
+        String(height) +
+        " m" +
+        (bearing ? " · " + bearing : "");
     } else if (target) {
       clock.textContent +=
         "  ·  " +

@@ -1,5 +1,4 @@
-import { trailhead } from "./mountain.ts";
-import { panorama } from "./panorama.ts";
+import { outlook } from "./horizon.ts";
 import { elevation } from "./crossings.ts";
 import { meals } from "./meals";
 import { lanterns, lamplight } from "./lanterns";
@@ -7,7 +6,7 @@ import { daylight } from "./daylight";
 import { displayBowl } from "./bowl";
 import { animateWalker, residents } from "./residents";
 import type { Life } from "./simulation/life";
-import { scenery, type Season } from "./seasons";
+import type { Season } from "./seasons";
 import { petModel } from "./pet";
 import type { companionTrail } from "./companion";
 import { courtyard } from "./courtyard";
@@ -15,70 +14,6 @@ import type { PreviewMode, Appearance } from "./appearance";
 import { walker } from "./character";
 import * as T from "three";
 import type { createWalker } from "./walk";
-
-// A repeating patch of grass gives a sense of speed without a map or obstacles.
-function field(season: Season) {
-  const palette = scenery[season];
-  const tile = document.createElement("canvas");
-  tile.height = 256;
-  tile.width = 256;
-  const ctx = tile.getContext("2d");
-  if (!ctx) {
-    throw new Error("Canvas 2D is unavailable");
-  }
-  let seed = 147;
-  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  ctx.fillStyle = palette.grass;
-  ctx.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 2600; i++) {
-    const x = Math.floor(random() * 256);
-    const y = Math.floor(random() * 256);
-    ctx.fillStyle = palette.flecks[i % 4] ?? palette.grass;
-    ctx.fillRect(x, y, i < 250 ? 9 : 2, i < 250 ? 5 : 1);
-    if (season !== "winter" && i % 32 === 0) {
-      ctx.fillStyle = "#789652";
-      ctx.fillRect(x, y, 4, 1);
-      ctx.fillRect(x + 1, y - 2, 1, 2);
-      ctx.fillRect(x + 3, y - 1, 1, 1);
-      ctx.fillStyle = i % 128 ? "#c3d67c" : "#fff2bf";
-      ctx.fillRect(x + 1, y - 3, 2, 2);
-    }
-  }
-  // Small stationary flower patches make turns legible in the open field.
-  if (season === "spring" || season === "summer") {
-    for (const [cx, cy, color] of [
-      [66, 59, "#fff6d7"],
-      [202, 117, "#ffb097"],
-      [114, 197, "#ffdb66"],
-    ] as const) {
-      for (let i = 0; i < 15; i++) {
-        const x = cx + Math.round(random() * 19);
-        const y = cy + Math.round(random() * 13);
-        ctx.fillStyle = "#65874a";
-        ctx.fillRect(x - 1, y, 4, 3);
-        ctx.fillStyle = color;
-        ctx.fillRect(x, y - 1, 3, 2);
-        ctx.fillRect(x + 1, y - 2, 1, 4);
-      }
-    }
-  }
-  const grass = new T.CanvasTexture(tile);
-  grass.colorSpace = T.SRGBColorSpace;
-  grass.minFilter = T.NearestFilter;
-  grass.magFilter = T.NearestFilter;
-  grass.wrapT = T.RepeatWrapping;
-  grass.wrapS = T.RepeatWrapping;
-  grass.repeat.set(6, 6);
-  return grass;
-}
-function groundPlane() {
-  const plane = new T.Mesh(
-    new T.PlaneGeometry(96, 96),
-    new T.MeshBasicMaterial({ map: field("spring") }),
-  );
-  plane.rotation.x = -Math.PI / 2;
-  return plane;
-}
 
 export const resolutions = ["classic", "fine", "native"] as const;
 type Resolution = (typeof resolutions)[number];
@@ -92,18 +27,19 @@ export function walkingScene(
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
   let carrying = false;
-  const lights = lanterns(scene, camera);
+  const lights = lanterns(scene);
   let lastYaw: number | undefined;
   const sun = new T.DirectionalLight(0xffebca, 2.15);
   sun.position.set(-5, 8, 3);
-  const ground = groundPlane();
-  const view = panorama(camera, ground.material.color);
-  scene.add(camera);
   const yard = courtyard();
+  const vista = outlook(scene, yard.group, yard.groundTint);
+  let low = false;
   let pet = petModel(look.pet);
   yard.group.add(pet.mesh);
   scene.add(yard.group);
   let model = walker(look);
+  const shadowNormal = new T.Vector3();
+  const up = new T.Vector3(0, 0, 1);
   const shadow = new T.Mesh(
     new T.CircleGeometry(0.54, 20),
     new T.MeshBasicMaterial({
@@ -119,13 +55,13 @@ export function walkingScene(
   const illuminate = daylight(
     sun,
     sky,
-    ground.material.color,
+    yard.groundTint,
     yard.pathTint,
     shadow.material.color,
   );
   const showMeals = meals(yard.group, life);
   const showBowl = displayBowl(yard.group);
-  scene.add(sun, sky, ground, model.body, shadow);
+  scene.add(sun, sky, model.body, shadow);
 
   const drawResidents = residents(yard.group, life, shadow);
   // The fitting room borrows the game canvas while the simulation is paused.
@@ -251,26 +187,30 @@ export function walkingScene(
       camera.lookAt(0, 1.6, 0);
       lastYaw = yaw;
     }
-    // Scroll the ground under the camera so a long walk never reaches an edge.
-    const altitude = elevation(player);
-    view(player.x < trailhead ? altitude : 0, yaw, current === "winter");
-    shadow.rotation.y =
-      altitude === 0
-        ? 0
-        : Math.atan(
-            (elevation({ x: player.x + 0.2, z: player.z }) -
-              elevation({ x: player.x - 0.2, z: player.z })) /
-              0.4,
-          );
-    ground.position.set(-player.x % 16, -altitude, -player.z % 16);
-    yard.place(player, camera, dt);
+    const normal = shadowNormal
+      .set(
+        elevation({ x: player.x - 0.5, z: player.z }) -
+          elevation({ x: player.x + 0.5, z: player.z }),
+        1,
+        elevation({ x: player.x, z: player.z - 0.5 }) -
+          elevation({ x: player.x, z: player.z + 0.5 }),
+      )
+      .normalize();
+    shadow.quaternion.setFromUnitVectors(up, normal);
+    shadow.position.y =
+      0.018 -
+      (normal.x * shadow.position.x + normal.z * shadow.position.z) / normal.y;
+    const active =
+      vista(low && !life.talking && !life.dining, player, yaw, current) ??
+      camera;
+    yard.place(player, active, dt);
     pet.place(follower, time, life.eating > 0 && !life.dining);
     showMeals(follower);
     showBowl(life.inventory.displayed);
     illuminate(life.minutes, current === "winter", life.dining);
     const strength = lamplight(life.minutes);
     yard.lightWindows(strength);
-    lights(player, strength, carrying, life.dining);
+    lights(player, strength, carrying, life.dining, active);
     drawResidents(time, dt);
     animateWalker(
       model,
@@ -279,7 +219,7 @@ export function walkingScene(
       time,
       life.dining ? "supper" : undefined,
     );
-    renderer.render(scene, camera);
+    renderer.render(scene, active);
     // Reuse this frame's culling data instead of scanning on skipped frames.
     if (framing !== target || camera.zoom !== zoom) {
       return true;
@@ -295,13 +235,12 @@ export function walkingScene(
       return;
     }
     current = next;
-    const old = ground.material.map;
-    ground.material.map = field(next);
-    old?.dispose();
-
     yard.setSeason(next);
   }
   return {
+    setOutlook(on: boolean) {
+      low = on;
+    },
     setLantern(on: boolean) {
       carrying = on;
     },

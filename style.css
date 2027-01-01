@@ -680,6 +680,7 @@ html[lang="ko"] h2 {
   right: 62px;
 }
 
+#view,
 #lantern,
 #music {
   position: fixed;
@@ -695,6 +696,11 @@ html[lang="ko"] h2 {
   bottom: max(64px, calc(env(safe-area-inset-bottom) + 64px));
 }
 
+#view {
+  bottom: max(116px, calc(env(safe-area-inset-bottom) + 116px));
+}
+
+#view[aria-pressed="true"],
 #lantern[aria-pressed="true"] {
   background: #ffc758;
   color: #843427;

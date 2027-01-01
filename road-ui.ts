@@ -1,5 +1,7 @@
-import { onTrail, summit } from "./mountain.ts";
-import { onRoad } from "./crossings.ts";
+import { summit } from "./content/landscape.ts";
+import { routes } from "./trails.ts";
+import { distance } from "./paths.ts";
+import { road, onRoad } from "./crossings.ts";
 import type { Life } from "./simulation/life";
 import type { Language } from "./locales";
 import type { Direction } from "./walk";
@@ -22,7 +24,9 @@ export function roadControl(
   climb.onclick = () => {
     guide.start(summit);
   };
-  let target = 0;
+  let target = { x: 0, z: road.z };
+  let toLane = routes.towards(target);
+  const ascent = routes.towards(summit);
   control.onclick = () => {
     if (guide.active) {
       guide.stop();
@@ -32,20 +36,25 @@ export function roadControl(
   };
   return (lang: Language, goal: Life["actors"][number] | undefined) => {
     const next = goal?.visit.place.x ?? 0;
-    if (next !== target && guide.active && guide.destination !== summit) {
-      if (goal) {
-        guide.start(next);
-      } else {
-        guide.stop();
+    if (next !== target.x) {
+      target = { x: next, z: road.z };
+      toLane = routes.towards(target);
+      if (guide.active && guide.destination !== summit) {
+        if (goal) {
+          guide.start(target);
+        } else {
+          guide.stop();
+        }
       }
     }
-    target = next;
-    const distance = Math.abs((guide.destination ?? target) - player.x);
-    const trail = onTrail(player);
-    const toTop = player.x - summit;
+    const hit = routes.nearest(player);
+    const trail = !onRoad(player) && hit.gap < 3;
+    const toTop = ascent(hit).remaining;
+    const toRoad = toLane(hit).remaining;
+    const remaining = guide.destination === summit ? toTop : toRoad;
     const showClimb =
       !guide.active &&
-      toTop > 0.25 &&
+      distance(player, summit) > 1 &&
       (trail || (onRoad(player) && player.x <= 5));
     if (climb.hidden === showClimb) {
       climb.hidden = !showClimb;
@@ -62,8 +71,8 @@ export function roadControl(
     }
     const available =
       (onRoad(player) || trail) &&
-      distance > 2.5 &&
-      (goal !== undefined || distance > 6);
+      remaining > 2.5 &&
+      (goal !== undefined || remaining > 6);
     const hidden = !guide.active && !available;
     if (hidden !== control.hidden) {
       control.hidden = hidden;
@@ -77,7 +86,7 @@ export function roadControl(
     if (guide.active) {
       text = lang === "en" ? "Stop walking" : "걷기 중지";
     }
-    text += " · " + String(Math.ceil(distance)) + " m";
+    text += " · " + String(Math.ceil(remaining)) + " m";
     if (control.textContent !== text) {
       control.textContent = text;
     }

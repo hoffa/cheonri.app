@@ -13,6 +13,7 @@ export const en = {
     cream: "Cream Sapsali",
     black: "Black Sapsali",
     tabby: "Ginger tabby",
+    chihuahua: "Long-haired Chihuahua",
   },
   norigae: {
     jade: "Jade",

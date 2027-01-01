@@ -7,7 +7,8 @@ import { coat } from "./pet-coat.ts";
 export function petModel(id: Appearance["pet"]) {
   const cat = id === "tabby";
   const mesh = new T.Group();
-  mesh.scale.setScalar(cat ? 0.74 : 0.8);
+  const scale = { cream: 0.8, black: 0.8, tabby: 0.74, chihuahua: 0.64 }[id];
+  mesh.scale.setScalar(scale);
   const rig = new T.Group();
   mesh.add(rig);
   const parts = coat(id);

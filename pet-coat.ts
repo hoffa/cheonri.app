@@ -1,19 +1,47 @@
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Appearance } from "./appearance.ts";
+import { chihuahua } from "./chihuahua.ts";
 import { loft } from "./loft.ts";
 import { paint, portraitSurface } from "./paint.ts";
 
 export function coat(id: Appearance["pet"]) {
+  const pixels = new Uint8Array(96 * 97 * 4).fill(255);
+  const portrait = pixels.subarray(96 * 4);
+  const face = portraitSurface(96, 97, 1);
+  const { pieces, paw, tail } =
+    id === "chihuahua"
+      ? chihuahua(face, portrait)
+      : villageCoat(id, face, portrait);
+  for (const part of [...pieces, paw, tail]) {
+    part.getAttribute("uv").array.fill(0);
+  }
+
+  pieces.push(face);
+  const torso = mergeGeometries(pieces);
+  for (const part of pieces) {
+    part.dispose();
+  }
+
+  const map = new T.DataTexture(pixels, 96, 97);
+  map.colorSpace = T.SRGBColorSpace;
+  map.needsUpdate = true;
+
+  return { torso, tail, paw, map };
+}
+
+function villageCoat(
+  id: Exclude<Appearance["pet"], "chihuahua">,
+  face: T.BufferGeometry,
+  portrait: Uint8Array,
+) {
   const cat = id === "tabby";
   const dark = id === "black";
   const base = { tabby: 0xed9349, black: 0x383442, cream: 0xffe4b0 }[id];
   const tip = { tabby: 0xac502b, black: 0x211e2d, cream: 0xd39358 }[id];
   const light = dark ? 0x777080 : 0xfff6dc;
   const ink = 0x241d2b;
-  const pixels = new Uint8Array(96 * 97 * 4).fill(255);
-  const dab = paint(pixels.subarray(96 * 4), 96, base);
-  const face = portraitSurface(96, 97, 1);
+  const dab = paint(portrait, 96, base);
   const pieces: T.BufferGeometry[] = [];
   const width = cat ? 0.205 : 0.255;
   const body = loft([
@@ -211,19 +239,6 @@ export function coat(id: Appearance["pet"]) {
         ],
         10,
       );
-  for (const part of [...pieces, paw, tail]) {
-    part.getAttribute("uv").array.fill(0);
-  }
 
-  pieces.push(face);
-  const torso = mergeGeometries(pieces);
-  for (const part of pieces) {
-    part.dispose();
-  }
-
-  const map = new T.DataTexture(pixels, 96, 97);
-  map.colorSpace = T.SRGBColorSpace;
-  map.needsUpdate = true;
-
-  return { torso, tail, paw, map };
+  return { pieces, paw, tail };
 }

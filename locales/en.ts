@@ -74,7 +74,14 @@ export const en = {
   },
   eyes: { round: "Round", almond: "Almond", soft: "Soft", happy: "Smiling" },
   brows: { natural: "Natural", straight: "Straight", arched: "Arched" },
-  cheeks: { bare: "Bare", peach: "Peach", rose: "Rose", yeonji: "Yeonji" },
+  cheeks: {
+    bare: "Bare",
+    peach: "Peach",
+    rose: "Rose",
+    yeonji: "Yeonji",
+    freckles: "Freckles",
+    beauty: "Beauty mark",
+  },
   lips: { bare: "Bare", coral: "Coral", crimson: "Red", plum: "Plum" },
   parts: { jacket: "Jacket", skirt: "Skirt", pants: "Pants" },
   dyes: {

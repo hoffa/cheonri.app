@@ -44,6 +44,8 @@ export const cheeks = {
   peach: 0xfe7f7c,
   rose: 0xe95163,
   yeonji: 0xb8202f,
+  freckles: 0x96523c,
+  beauty: 0x553131,
 };
 export const lips = {
   bare: null,

@@ -1,3 +1,4 @@
+import { appearanceMap, faceStart, height } from "../appearance-map.ts";
 import { renderBudgets } from "./render-budgets.ts";
 import { Mesh, InstancedMesh, type Object3D } from "three";
 import test from "node:test";
@@ -121,7 +122,7 @@ await test("the plum repeat wraps around the skirt while other surfaces stay sol
 
     const uv = part.geometry.getAttribute("uv");
     for (let i = 0; i < uv.count; i++) {
-      if (uv.getY(i) > 0.5) {
+      if (uv.getY(i) * height > 33 && uv.getY(i) * height < faceStart) {
         skirtColumns.add(uv.getX(i));
       }
     }
@@ -156,4 +157,38 @@ await test("every registered wardrobe choice can be restored independently", () 
       });
     }
   }
+});
+
+await test("cheek designs change only the portrait pixels, keeping the same silhouette", () => {
+  const signatures = new Set<string>();
+  const base = appearanceMap(initialLook);
+  const offset = faceStart * base.image.width * 4;
+  let count: number | undefined;
+  for (const cheeks of appearanceOptions.cheeks) {
+    const look = { ...initialLook, cheeks };
+    const map = appearanceMap(look);
+    const data = new Uint8Array(map.image.data.buffer);
+    assert.deepEqual(
+      data.subarray(0, offset),
+      new Uint8Array(base.image.data.buffer, 0, offset),
+    );
+    signatures.add(Buffer.from(data.subarray(offset)).toString("base64"));
+    const model = walker(look);
+    let triangles = 0;
+    model.body.traverse((part) => {
+      if (isMesh(part)) {
+        triangles +=
+          ((part.geometry.index?.count ?? 0) *
+            (part instanceof InstancedMesh ? part.count : 1)) /
+          3;
+      }
+    });
+    count ??= triangles;
+    assert.equal(triangles, count);
+    model.dispose();
+    map.dispose();
+  }
+
+  base.dispose();
+  assert.equal(signatures.size, appearanceOptions.cheeks.length);
 });

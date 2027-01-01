@@ -1,3 +1,5 @@
+import { paintFace } from "./face.ts";
+import { portraitSurface } from "./paint.ts";
 import * as T from "three";
 import { textile } from "./fabric.ts";
 import type { Appearance } from "./appearance.ts";
@@ -5,8 +7,14 @@ import type { Appearance } from "./appearance.ts";
 // Two strips and a white texel for unpatterned surfaces share one draw.
 const columns = 8;
 const width = 16 * columns;
-const height = 65;
-export function fabricMap(look: Appearance) {
+export const faceStart = 65;
+export const height = faceStart + 112;
+
+export function faceSurface() {
+  return portraitSurface(width, height, faceStart);
+}
+
+export function appearanceMap(look: Appearance) {
   const pixels = new Uint8Array(width * height * 4).fill(255);
 
   function strip(part: "jacket" | "pants" | "skirt", offset: number) {
@@ -29,6 +37,7 @@ export function fabricMap(look: Appearance) {
 
   strip("jacket", 1);
   strip(look.cut, 33);
+  paintFace(look, pixels.subarray(faceStart * width * 4), width);
   const map = new T.DataTexture(pixels, width, height);
   map.colorSpace = T.SRGBColorSpace;
   map.needsUpdate = true;

@@ -69,7 +69,14 @@ export const ko: Messages = {
     happy: "웃는 눈",
   },
   brows: { natural: "자연스럽게", straight: "일자", arched: "초승달" },
-  cheeks: { bare: "없음", peach: "복숭아", rose: "장미", yeonji: "연지" },
+  cheeks: {
+    bare: "없음",
+    peach: "복숭아",
+    rose: "장미",
+    yeonji: "연지",
+    freckles: "주근깨",
+    beauty: "점",
+  },
   lips: { bare: "없음", coral: "산호색", crimson: "다홍색", plum: "자두색" },
   parts: { jacket: "저고리", skirt: "치마", pants: "바지" },
   dyes: {

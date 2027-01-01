@@ -30,6 +30,7 @@ Work down the checklist in order. Each box can take more than one PR. When a cha
 ### 3. Companions
 
 - [x] Both Sapsali coats have tapered paws, a projecting muzzle, ear and cheek tufts and a raised tail folding over the back. The ginger tabby has a narrower stance, pointed ears, longer stride and an upright tail. All three use the same painted surface tool as people and an elliptical cross-section mesh builder.
+- [x] The smaller long-haired Chihuahua has a cream bib, tan socks, feathered ears and a layered plume. It shares the walking rig and painted face surface.
 - [x] Previewed each companion from all sides. The rig follows the local slope and keeps the shadow below the feet. Individual feet still approximate contact on abrupt steps.
 
 ### 4. Hanbok and the human silhouette

@@ -362,7 +362,11 @@ test("preview companions, save a tabby and soft eyes, and cancel a swap", async 
   await choose("Black Sapsali");
   const black = await preview.screenshot();
   expect(black).not.toEqual(cream);
+  await choose("Long-haired Chihuahua");
+  const dog = await preview.screenshot();
+  expect(dog).not.toEqual(black);
   await choose("Ginger tabby");
+  expect(await preview.screenshot()).not.toEqual(dog);
   expect(await preview.screenshot()).not.toEqual(black);
   await choose("Save look");
   await page.reload();

@@ -35,7 +35,7 @@ export const palettes: Record<Accessory, readonly Accent[]> = {
   pouch: ["indigo", "berry", "jade", "peach", "iris", "gold", "pine", "ink"],
   jangdo: ["ink", "pine", "berry", "ivory", "indigo", "gold"],
 };
-export const pets = ["cream", "black", "tabby"] as const;
+export const pets = ["cream", "black", "tabby", "chihuahua"] as const;
 export type PreviewMode = "outfit" | "face" | "pet";
 export const eyes = ["round", "almond", "soft", "happy"] as const;
 export const brows = ["natural", "straight", "arched"] as const;

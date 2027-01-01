@@ -22,10 +22,10 @@ Follow the arrow or use the walk button near the lane. A tap starts an ordinary 
 
 ## West mountain trail
 
-Choose **△ Summit** near home or walk west past the market. The trail climbs 112 metres over 400 metres westward, with a few flatter stretches between climbs. The distance on the button measures progress along the east–west axis. Following the bends takes a little over two minutes from home. Steer to stop guidance, or tap **Stop walking**. Use the road button to return home or continue toward your current errand. The playground includes **Trailhead**, **High ridge** and **Summit**.
+Choose **△ Summit** near home or walk west past the market. The trail climbs 306 metres over 896 metres westward, with a few flatter stretches between climbs. The distance on the button measures progress along the east–west axis. Following the bends takes about five minutes from home. Steer to stop guidance, or tap **Stop walking**. Use the road button to return home or continue toward your current errand. The playground includes **Trailhead**, **Pine pass**, **High ridge** and **Summit**.
 
 - Edit the legs in `mountain.ts`. For example, `{ end: 96, height: 27, bend: -8 }` reaches 27 metres above the village 96 metres west of the trailhead. The path bows eight metres north halfway through that leg. Use increasing multiples of 16 for endpoints and finish with a flat section for the summit. The shared profile drives walking limits, guided travel, the companion, the camera and the terrain.
-- `ridge.ts` builds deterministic meshes from those samples, seeded by section number. Up to seven 16-metre sections are resident at once. Leaving the area or changing season disposes their geometry. The village stays loaded. `panorama.ts` creates a single 1024 × 288 backdrop on first ascent and reuses it as the camera turns.
+- `ridge.ts` builds deterministic meshes from those samples, seeded by section number. Up to seven 16-metre sections are resident at once. Leaving the area or changing season disposes their geometry. The village stays loaded. `panorama.ts` creates a single 1024 × 288 backdrop on first ascent and reuses it as the camera turns. Winter replaces it with snowy peaks and adds deep banks, packed steps and falling snow at the player’s altitude.
 - `tests/mountain.test.ts` checks the round trip, steering, saves and disposal. The route is a continuous westward ridge with protected edges. Branching trails and switchbacks crossing the same east–west coordinate would need a different route representation.
 
 ## Extending the courtyard

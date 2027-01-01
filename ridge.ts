@@ -1,3 +1,4 @@
+import { granite } from "./granite.ts";
 import * as T from "three";
 import { Model } from "./model.ts";
 import { scenery, type Season } from "./seasons.ts";
@@ -20,9 +21,13 @@ export function ridgeGeometry(index: number, season: Season) {
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const palette = scenery[season];
   const grass = new T.Color(palette.grass).getHex();
-  const path = new T.Color(palette.path).getHex();
+  const path =
+    season === "winter" ? 0xb8cedd : new T.Color(palette.path).getHex();
   const snow = season === "winter";
   const leaf = snow ? grass : 0x95b457;
+  function gravel(k: number) {
+    return k % 2 ? 0xbaa27f : 0xf2d39e;
+  }
   function triangle(a: Point, b: Point, c: Point, color: number) {
     m.vertices.push(...a, ...b, ...c);
     const tint = new T.Color(color);
@@ -36,7 +41,11 @@ export function ridgeGeometry(index: number, season: Season) {
     const y = level - drop * drop * 0.42;
     const x = trailhead - d;
     const crag = Math.sin(d * 0.65) + 0.55 * Math.cos(d * 1.37);
-    const exposure = Math.max(0, Math.min(1, (d - 60) / 80, (380 - d) / 45));
+    const exposure = Math.max(
+      0,
+      Math.min(1, (d - 60) / 80, (last - 20 - d) / 45),
+    );
+    const bank = snow ? 0.5 : 0;
     const width = 1.55 + 0.1 * Math.sin(d * 3.4);
     const lip = 3.4 + 0.32 * crag + Math.max(0, 1 - Math.abs(d - last) / 9);
     const back = Math.min(1, Math.max(0, (d - last + 16) / 10));
@@ -44,10 +53,10 @@ export function ridgeGeometry(index: number, season: Season) {
       [x, y - 14, z - 11],
       [x, y + exposure * 1.7 - back * 3, z - 6.7 + crag],
       [x, y + exposure * 0.6 - back * 0.55, z - 4.2],
-      [x, y, z - 2.4],
+      [x, y + bank, z - 2.4],
       [x, y, z - width],
       [x, y, z + width],
-      [x, y, z + lip],
+      [x, y + bank, z + lip],
       [x, y - 1.8, z + lip + 0.55],
       [x, y - 16, z + lip + 4],
     ];
@@ -58,16 +67,16 @@ export function ridgeGeometry(index: number, season: Season) {
   for (let d = start; d < end; d++) {
     const a = row(d);
     const b = row(d + 1);
-    const granite = random() < 0.5 ? 0x767071 : 0x686268;
+    const cliff = random() < 0.5 ? 0x767071 : 0x686268;
     const colors = [
-      granite,
+      cliff,
       grass,
       snow ? grass : 0x728653,
       grass,
       path,
       grass,
-      0x93887a,
-      granite,
+      snow ? 0xc5d3df : 0x93887a,
+      cliff,
     ];
     for (const [j, tint] of colors.entries()) {
       const p = a[j];
@@ -87,6 +96,15 @@ export function ridgeGeometry(index: number, season: Season) {
     const side = random() < 0.5 ? -1 : 1;
     const peak = d > last - 14;
     const exposed = d > 115;
+    const high = d > 300;
+    if (d > 68 && d < last - 22 && d % 11 === 3) {
+      const scale = 7 + 3 * Math.sin(d * 0.14) + 2 * Math.sin(d * 0.42);
+      granite(m, x, y - 13, z - 16, scale, snow);
+    }
+    const narrows = exposed && !peak && Math.sin(d * 0.047) > 0.32;
+    if (narrows && d % 4 === 2) {
+      granite(m, x, y - 0.65, z - 6.5, 3.12 + Math.cos(d * 0.43), snow);
+    }
     const rock = exposed ? 0x898687 : 0x858365;
     // Broken flagstones and scattered gravel along the walking line.
     for (let k = 0; k < 6; k++) {
@@ -98,11 +116,37 @@ export function ridgeGeometry(index: number, season: Season) {
         0.08,
         0.055,
         random() * 0.26 + 0.07,
-        k % 2 ? 0xbaa27f : 0xf2d39e,
+        snow ? 0xe4f4ff : gravel(k),
         stone,
       );
     }
-    if (d % 3 === 0 || peak) {
+    if (high && !peak && Math.sin(d * 0.063) > 0.15) {
+      for (const t of [0.25, 0.75]) {
+        const step = profile(d + t);
+        m.add(
+          x + 0.5 - t,
+          step.y - 0.142,
+          step.z,
+          0.51,
+          0.33,
+          2.46 + 0.12 * Math.cos(d),
+          snow ? 0xd5e6f6 : 0x9e9182,
+        );
+        if (snow) {
+          m.add(
+            x + 0.5 - t,
+            step.y + 0.024,
+            step.z,
+            0.5,
+            0.062,
+            2.58 + 0.13 * Math.cos(d),
+            0xf4fbff,
+          );
+        }
+      }
+    } else if (snow) {
+      m.add(x, y + 0.018, z + side * 0.2, 0.27, 0.067, 0.15, 0x93aac1, stone);
+    } else if (d % 3 === 0 || peak) {
       m.add(
         x,
         y + 0.018,
@@ -123,14 +167,17 @@ export function ridgeGeometry(index: number, season: Season) {
       if (snow) {
         m.add(
           x,
-          y + h * 0.55,
+          y + h * 0.51,
           at,
-          width * 1.5,
-          h * 0.58,
-          width * 1.22,
+          width * 2.15,
+          h * 0.96 + 0.34,
+          width * 1.73,
           0xf2f6fb,
           stone,
         );
+      }
+      if (snow) {
+        m.add(x, y + 0.22, z + sign * 2.16, 1.82, 0.69, 1.31, 0xf4faff, stone);
       }
       if (random() < 0.66) {
         const shrub = z + sign * (1.85 + random() * 0.47);
@@ -170,9 +217,9 @@ export function ridgeGeometry(index: number, season: Season) {
           x + dx,
           top + 0.31,
           at,
-          2.41,
-          0.84,
-          2.2,
+          snow ? 3.1 : 2.41,
+          snow ? 1.2 : 0.84,
+          snow ? 2.76 : 2.2,
           snow ? grass : 0x4e8052,
           stone,
         );
@@ -181,6 +228,18 @@ export function ridgeGeometry(index: number, season: Season) {
     if (d % 48 === 12 || d === last + 2) {
       const top = d > last;
       const at = top ? z : z + 2.37;
+      if (snow) {
+        m.add(
+          x,
+          y + (top ? 1.98 : 1.12),
+          at,
+          0.74,
+          0.32,
+          0.68,
+          0xf6fbff,
+          stone,
+        );
+      }
       for (let i = 0; i < (top ? 9 : 5); i++) {
         const w = (top ? 2 : 1.05) - i * 0.19;
         m.add(

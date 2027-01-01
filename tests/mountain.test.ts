@@ -24,18 +24,18 @@ await test("walk from the courtyard to the summit and back with a pet", () => {
     const guide = roadWalk();
     for (const destination of [summit, 0]) {
       guide.start(destination);
-      for (let i = 0; i < hz * 150 && guide.active; i++) {
+      for (let i = 0; i < hz * 330 && guide.active; i++) {
         const y = elevation(p);
         guide.step(p, { x: 0, z: 0 }, 1 / hz, 0.8, obstacles);
         pet.follow(p, 1 / hz);
-        assert.ok(Math.abs(elevation(p) - y) <= 0.14);
+        assert.ok(Math.abs(elevation(p) - y) <= 0.17);
         assert.ok(Math.abs(elevation(p) - elevation(pet.follower)) < 1);
         if (p.x < trailhead) {
           assert.ok(onTrail(p));
         }
       }
       assert.ok(Math.abs(p.x - destination) < 0.2);
-      assert.equal(elevation(p), destination === summit ? 112 : 0);
+      assert.equal(elevation(p), destination === summit ? 306 : 0);
     }
   }
 });
@@ -43,7 +43,7 @@ await test("walk from the courtyard to the summit and back with a pet", () => {
 await test("manual walking stays on the ridge and reloads only valid positions", () => {
   const p = createWalker();
   p.x = trailhead;
-  for (let i = 0; i < 2000; i++) {
+  for (let i = 0; i < 4000; i++) {
     walk(p, { x: -1, z: 1 }, 0.1, 0, obstacles);
     assert.ok(onTrail(p));
   }

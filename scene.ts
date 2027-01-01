@@ -253,7 +253,7 @@ export function walkingScene(
     }
     // Scroll the ground under the camera so a long walk never reaches an edge.
     const altitude = elevation(player);
-    view(player.x < trailhead ? altitude : 0, yaw);
+    view(player.x < trailhead ? altitude : 0, yaw, current === "winter");
     shadow.rotation.y =
       altitude === 0
         ? 0

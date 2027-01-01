@@ -112,7 +112,8 @@ export function storyPlayground(
   });
   for (const [label, x] of [
     ["Trailhead", trailhead],
-    ["High ridge", trailhead - 222],
+    ["Pine pass", trailhead - 222],
+    ["High ridge", trailhead - 608],
     ["Summit", summit],
   ] as const) {
     jump(label, () => {

@@ -2,7 +2,7 @@ import * as T from "three";
 
 // A repeating ink landscape behind the playable ridge. One small texture
 // covers the valley at any height, without distant geometry or extra lights.
-function valley() {
+function valley(snow: boolean) {
   const canvas = document.createElement("canvas");
   canvas.width = 1024;
   canvas.height = 288;
@@ -12,7 +12,7 @@ function valley() {
   }
   const sky = ctx.createLinearGradient(0, 0, 0, 148);
   sky.addColorStop(0, "#87c3d3");
-  sky.addColorStop(0.66, "#ffe3b7");
+  sky.addColorStop(0.66, snow ? "#d5e6f1" : "#ffe3b7");
   sky.addColorStop(1, "#faf1d6");
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, 1024, 288);
@@ -43,6 +43,16 @@ function valley() {
         2 * Math.cos(angle * 57) -
         random() * (i + 1);
       ctx.fillRect(x, Math.floor(top), 1, 288);
+      if (snow) {
+        ctx.fillStyle = "#edf6ff";
+        ctx.fillRect(
+          x,
+          Math.floor(top),
+          1,
+          Math.max(2, (base - top) * 0.54 + 4 * Math.sin(angle * 36)),
+        );
+        ctx.fillStyle = fog;
+      }
     }
     ctx.fillStyle = "#fff7e45e";
     for (let j = 0; j < 38; j++) {
@@ -72,12 +82,17 @@ export function panorama(camera: T.OrthographicCamera, tint: T.Color) {
   material.color = tint;
   const view = new T.Mesh(new T.PlaneGeometry(2, 2), material);
   camera.add(view);
-  return (height: number, yaw: number) => {
+  let winter = false;
+  return (height: number, yaw: number, snow: boolean) => {
     view.visible = height > 0;
     if (!view.visible) {
       return;
     }
-    material.map ??= valley();
+    if (!material.map || snow !== winter) {
+      material.map?.dispose();
+      material.map = valley(snow);
+      winter = snow;
+    }
     const map = material.map;
     const half = (camera.top - camera.bottom) / 2;
     view.scale.set(camera.right, half, 1);

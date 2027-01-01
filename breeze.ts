@@ -15,7 +15,7 @@ export function breeze() {
   const pose = new T.Object3D();
   const tint = new T.Color();
   let season: Season = "spring";
-  function update(time: number, center = 0) {
+  function update(time: number, center = 0, altitude = 0, zCenter = 0) {
     let n = 0;
     function mote(
       x: number,
@@ -32,15 +32,19 @@ export function breeze() {
       mesh.setMatrixAt(n++, pose.matrix);
     }
     if (season === "winter") {
+      const alpine = altitude > 2;
+      const span = alpine ? 32 : 94;
       for (let i = 0; i < flakes; i++) {
         const phase = time * 0.73 + i * 0.387;
         mote(
-          ((i * 13.63 - (center % 94) + 94) % 94) -
-            47 +
+          ((i * 13.63 - (center % span) + span) % span) -
+            span / 2 +
             center +
             Math.sin(phase),
-          6 - (phase % 6),
-          ((i * 8.39) % 34) - 17,
+          alpine ? altitude + 6 - (phase % 9) : 6 - (phase % 6),
+          alpine
+            ? ((i * 8.39 - (zCenter % 24) + 24) % 24) - 12 + zCenter
+            : ((i * 8.39) % 34) - 17,
           0.055,
           0.065,
           0,

@@ -227,7 +227,7 @@ export function courtyard() {
   let time = 0;
   function updateAmbient(dt: number) {
     time += dt;
-    wind.update(time, -group.position.x);
+    wind.update(time, -group.position.x, -group.position.y, -group.position.z);
     stacks.forEach(({ position }, i) => {
       for (let j = 0; j < 5; j++) {
         const age = (time * 0.275 + i * 0.37 + j * 0.2) % 1;

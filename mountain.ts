@@ -13,7 +13,18 @@ export const legs = [
   { end: 304, height: 84, bend: 4 },
   { end: 352, height: 102, bend: -7 },
   { end: 384, height: 112, bend: 5 },
-  { end: 400, height: 112, bend: 0 },
+  { end: 432, height: 132, bend: -9 },
+  { end: 480, height: 153, bend: 8 },
+  { end: 512, height: 156, bend: -6 },
+  { end: 560, height: 178, bend: 9 },
+  { end: 608, height: 201, bend: -7 },
+  { end: 656, height: 220, bend: 8 },
+  { end: 704, height: 224, bend: -8 },
+  { end: 752, height: 246, bend: 9 },
+  { end: 800, height: 268, bend: -7 },
+  { end: 848, height: 291, bend: 9 },
+  { end: 880, height: 306, bend: -5 },
+  { end: 896, height: 306, bend: 0 },
 ];
 export const summit = trailhead - (legs.at(-1)?.end ?? 0);
 export const halfTrail = 1.35;

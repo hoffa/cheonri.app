@@ -93,5 +93,11 @@ export function controls(canvas: HTMLCanvasElement, blocked: () => boolean) {
     }
     return { direction: { x: Math.sign(x), z: Math.sign(z) }, yaw };
   }
-  return { read, clear };
+  return {
+    read,
+    clear,
+    face(angle: number) {
+      yaw = angle;
+    },
+  };
 }

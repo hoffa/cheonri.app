@@ -2,7 +2,7 @@
 
 [cheonri.app](https://cheonri.app) · [Design notes](DESIGN.md)
 
-Explore a village, a mountain trail, a forest road and a riverside school. Use WASD or the arrow keys to walk and drag horizontally with the mouse to rotate. On touchscreens, drag with one finger to walk and two to rotate. Walking follows the camera. Reload to resume your walk with guidance paused.
+Walk from the village into the woods, cross the river to the school or climb the western mountains. Use WASD or the arrow keys to walk and drag horizontally with the mouse to rotate. On touchscreens, drag with one finger to walk and two to rotate. Walking follows the camera. Reload to resume your walk with guidance paused.
 
 ## Dialogue
 
@@ -17,17 +17,21 @@ Ask Mother **Who needs help on the road?** Follow the lane east to Yeon just pas
 Follow the arrow or use the walk button near the lane. A tap starts an ordinary walk, so you can turn the camera, stop, or steer manually. The companion follows your trail. The world clock keeps running. Reloading restores your position and your parcel, with guided walking paused. Try **Bridge steps**, **Pine bridge**, **Yeon 7h** and **Yun 6h** in the playground.
 
 - `crossings.ts` defines the east–west road, surface height, stair dimensions and barriers. `bridge.ts` builds a single mesh from the same dimensions. The camera follows a continuous slope through the tread centres. Characters sample the surface at their own positions.
-- `travel.ts` handles position validation and assisted movement on this straight lane. The village and eastern road stay resident. The renderer culls individual terrain patches, buildings, tree instances and fixture groups.
+- `travel.ts` validates saved positions and walks connected paths. The village buildings, residents and fixtures stay resident. The renderer culls their meshes and releases the painted courtyard overlays when you leave the area.
 - `content/errands.ts` defines the sender, recipient, pay, completion memory and bilingual text. `content/road.ts` generates choices for the participants. `simulation/deliveries.ts` checks ownership, participants and payout day inside the same transaction as other effects.
 
-## West mountain trail
+## Exploring the landscape
 
-Choose **△ Summit** near home or walk west past the market. The trail climbs 712 metres over 2,224 metres westward, with a few flatter stretches between climbs. The distance on the button measures progress along the east–west axis. Following the bends takes about 11 minutes 24 seconds from home at the current walking speed. Steer to stop guidance, or tap **Stop walking**. Use the road button to return home or continue toward your current errand. The playground includes **Trailhead**, each named region, and **Summit**. Try **Azalea field** in spring and **Granite steps** in winter.
+Choose **△ Summit** by the village lane near home or walk west past the market. Two paths meet at the fork and again below the 712 m summit. Assisted walking follows the shorter route from your position. From home that covers about 2.38 km on the map in 12 minutes of play. Stop or steer at any point to explore. Cliffs, water, rocks and trunks block movement. Off the trail, the arrow beside the clock points straight toward the nearest path and can point across an obstacle. Return to a path for guided walking home or toward an errand.
 
-- Edit the bilingual regions in `content/west-range.ts`. Each region sets a terrain style, a horizontal run per leg, and a list of heights and bends in metres. With a run of 48, the second leg `{ height: 27, bend: -8 }` reaches 27 metres above the village 96 metres west of the trailhead. The path bows eight metres north halfway through that leg. Use positive runs in multiples of 16 and finish with a flat leg for the summit. The shared profile drives walking limits, guided travel, the companion, the camera and the terrain.
-- `ridge.ts` builds deterministic meshes from those samples, seeded by section number. Up to seven 16-metre sections are resident at once. Leaving the area or changing season disposes their geometry. The village stays loaded. `panorama.ts` creates a single 1024 × 288 backdrop on first ascent and reuses it as the camera turns. Winter replaces it with snowy peaks and adds deep banks, packed steps and falling snow at the player’s altitude.
-- For another map, `world-stream.ts` accepts a rectangular radius in cells, a bounds check, a resource builder and a release callback. Supply integer cell coordinates and a variant such as season. Moving within a cell reuses everything. Changing cells evicts old resources before building new ones. The ridge uses a single row. `tests/world-stream.test.ts` also exercises a two-dimensional grid. `route-profile.ts` samples ordered leg data with binary search.
-- `tests/mountain.test.ts` checks the round trip, steering, saves and disposal. The route is a continuous westward ridge with protected edges. Branching trails and switchbacks crossing the same east–west coordinate would need a different route representation.
+Toggle **Landscape view** with the mountain icon and rotate to look around. Toggle again to restore your previous overhead angle. Try **North woods**, **South valley**, **High ridge** and **Summit** in the [playground](https://cheonri.app/?playground). Change season to winter to see the snow.
+
+### Adding terrain and paths
+
+- Set peaks, the river, the village clearing and bilingual survey points in `content/landscape.ts`. Coordinates are metres, with east along positive X and south along positive Z. Beyond the designed region the hills and vegetation continue procedurally.
+- `terrain.ts` samples the land independently of the roads. `ground-mesh.ts` uses the same two-metre grid and triangle diagonal as walking, pets and camera height. The surface has one ground height per coordinate. The bridge adds a local deck. Overhangs or stacked floors would need additional collision surfaces.
+- Add a polyline to `paths` in `trails.ts`. Include identical coordinates at each intended junction. Crossing edges alone do not create a junction. The renderer paints the line, scenery leaves room for it and `paths.ts` computes routes to positions along any connected edge. Distances measure horizontal map length. Check the route with the walker in `tests/mountain.test.ts` to catch water, buildings or steep grades. Guidance does not plan free-form detours.
+- `landscape.ts` generates features by cell for both collisions and rendering. `wilderness.ts` uses `world-stream.ts` to keep a five-by-five window of 32 m tiles. Eviction releases geometry and textures. Trees share instance batches, with simpler geometry beyond 32 m. `horizon.ts` reuses one lower-resolution mesh out to 4.1 km in landscape view. Its inner ring follows every vertex on the detailed perimeter.
 
 ## Extending the courtyard
 

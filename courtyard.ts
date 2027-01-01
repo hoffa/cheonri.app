@@ -1,10 +1,10 @@
-import { ridge } from "./ridge.ts";
+import { wilderness } from "./wilderness.ts";
 import { riverDetail, understory } from "./ground-detail.ts";
 import { road, roadTiles, crossings, elevation } from "./crossings.ts";
 import { windowLight, type Pane } from "./window-light";
 import { bridgeGeometry } from "./bridge.ts";
 import { visibleMotion } from "./motion";
-import { occlusionFade } from "./visibility";
+import { occlusionFade, sceneryLayer } from "./visibility";
 import { breeze } from "./breeze";
 import { fixtureGeometry } from "./furnishings";
 import { scenery, type Season } from "./seasons";
@@ -130,11 +130,11 @@ function yardTexture(season: Season, center: number) {
   texture.magFilter = T.NearestFilter;
   return texture;
 }
-function yard(center: number, tint: T.Color) {
+function yard(center: number, tint: T.Color, season: Season) {
   const patch = new T.Mesh(
     new T.PlaneGeometry(width, depth),
     new T.MeshBasicMaterial({
-      map: yardTexture("spring", center),
+      map: yardTexture(season, center),
       transparent: true,
       depthWrite: false,
     }),
@@ -151,29 +151,37 @@ export function courtyard() {
   const pathTint = new T.Color();
   const models = new Map<Style, T.BufferGeometry>();
   const solid = new T.MeshLambertMaterial({ vertexColors: true });
-  const updateRidge = ridge(group, solid);
+  const groundTint = new T.Color();
+  const layer = sceneryLayer(group);
+  const updateGround = wilderness(layer, solid, groundTint);
   let seasonNow: Season = "spring";
-  // Long village blocks have loose bounding spheres. Test their boxes
-  // alongside houses using the same local frustum as the trees.
-  const sceneryMeshes: { mesh: T.Mesh; bounds: T.Box3 }[] = [];
-  function placeStatic(mesh: T.Mesh) {
-    group.add(mesh);
-    mesh.frustumCulled = false;
-    const bounds = new T.Box3().setFromObject(mesh);
-    sceneryMeshes.push({ mesh, bounds });
-    return bounds;
+  const centers = roadTiles(width);
+  const patches = new Map<number, ReturnType<typeof yard>>();
+  function updateYards(player: Direction) {
+    for (const center of centers) {
+      const near =
+        Math.abs(player.x - center) <= width / 2 + 80 &&
+        Math.abs(player.z) <= depth / 2 + 80;
+      const patch = patches.get(center);
+      if (near && !patch) {
+        const added = yard(center, pathTint, seasonNow);
+        layer.add(added);
+        patches.set(center, added);
+      } else if (!near && patch) {
+        layer.remove(patch);
+        patch.material.map?.dispose();
+        patch.material.dispose();
+        patch.geometry.dispose();
+        patches.delete(center);
+      }
+    }
   }
-  const patches = roadTiles(width).map((center) => {
-    const patch = yard(center, pathTint);
-    placeStatic(patch);
-    return patch;
-  });
   for (const c of crossings) {
     const bridge = new T.Mesh(bridgeGeometry(c), solid);
     bridge.position.set(c.x, 0, c.z);
-    placeStatic(bridge);
+    layer.add(bridge);
   }
-  placeStatic(new T.Mesh(bankGeometry(), solid));
+  layer.add(new T.Mesh(bankGeometry(), solid));
   const blocks = new Map<number, typeof furnishings>();
   for (const item of furnishings) {
     const key = Math.round(item.x / 24);
@@ -182,7 +190,7 @@ export function courtyard() {
     blocks.set(key, block);
   }
   for (const placements of blocks.values()) {
-    placeStatic(new T.Mesh(fixtureGeometry(placements), solid));
+    layer.add(new T.Mesh(fixtureGeometry(placements), solid));
   }
   const forest = grove(group, solid);
   const windows: ReturnType<typeof windowLight>[] = [];
@@ -198,7 +206,7 @@ export function courtyard() {
     const mesh = new T.Mesh(models.get(site.style), solid);
     mesh.position.set(site.x, 0, site.z);
     mesh.rotation.y = site.yaw;
-    const bounds = placeStatic(mesh);
+    const bounds = layer.add(mesh);
     return { mesh, site, bounds, fade: occlusionFade(solid) };
   });
   // Short stone flues beside each cottage, with one shared set of smoke puffs.
@@ -251,13 +259,23 @@ export function courtyard() {
   const frustum = new T.Frustum();
   const projection = new T.Matrix4();
   const sight = new T.Ray();
+  const eye = new T.Vector3(0, 1.08, 0);
   const hit = new T.Vector3();
   function place(player: Direction, camera: T.Camera, dt: number) {
     const y = elevation(player);
-    updateRidge(player.x, seasonNow);
+    updateYards(player);
+    const features = updateGround(player, seasonNow);
+    if (features) {
+      forest.populate(features);
+    }
     group.position.set(-player.x, -y, -player.z);
     sight.origin.set(player.x, 1.08 + y, player.z);
-    camera.getWorldDirection(sight.direction).negate();
+    camera.updateMatrixWorld();
+    if (camera instanceof T.PerspectiveCamera) {
+      sight.direction.copy(camera.position).sub(eye).normalize();
+    } else {
+      camera.getWorldDirection(sight.direction).negate();
+    }
     projection.multiplyMatrices(
       camera.projectionMatrix,
       camera.matrixWorldInverse,
@@ -266,9 +284,7 @@ export function courtyard() {
     projection.multiply(group.matrix);
     frustum.setFromProjectionMatrix(projection);
     forest.reveal(sight, frustum, dt);
-    for (const { mesh, bounds } of sceneryMeshes) {
-      mesh.visible = frustum.intersectsBox(bounds);
-    }
+    layer.cull(frustum);
     for (const { mesh, bounds, site, fade } of buildings) {
       if (!mesh.visible) {
         mesh.material = fade(false, dt);
@@ -287,7 +303,7 @@ export function courtyard() {
   }
   function setSeason(season: Season) {
     seasonNow = season;
-    for (const patch of patches) {
+    for (const patch of patches.values()) {
       const old = patch.material.map;
       patch.material.map = yardTexture(season, patch.position.x);
       old?.dispose();
@@ -302,6 +318,7 @@ export function courtyard() {
         update(strength);
       }
     },
+    groundTint,
     pathTint,
     setSeason,
     group,

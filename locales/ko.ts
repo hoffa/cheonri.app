@@ -18,6 +18,7 @@ export const ko: Messages = {
     instant: "글자 · 한 번에",
   },
   ui: {
+    view: "풍경 보기",
     textSpeed: "대화 속도",
     reveal: "대사 전체 보기",
     talk: "대화",

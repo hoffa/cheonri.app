@@ -43,3 +43,30 @@ test("take the west trail, stop, resume and descend from the summit", async ({
   await press("#road");
   await expect(page.locator("#summit")).toContainText("정상까지");
 });
+
+test("rotate into landscape view and resume a walk away from all roads", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/?playground");
+  await page.locator("summary").click();
+  await page.getByRole("button", { name: "North woods", exact: true }).click();
+  const clock = page.locator("#village-time");
+  await expect(clock).toContainText("North woods");
+  await expect(clock).toContainText("Path");
+  await expect(page.locator("#summit")).toBeHidden();
+  const view = page.locator("#view");
+  await view.click();
+  await expect(view).toHaveAttribute("aria-pressed", "true");
+  await page.locator("#season").selectOption("winter");
+  const bearing = async () => (await clock.innerText()).split("Path").at(-1);
+  const start = await bearing();
+  await page.keyboard.down("KeyW");
+  await expect.poll(bearing).not.toBe(start);
+  await page.keyboard.up("KeyW");
+  await page.reload();
+  await expect(clock).toContainText("North woods");
+  await expect(clock).toContainText("Path");
+  expect(errors).toEqual([]);
+});

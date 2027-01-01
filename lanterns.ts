@@ -23,7 +23,7 @@ function handLamp() {
   );
 }
 // A single transparent batch for soft pools and camera-facing paper glows.
-export function lanterns(scene: T.Scene, camera: T.Camera) {
+export function lanterns(scene: T.Scene) {
   const posts = furnishings.filter((f) => f.kind === "lantern");
   const entrances = sites
     .filter((s) => s.style === "choga" || s.style === "giwa")
@@ -74,10 +74,11 @@ export function lanterns(scene: T.Scene, camera: T.Camera) {
       tint.set(0xffad49).multiplyScalar(amount * 0.15),
     );
   }
+  const facing = new T.Quaternion();
   function add(x: number, y: number, z: number, amount: number, base = 0) {
     pool(x, z, amount, base);
     stamp.position.y = base + y;
-    stamp.quaternion.copy(camera.quaternion);
+    stamp.quaternion.copy(facing);
     // Keep the luminous paper just in front of the opaque lantern housing.
     stamp.translateZ(0.41);
     stamp.scale.setScalar(1.85);
@@ -93,7 +94,9 @@ export function lanterns(scene: T.Scene, camera: T.Camera) {
     strength: number,
     held: boolean,
     dining: boolean,
+    camera: T.Camera,
   ) => {
+    facing.copy(camera.quaternion);
     paper.visible = held || dining;
     glow.visible = held || strength > 0;
     if (!glow.visible) {

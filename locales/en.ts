@@ -32,6 +32,7 @@ export const en = {
     instant: "Text · Instant",
   },
   ui: {
+    view: "Landscape view",
     textSpeed: "Dialogue speed",
     reveal: "Show full line",
     talk: "Talk",

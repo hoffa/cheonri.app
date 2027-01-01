@@ -21,6 +21,8 @@ Work down the checklist in order. Each box can take more than one PR. When a cha
 - [x] **World model continuity.** [PR #26](https://github.com/hoffa/cheonri.app/pull/26) applies distance handling when a model joins a scenery group, including later additions to nested groups. Put ordinary world models there, using standard Three.js materials. Opaque surfaces use pixel coverage, transparent materials fade in alpha. Instances retain a single coverage per root. The ground and sky stay separate. Test custom shaders and alternate models explicitly before adding them.
 - [x] **Distance and atmosphere.** The same pass cools and softens distant ridges, with mist meeting the sky and following the time of day. Distant details remain approximate. Recheck the palette alongside the final materials pass.
 
+- [x] **Open buildings.** The jeongja separates the overhead mesh from its permanent deck and rails. Check the Jeongja playground stop, rotate the camera and walk out through the front steps. The tea setting stays at the back.
+
 ### 2. Painted faces
 
 - [x] [PR #27](https://github.com/hoffa/cheonri.app/pull/27) paints blush, yeonji, freckles, a beauty mark, lips, eyes and brows on the head, in the same texture as the cloth. Check front, side and three-quarter views in the rotating editor. Keep pigment clear of the rear seam. The smallest marks can disappear at walking distance.

@@ -42,7 +42,7 @@ const playground = new URLSearchParams(location.search).has("playground");
 const saves = storage(playground);
 const positionKey = "cheonri.position";
 const player = restorePosition(saves.load(positionKey), obstacles);
-let companion = companionTrail(player);
+let companion = companionTrail(player, obstacles);
 const guide = roadWalk();
 const storyKey = "cheonri.day";
 const life = villageLife(village, obstacles, saves.load(storyKey));
@@ -115,7 +115,7 @@ const story = storyUI(
   input.clear,
   () => {
     Object.assign(player, seats.player);
-    companion = companionTrail(player);
+    companion = companionTrail(player, obstacles);
   },
 );
 if (playground) {
@@ -126,7 +126,7 @@ if (playground) {
     const scale = distance > offset ? 1 - offset / distance : 0;
     player.x = position.x * scale;
     player.z = position.z * scale;
-    companion = companionTrail(player);
+    companion = companionTrail(player, obstacles);
   });
 }
 

@@ -12,7 +12,7 @@ import { scenery, type Season } from "./seasons";
 import { grove } from "./trees";
 import { paintPond, bankGeometry } from "./pond";
 import * as T from "three";
-import { houseGeometry } from "./hanok";
+import { houseGeometry, pavilionDeck } from "./hanok";
 import { furnishings, sites, houses, flues, trees, type Style } from "./layout";
 import type { Direction } from "./walk";
 
@@ -224,6 +224,7 @@ export function courtyard() {
 
   const forest = grove(details, solid);
   const windows: ReturnType<typeof windowLight>[] = [];
+  const platform = pavilionDeck();
   const buildings = sites.map((site) => {
     if (!models.has(site.style)) {
       const panes: Pane[] = [];
@@ -238,6 +239,12 @@ export function courtyard() {
     mesh.position.set(site.x, 0, site.z);
     mesh.rotation.y = site.yaw;
     const bounds = layer.add(mesh);
+    if (site.style === "jeongja") {
+      const floor = new T.Mesh(platform, solid);
+      floor.position.copy(mesh.position);
+      floor.rotation.copy(mesh.rotation);
+      layer.add(floor);
+    }
 
     return { mesh, site, bounds, fade: occlusionFade(solid) };
   });
@@ -340,7 +347,8 @@ export function courtyard() {
           (site.z - player.z) * sight.direction.z >
         0;
       mesh.material = fade(
-        inFront && sight.intersectBox(bounds, hit) !== null,
+        (site.style === "jeongja" || inFront) &&
+          sight.intersectBox(bounds, hit) !== null,
         dt,
       );
     }

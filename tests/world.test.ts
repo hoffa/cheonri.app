@@ -5,7 +5,7 @@ import { pets } from "../appearance.ts";
 import { fixtureGeometry } from "../furnishings.ts";
 import { treeGeometry } from "../trees.ts";
 import { renderBudgets } from "./render-budgets.ts";
-import { houseGeometry } from "../hanok.ts";
+import { houseGeometry, pavilionDeck } from "../hanok.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fixedRate, frameClock } from "../clock.ts";
@@ -88,12 +88,15 @@ await test("the north house blocks a direct approach but leaves a way around", (
   assert.ok(p.z < sites[0].z - sites[0].halfZ);
 });
 
-await test("each house style makes a single colored mesh within its triangle budget", () => {
+await test("each house including its walkable parts stays within its triangle budget", () => {
   for (const style of new Set(sites.map((s) => s.style))) {
     const model = houseGeometry(style);
     const { position, color } = model.attributes;
     assert.ok(position && color);
-    assert.ok(position.count / 3 < renderBudgets.houseTriangles);
+    const floor = style === "jeongja" ? pavilionDeck() : undefined;
+    const floorCount = floor?.getAttribute("position").count ?? 0;
+    assert.ok((position.count + floorCount) / 3 < renderBudgets.houseTriangles);
+    floor?.dispose();
     assert.equal(color.count, position.count);
     assert.ok(position.array.every(Number.isFinite));
     model.computeBoundingBox();

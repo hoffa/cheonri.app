@@ -77,7 +77,11 @@ export function streamedMaterial(solid: MeshLambertMaterial, reach: number) {
         "#include <begin_vertex>",
         `
         #include <begin_vertex>
-        vec2 root = (modelMatrix * instanceMatrix[3]).xz;
+        #ifdef USE_INSTANCING
+          vec2 root = (modelMatrix * instanceMatrix[3]).xz;
+        #else
+          vec2 root = (modelMatrix * vec4(position,1.)).xz;
+        #endif
         coverage = 1.0 - smoothstep(0.75 * detailReach, detailReach, length(root));
       `,
       );

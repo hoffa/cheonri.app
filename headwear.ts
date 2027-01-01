@@ -1,6 +1,6 @@
 import type { Group } from "three";
 import type { modelParts } from "./model-parts.ts";
-import type { Appearance } from "./appearance.ts";
+import { coversPin, type Appearance } from "./appearance.ts";
 
 type Parts = Pick<ReturnType<typeof modelParts>, "oval" | "surface">;
 
@@ -56,45 +56,56 @@ export function winterCap(
 export function hairOrnament(
   look: Appearance,
   head: Group,
+  body: Group,
   oval: Parts["oval"],
 ) {
-  if (look.hat === "jobawi" || look.hat === "ayam") {
+  if (coversPin(look)) {
     return;
   }
   if (look.pin === "binyeo") {
-    if (look.hat !== "none") {
-      return;
+    const low = look.hair === "jjok";
+    const z = low ? -0.53 : -0.365;
+    let y = look.hair === "bun" ? 0.48 : 0.25;
+    if (low) {
+      y = -0.16;
     }
 
-    const y = look.hair === "bun" ? 0.48 : 0.25;
-    oval(head, 0xffc456, 0, y, -0.365, 0.61, 0.023, 0.022, false).rotation.z =
-      0.11;
-    oval(head, 0x1db6a1, 0.597, y + 0.065, -0.365, 0.096, 0.082, 0.076);
-    oval(head, 0xffefbe, 0.67, y + 0.075, -0.365, 0.05, 0.055, 0.047);
-    oval(head, 0xcb2850, 0.59, y - 0.047, -0.36, 0.031, 0.092, 0.034);
-    oval(head, 0xffc456, 0.59, y - 0.146, -0.36, 0.041, 0.052, 0.041);
+    oval(head, 0xffc456, 0, y, z, 0.61, 0.023, 0.022, false).rotation.z = 0.11;
+    oval(head, 0x1db6a1, 0.597, y + 0.065, z, 0.096, 0.082, 0.076);
+    oval(head, 0xffefbe, 0.67, y + 0.075, z, 0.05, 0.055, 0.047);
+    oval(head, 0xcb2850, 0.59, y - 0.047, z + 0.005, 0.031, 0.092, 0.034);
+    oval(head, 0xffc456, 0.59, y - 0.146, z + 0.005, 0.041, 0.052, 0.041);
   } else if (look.pin === "daenggi") {
-    if (look.hat !== "none") {
-      return;
-    }
-
+    const braided = look.hair === "braid";
+    const anchor = braided ? body : head;
+    const knot = braided ? 0.797 : -0.089;
+    const depth = braided ? -0.541 : -0.477;
     for (const s of [-1, 1]) {
       oval(
-        head,
+        anchor,
         0xb91539,
         s * 0.101,
-        -0.323,
-        -0.51,
+        knot - 0.234,
+        depth - (braided ? 0.108 : 0.033),
         0.073,
         0.284,
         0.039,
         false,
-      ).rotation.z = s * 0.22;
-      oval(head, 0xffb642, s * 0.14, -0.5, -0.542, 0.067, 0.028, 0.016);
+      ).rotation.set(0.29 * (braided ? 1 : 0), 0, s * 0.22);
+      oval(
+        anchor,
+        0xffb642,
+        s * 0.14,
+        knot - 0.411,
+        depth - (braided ? 0.142 : 0.065),
+        0.067,
+        0.028,
+        0.016,
+      );
     }
 
-    oval(head, 0xe12c42, 0, -0.089, -0.477, 0.144, 0.083, 0.091);
-    oval(head, 0xffce60, 0, -0.098, -0.561, 0.042, 0.041, 0.023);
+    oval(anchor, 0xe12c42, 0, knot, depth, 0.144, 0.083, 0.091);
+    oval(anchor, 0xffce60, 0, knot - 0.009, depth - 0.084, 0.042, 0.041, 0.023);
   } else if (look.pin !== "none") {
     for (let i = 0; i < 5; i++) {
       const a = (i * Math.PI * 2) / 5;

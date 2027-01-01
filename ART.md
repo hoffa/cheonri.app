@@ -58,3 +58,8 @@ Work down the checklist in order. Each box can take more than one PR. When a cha
 
 - [x] Five jeogori and five chima share a subdued palette and cloth surface. Check work hems, summer ramie and winter quilting together and with custom pieces. The dye and pattern controls retain their previous settings under Custom.
 - [ ] Verify the cuts, shades, quilting and availability of finer cloth for particular households against period garments and genre paintings before treating these as historical examples. The wardrobe uses artistic interpretations of late Joseon clothing.
+
+### Layers and hair
+
+- [x] Preview a sleeveless baeja over patterned sleeves, a long durumagi over chima and baji, a padded winter robe with a neck wrap and all five shoe palettes. Check the back of the low bun and braid with their ornaments. Headcloth, hats and caps cover hair details.
+- [ ] Research regional and period use of wraps, headcloths, shoe trims and outer garments before assigning them to specific NPCs. Hair colors and receding hairlines are player customization choices.

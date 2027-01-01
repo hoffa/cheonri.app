@@ -25,6 +25,28 @@ export const en = {
     chestnut: "Chestnut cotton",
     charcoal: "Quilted charcoal",
   },
+  coat: {
+    none: "No coat",
+    vest: "Baeja vest",
+    cream: "Ivory durumagi",
+    ink: "Ink durumagi",
+    pine: "Padded pine",
+    plum: "Padded plum",
+  },
+  wrap: {
+    none: "No wrap",
+    ivory: "Cream wrap",
+    red: "Madder wrap",
+    lake: "Blue wrap",
+  },
+  shoes: {
+    leather: "Dark leather",
+    straw: "Straw · Jipsin",
+    cloth: "Cotton shoes",
+    red: "Ruby trim",
+    jade: "Jade trim",
+  },
+  hairColor: { ink: "Black", chestnut: "Brown", ash: "Gray", silver: "Silver" },
   pet: {
     cream: "Cream Sapsali",
     black: "Black Sapsali",
@@ -44,6 +66,11 @@ export const en = {
     instant: "Text · Instant",
   },
   ui: {
+    layers: "Layers",
+    outerwear: "Outerwear",
+    neck: "Neck wrap",
+    footwear: "Shoes",
+    hairTone: "Hair color",
     newGame: "New game",
     resumeGame: "Continue",
     returnTitle: "Return to title",
@@ -130,6 +157,10 @@ export const en = {
   cut: { skirt: "Skirt · Chima", pants: "Pants · Baji" },
   skin: { honey: "Honey", pearl: "Pearl", amber: "Amber", walnut: "Walnut" },
   hair: {
+    jjok: "Low bun · Jjok",
+    braid: "Braid",
+    band: "Manggeon",
+    balding: "Balding",
     bun: "High bun",
     twin: "Twin buns",
     short: "Short",
@@ -143,6 +174,7 @@ export const en = {
     none: "None",
   },
   hat: {
+    cloth: "Headcloth",
     none: "Bareheaded",
     gat: "Gat",
     satgat: "Satgat",
@@ -166,6 +198,10 @@ export const en = {
   },
 };
 type Option =
+  | "hairColor"
+  | "shoes"
+  | "wrap"
+  | "coat"
   | "jacketStyle"
   | "skirtStyle"
   | "norigae"

@@ -1,3 +1,4 @@
+import { coats, wraps, shoes, hairColors } from "./layers.ts";
 import { jeogori, chima } from "./hanbok.ts";
 import { catalogKeys } from "./keys.ts";
 import { designs, oldTassels } from "./norigae.ts";
@@ -24,9 +25,25 @@ export const tones = {
   amber: { color: 0xd68c60 },
   walnut: { color: 0x95553e },
 };
-export const styles = ["bun", "twin", "short", "sangtu"] as const;
+export const styles = [
+  "bun",
+  "twin",
+  "short",
+  "sangtu",
+  "jjok",
+  "braid",
+  "band",
+  "balding",
+] as const;
 export const pins = ["blossom", "gold", "binyeo", "daenggi", "none"] as const;
-export const hats = ["none", "gat", "satgat", "jobawi", "ayam"] as const;
+export const hats = [
+  "none",
+  "gat",
+  "satgat",
+  "jobawi",
+  "ayam",
+  "cloth",
+] as const;
 export const dyeable = ["pouch", "jangdo"] as const;
 export const ornaments = ["none", "norigae", ...dyeable] as const;
 type Accessory = (typeof dyeable)[number];
@@ -73,6 +90,10 @@ export const appearanceOptions = {
   pantsPattern: patterns,
   skin: catalogKeys(tones),
   hair: styles,
+  hairColor: catalogKeys(hairColors),
+  coat: catalogKeys(coats),
+  wrap: catalogKeys(wraps),
+  shoes: catalogKeys(shoes),
   pin: pins,
   hat: hats,
   ornament: ornaments,
@@ -100,6 +121,10 @@ export const initialLook: Appearance = {
   pantsPattern: "plain",
   skin: "honey",
   hair: "bun",
+  hairColor: "ink",
+  coat: "none",
+  wrap: "none",
+  shoes: "leather",
   pin: "blossom",
   hat: "none",
   ornament: "none",
@@ -160,4 +185,50 @@ export function decodeLook(raw: string | null): Appearance {
   }
 
   return look;
+}
+
+// A hat may conceal a saved pin. Explicitly choosing a pin uncovers it.
+export function coversPin({ pin, hat }: Appearance) {
+  return (
+    hat !== "none" &&
+    (hat === "cloth" ||
+      hat === "ayam" ||
+      hat === "jobawi" ||
+      pin === "binyeo" ||
+      pin === "daenggi")
+  );
+}
+
+function supportFor({ pin, hair }: Appearance): Appearance["hair"] {
+  if (pin === "binyeo" && (hair === "braid" || hair === "balding")) {
+    return "jjok";
+  }
+  if (hair === "balding" && pin !== "none") {
+    return pin === "daenggi" ? "braid" : "short";
+  }
+
+  return hair;
+}
+
+export function customize<K extends keyof Appearance>(
+  look: Appearance,
+  key: K,
+  id: Appearance[K],
+): Appearance {
+  const next = { ...look, [key]: id };
+  if (key === "pin" && next.pin !== "none") {
+    if (coversPin(next)) {
+      next.hat = "none";
+    }
+
+    next.hair = supportFor(next);
+  }
+  if (key === "hair") {
+    next.hat = "none";
+    if (supportFor(next) !== next.hair) {
+      next.pin = "none";
+    }
+  }
+
+  return next;
 }

@@ -8,6 +8,27 @@ const cylinder = new T.CylinderGeometry(0.5, 0.5, 1, 10).toNonIndexed();
 
 function roof(m: Model, style: Style) {
   const { width, depth, height } = houses[style];
+  // Bake cool shade into the existing wall and post vertices before
+  // adding the roof. Paper panes stay independent for the dusk animation.
+  const paper = new T.Color(paperTint);
+  const wallColor = new T.Color();
+  for (let i = 0; i < m.vertices.length; i += 3) {
+    wallColor.fromArray(m.colors, i);
+    if (wallColor.equals(paper)) {
+      continue;
+    }
+
+    const shade = T.MathUtils.smoothstep(
+      m.vertices[i + 1] ?? 0,
+      height - 1.32,
+      height,
+    );
+    wallColor.r *= 1 - 0.29 * shade;
+    wallColor.g *= 1 - 0.23 * shade;
+    wallColor.b *= 1 - 0.12 * shade;
+    wallColor.toArray(m.colors, i);
+  }
+
   const tile = style === "giwa" || style === "jeongja";
   const w = width / 2 + 0.76;
   const d = depth / 2 + 0.73;
@@ -62,6 +83,7 @@ function roof(m: Model, style: Style) {
         const rib = a + (b - a) * (tile ? 0.24 : 0.09);
         const shade = tile ? trim : 0xa46d31;
         quad(point(a, v), point(a, t), point(rib, t), point(rib, v), shade);
+        const baseColor = tile ? base : straw;
         const start = !tile && j > 0 ? v + 0.021 : v;
         if (start !== v) {
           quad(
@@ -78,7 +100,7 @@ function roof(m: Model, style: Style) {
           point(rib, t),
           point(b, t),
           point(b, start),
-          tile ? base : straw,
+          tile && (i + 3 * j) % 7 === 0 ? 0x303d51 : baseColor,
         );
       }
 

@@ -1,3 +1,5 @@
+import { paintFace } from "./face.ts";
+import { portraitSurface } from "./paint.ts";
 import * as T from "three";
 import { textile } from "./fabric.ts";
 import type { Appearance } from "./appearance.ts";
@@ -5,8 +7,14 @@ import type { Appearance } from "./appearance.ts";
 // Two strips and a white texel for unpatterned surfaces share one draw.
 const columns = 8;
 const width = 16 * columns;
-const height = 65;
-export function fabricMap(look: Appearance) {
+export const faceStart = 65;
+export const height = faceStart + 112;
+
+export function faceSurface() {
+  return portraitSurface(width, height, faceStart);
+}
+
+export function appearanceMap(look: Appearance) {
   const pixels = new Uint8Array(width * height * 4).fill(255);
 
   function strip(part: "jacket" | "pants" | "skirt", offset: number) {
@@ -15,7 +23,15 @@ export function fabricMap(look: Appearance) {
       const start = (15 - (row % 16)) * 64;
       const line = tile.slice(start, start + 64);
       // Finish decorated skirts with two narrow woven bands.
-      if (part === "skirt" && (row === 1 || row === 3)) {
+      if (part === "skirt" && row < 5) {
+        // A narrow embroidered diamond between two threads at the hem.
+        for (let x = 0; x < 16; x++) {
+          const diamond = Math.abs((x % 8) - 4) + Math.abs(row - 2) === 2;
+          if (diamond || row === 0 || row === 4) {
+            line.set([255, 209, 125, 255], x * 4);
+          }
+        }
+      } else if (part !== "skirt" && row === 1) {
         for (let x = 0; x < 64; x += 4) {
           line.set([255, 207, 110, 255], x);
         }
@@ -29,6 +45,7 @@ export function fabricMap(look: Appearance) {
 
   strip("jacket", 1);
   strip(look.cut, 33);
+  paintFace(look, pixels.subarray(faceStart * width * 4), width);
   const map = new T.DataTexture(pixels, width, height);
   map.colorSpace = T.SRGBColorSpace;
   map.needsUpdate = true;

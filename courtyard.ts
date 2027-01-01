@@ -88,13 +88,17 @@ function yardTexture(season: Season, center: number) {
   c.globalCompositeOperation = "source-over";
   for (const b of [...sites, ...furnishings]) {
     const scale = "kind" in b ? 0.32 : 1;
-    c.fillStyle = "#3e2a2144";
-    c.fillRect(
-      b.x - b.halfX - 0.22 * scale,
-      b.z - b.halfZ - 0.92 * scale,
-      b.halfX * 2 + 1.1 * scale,
-      b.halfZ * 2 + 1.34 * scale,
-    );
+    // Paint the edge softness once into the yard tile.
+    c.fillStyle = "#37324c18";
+    for (const spread of [0.27, 0.45, 0.61]) {
+      const radius = spread * scale;
+      c.fillRect(
+        b.x - b.halfX + 0.33 * scale - radius,
+        b.z - b.halfZ - 0.25 * scale - radius,
+        2 * (b.halfX + radius),
+        2 * (b.halfZ + radius),
+      );
+    }
   }
 
   // Worn stepping stones leading up to each veranda.

@@ -168,11 +168,24 @@ await test("all companions share the same trail and keep finite walk and preview
   for (const id of pets) {
     const model = petModel(id);
     model.pose(0.4);
+    const { geometry } = model.legs;
+    geometry.computeBoundingBox();
+    assert.equal(geometry.boundingBox?.min.y, 0);
+    assert.equal(model.legs.count, 4);
+    for (let i = 0; i < 4; i++) {
+      assert.equal(model.legs.instanceMatrix.array[i * 16 + 13], 0);
+    }
+
     model.place(follower, 1);
     assert.equal(model.mesh.position.x, follower.x);
     assert.equal(model.mesh.position.z, follower.z);
     assert.equal(model.mesh.rotation.y, follower.facing);
-    assert.ok(model.mesh.instanceMatrix.array.every(Number.isFinite));
+    assert.ok(model.legs.instanceMatrix.array.every(Number.isFinite));
+    model.place({ ...follower, x: -1600, z: -736 }, 2, true);
+    model.mesh.updateMatrixWorld(true);
+    model.mesh.traverse((node) => {
+      assert.ok(node.matrixWorld.elements.every(Number.isFinite));
+    });
     model.dispose();
   }
 });

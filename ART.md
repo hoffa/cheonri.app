@@ -10,7 +10,7 @@ Pair the layered depth of Korean landscape painting (산수화) with the tactile
 
 ## Work through one visible problem at a time
 
-**Next up — painted cheeks.** Inspect the face in profile and while rotating the wardrobe preview before extending the technique to other details.
+**Next review — motion on real devices.** The first five passes are in place. Keep checking the transitions and silhouettes in new scenes. Prioritize visible discontinuities over adding detail.
 
 Work down the checklist in order. Each box can take more than one PR. When a change lands, record the PR, the improvement observed and any remaining issue here. Move the next step forward. The techniques are candidates to test. Keep the simplest one that looks good in motion.
 
@@ -23,23 +23,22 @@ Work down the checklist in order. Each box can take more than one PR. When a cha
 
 ### 2. Painted faces
 
-- [ ] Start with cheek colour. Paint it onto the head surface and turn the face in profile. Blush should follow the skin without protruding, floating or flickering. Keep the slightly oversized head and expressive eyes.
-- [ ] Extend to lips, brows, eyes, lashes and hair accents where helpful. Explore optional freckles and beauty marks. Try a small cached texture generated when appearance changes. Check skin tones, character options, NPCs, wardrobe rotation and saved looks in daylight and lantern light.
+- [x] [PR #27](https://github.com/hoffa/cheonri.app/pull/27) paints blush, yeonji, freckles, a beauty mark, lips, eyes and brows on the head, in the same texture as the cloth. Check front, side and three-quarter views in the rotating editor. Keep pigment clear of the rear seam. The smallest marks can disappear at walking distance.
 
 ### 3. Companions
 
-- [ ] Shape one Sapsali with a continuous torso, distinct muzzle, tapered legs, broken fur outline and curled tail. Try shaped cross-sections and curves. Check paws, joints and shadow contact while standing, turning and following on slopes.
-- [ ] Apply the useful construction techniques to both dog coats and the tabby. Give the cat its own posture, proportions and gait. Compare profile, rear and overhead views in the world and pet preview.
+- [x] Both Sapsali coats have tapered paws, a projecting muzzle, ear and cheek tufts and a raised tail folding over the back. The ginger tabby has a narrower stance, pointed ears, longer stride and an upright tail. All three use the same painted surface tool as people and an elliptical cross-section mesh builder.
+- [x] Previewed each companion from all sides. The rig follows the local slope and keeps the shadow below the feet. Individual feet still approximate contact on abrupt steps.
 
 ### 4. Hanbok and the human silhouette
 
-- [ ] Refine shoulder, sleeve, skirt and trouser contours. Give fabric weight, small hands and feet, and restrained movement. Check clipping during walking, sitting and turns with different garments and accessories.
-- [ ] Paint seams, motifs and embroidery onto cloth. Preserve curated colour combinations and recognizable ornament shapes. Check a humble outfit and an ornate one at normal play size and in the editor.
+- [x] Reused the cross-section builder for the jacket, gathered baji and slippers. Shaped sleeve openings and pleated the chima. Compared plain hemp with decorated outfits at several angles.
+- [x] Wove a diamond border into patterned skirts and a thread at the edges of patterned jackets and trousers. Existing motifs remain selectable. Garments are rigid during movement. Check the tie, pendant, collar and hem whenever changing their outlines.
 
 ### 5. Materials and light
 
-- [ ] Unify wood, stone, plaster, paper, cloth, skin, fur and water. Try painted shade under eaves, tile markings, subtle surface variation and simple grass and flower silhouettes. Review one courtyard before extending the treatment.
-- [ ] Pair warm sunlight with cool shadows, soft contact shading and restrained water highlights. Use petals, mist, leaves and snow sparingly. Prefer inexpensive shading to heavy bloom, real-time shadows or full-screen effects.
+- [x] Baked cooler shade into existing vertices under eaves and softened the painted ground shadows. Added a few variations to giwa tiles. Retained the separate daylight and lamplight colouring of hanji.
+- [x] Compared the courtyard under warmer sun and cooler fill light. Replaced hard contact discs with one small shared radial mask and reduced the contrast and density of pond glints. No shadow pass. Check dusk, winter and repeated wardrobe changes as this develops.
 
 ## How to review each change
 

@@ -1,11 +1,10 @@
+import { loft } from "./loft.ts";
 import { winterCap, hairOrnament } from "./headwear.ts";
 import { pendant } from "./norigae.ts";
 import * as T from "three";
 import { modelParts } from "./model-parts.ts";
 import {
   accents,
-  cheeks,
-  lips,
   dyes,
   initialLook,
   tones,
@@ -13,8 +12,7 @@ import {
 } from "./appearance.ts";
 
 export function walker(look: Appearance = initialLook) {
-  const { body, oval, cloth, surface, smallSphere, bake, dispose } =
-    modelParts(look);
+  const { body, oval, cloth, surface, face, bake, dispose } = modelParts(look);
   const head = new T.Group();
   body.add(head);
   head.position.y = 1.68;
@@ -26,7 +24,7 @@ export function walker(look: Appearance = initialLook) {
   const bottom = dyes[look[look.cut]];
   const sash = look.cut === "skirt" ? bottom.color : 0xae3944;
   oval(head, hair, 0, 0.068, -0.09, 0.536, 0.495, 0.46);
-  oval(head, skin, 0, -0.025, 0.075, 0.492, 0.423, 0.412);
+  face(head);
   if (look.hat === "jobawi" || look.hat === "ayam") {
     winterCap(look.hat, head, { oval, surface });
   } else if (look.hat !== "none") {
@@ -93,7 +91,6 @@ export function walker(look: Appearance = initialLook) {
     oval(head, skin, s * 0.466, -0.104, 0.093, 0.083, 0.092, 0.09);
   }
 
-  addFace(look, head, oval);
   hairOrnament(look, head, oval);
   if (look.cut === "skirt") {
     // Flared skirt with a narrow woven border, in one draw.
@@ -105,31 +102,59 @@ export function walker(look: Appearance = initialLook) {
         [0.56, 0.23, border],
         [0.557, 0.25, border],
         [0.55, 0.29, dye],
-        [0.48, 0.62, dye],
+        [0.521, 0.486, dye],
+        [0.455, 0.69, dye],
+        [0.379, 0.865, dye],
         [0.29, 0.994, dye],
       ],
       "skirt",
     );
   } else {
     for (const side of [-1, 1]) {
-      cloth("pants", side * 0.18, 0.59, 0, 0.21, 0.42, 0.234);
-      oval(body, bottom.color, side * 0.17, 0.235, 0, 0.144, 0.092, 0.155);
+      cloth("pants", [
+        [0.15, 0.106, 0.133],
+        [0.247, 0.115, 0.134],
+        [0.284, 0.166, 0.187],
+        [0.4, 0.205, 0.219],
+        [0.68, 0.213, 0.247],
+        [0.889, 0.19, 0.192],
+        [0.941, 0.148, 0.163],
+      ]).translate(side * 0.175, 0, 0);
     }
-
-    cloth("jacket", 0, 0.92, 0, 0.4, 0.208, 0.316);
   }
 
   oval(body, sash, 0.12, 0.884, 0.365, 0.039, 0.181, 0.023).rotation.z = 0.25;
   oval(body, sash, 0.046, 0.926, 0.352, 0.038, 0.125, 0.023).rotation.x = -0.17;
-  cloth("jacket", 0, 1.119, 0, 0.38, 0.284, 0.305);
-  const shoe = new T.MeshLambertMaterial({ color: 0x39272a });
+  const hem = look.cut === "pants" ? 0.794 : 0.929;
+  cloth("jacket", [
+    [hem, 0.397, 0.319],
+    [hem + 0.033, 0.393, 0.316],
+    [1.025, 0.347, 0.293],
+    [1.17, 0.369, 0.306],
+    [1.245, 0.34, 0.28],
+    [1.314, 0.235, 0.21],
+    [1.36, 0.159, 0.142],
+  ]);
+  const slipper = loft(
+    [
+      [-0.094, 0, 0, 0x342633],
+      [-0.078, 0.116, 0.176, 0x322331],
+      [-0.021, 0.129, 0.203, 0x482f3a],
+      [0.02, 0.111, 0.18, 0x482f3a],
+      [0.09, 0.091, 0.121, 0x442838],
+      [0.105, 0, 0, 0x342633],
+    ],
+    10,
+  );
+  const shoe = new T.MeshLambertMaterial({ vertexColors: true });
   const feet = [-1, 1].map((s) => {
     // A continuous sleeve slopes away from the skirt to a narrow wrist.
     const dye = dyes[look.jacket].color;
     const sleeve = surface(
       [
         [0.101, -0.211, dye],
-        [0.113, -0.16, dye],
+        [0.121, -0.158, dye],
+        [0.144, -0.055, dye],
         [0.126, 0.095, dye],
         [0.115, 0.174, dye],
         [0.077, 0.224, dye],
@@ -149,7 +174,7 @@ export function walker(look: Appearance = initialLook) {
         .translate(s * 0.42, 1.078, 0);
     }
 
-    oval(body, skin, s * 0.532, 0.816, 0.046, 0.072, 0.082, 0.081);
+    oval(body, skin, s * 0.532, 0.816, 0.046, 0.065, 0.077, 0.069);
     oval(
       body,
       0xfff5de,
@@ -170,8 +195,7 @@ export function walker(look: Appearance = initialLook) {
       0.047,
       0.047,
     ).rotation.z = s * 0.24;
-    const foot = new T.Mesh(smallSphere, shoe);
-    foot.scale.set(0.132, 0.105, 0.19);
+    const foot = new T.Mesh(slipper, shoe);
     foot.position.set(s * 0.16, 0.103, 0.065);
     body.add(foot);
 
@@ -276,83 +300,4 @@ function addOrnament(
   }
 
   return ornament;
-}
-
-function addFace(
-  look: Appearance,
-  head: T.Group,
-  oval: ReturnType<typeof modelParts>["oval"],
-) {
-  const ink = 0x241d2b;
-  for (const s of [-1, 1]) {
-    const x = s * 0.184;
-    switch (look.eyes) {
-      case "round":
-        oval(head, ink, x, -0.042, 0.451, 0.056, 0.086, 0.043, true);
-        break;
-      case "soft":
-      case "almond":
-        oval(head, ink, x, -0.044, 0.453, 0.076, 0.048, 0.04, true).rotation.z =
-          s * (look.eyes === "soft" ? -0.19 : 0.19);
-        break;
-      case "happy":
-        for (const side of [-1, 1]) {
-          oval(
-            head,
-            ink,
-            x + side * 0.032,
-            -0.044,
-            0.461 - side * s * 0.012,
-            0.052,
-            0.017,
-            0.019,
-          ).rotation.z = -side * 0.54;
-        }
-
-        break;
-    }
-
-    if (look.brows === "straight") {
-      oval(head, 0x563335, x, 0.083, 0.443, 0.082, 0.019, 0.019).rotation.y =
-        s * 0.37;
-    } else if (look.brows === "arched") {
-      for (const side of [-1, 1]) {
-        oval(
-          head,
-          0x563335,
-          x + side * 0.036,
-          0.085,
-          0.445 - side * s * 0.014,
-          0.051,
-          0.014,
-          0.018,
-        ).rotation.z = -side * 0.31;
-      }
-    }
-
-    const cheek = cheeks[look.cheeks];
-    if (cheek !== null) {
-      const dot = look.cheeks === "yeonji";
-      oval(
-        head,
-        cheek,
-        s * 0.299,
-        -0.137,
-        0.385,
-        dot ? 0.048 : 0.077,
-        dot ? 0.048 : 0.039,
-        0.032,
-      ).rotation.y = s * 0.68;
-    }
-  }
-
-  const tint = lips[look.lips];
-  if (tint === null) {
-    oval(head, 0x8d4743, 0, -0.174, 0.461, 0.054, 0.023, 0.014);
-  } else {
-    oval(head, tint, 0, -0.181, 0.462, 0.064, 0.033, 0.019);
-    for (const s of [-1, 1]) {
-      oval(head, tint, s * 0.027, -0.163, 0.462, 0.041, 0.021, 0.017);
-    }
-  }
 }

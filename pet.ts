@@ -1,3 +1,4 @@
+import { contactShadow } from "./contact.ts";
 import { elevation } from "./crossings.ts";
 import * as T from "three";
 import type { companionTrail } from "./companion";
@@ -20,16 +21,7 @@ export function petModel(id: Appearance["pet"]) {
   const tail = new T.Mesh(parts.tail, material);
   const legs = new T.InstancedMesh(parts.paw, material, 4);
   legs.boundingSphere = new T.Sphere(new T.Vector3(0, 0.2, 0), 0.66);
-  const shade = new T.Mesh(
-    new T.CircleGeometry(0.38, 16),
-    new T.MeshBasicMaterial({
-      color: 0x413047,
-      transparent: true,
-      opacity: 0.22,
-      depthWrite: false,
-    }),
-  );
-  shade.rotation.x = -Math.PI / 2;
+  const shade = contactShadow(0.49, 0.35);
   shade.scale.y = 1.35;
   shade.position.y = 0.022;
   rig.add(torso, tail, legs, shade);

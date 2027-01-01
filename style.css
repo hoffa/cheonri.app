@@ -1032,3 +1032,8 @@ body:has(#hint:not([hidden])) #summit {
 #conversation:has(#responses[inert]) #line {
   cursor: pointer;
 }
+
+#cheeks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}

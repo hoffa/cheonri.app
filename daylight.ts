@@ -22,8 +22,8 @@ const keys = [
   night,
   { ...night, minute: 5 * 60 },
   light(6, 0xff9055, 0xffcad1, 0xc99295, 0xffc2ab),
-  light(8, 0xffebca, 0xfff6e8, 0xffcec2, 0xffffff),
-  light(16, 0xffebca, 0xfff6e8, 0xffcec2, 0xffffff),
+  light(8, 0xffe8bd, 0xf0f5ff, 0xdac9c7, 0xffffff),
+  light(16, 0xffe8bd, 0xf0f5ff, 0xdac9c7, 0xffffff),
   light(18, 0xff7d39, 0xffb082, 0xd5827f, 0xffb188),
   light(19, 0x9e607e, 0xc099cd, 0x985982, 0xb590ae),
   { ...night, minute: 20 * 60 },
@@ -73,6 +73,6 @@ export function daylight(
     }
 
     path.copy(ground);
-    shadow.set(winter ? 0x495578 : 0x413047).multiply(ground);
+    shadow.set(winter ? 0x495578 : 0x37324c).multiply(ground);
   };
 }

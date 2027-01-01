@@ -1,3 +1,4 @@
+import { contactShadow } from "./contact.ts";
 import { worldSize, portraitSize, portraitSpan } from "./pixels.ts";
 import { followCamera, type Orbit } from "./orbit.ts";
 import { outlook } from "./horizon.ts";
@@ -40,16 +41,7 @@ export function walkingScene(
   let model = walker(look);
   const shadowNormal = new T.Vector3();
   const up = new T.Vector3(0, 0, 1);
-  const shadow = new T.Mesh(
-    new T.CircleGeometry(0.54, 20),
-    new T.MeshBasicMaterial({
-      color: 0x413047,
-      transparent: true,
-      opacity: 0.27,
-      depthWrite: false,
-    }),
-  );
-  shadow.rotation.x = -Math.PI / 2;
+  const shadow = contactShadow(0.73, 0.39);
   shadow.position.set(0.11, 0.01, -0.06);
   const sky = new T.HemisphereLight(0xfff6e8, 0xffcec2, 1.55);
   const illuminate = daylight(

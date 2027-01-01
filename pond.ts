@@ -122,10 +122,10 @@ export function paintPond(c: CanvasRenderingContext2D, season: Season) {
     }
   }
 
-  for (let i = 0; i < 105; i++) {
+  for (let i = 0; i < 76; i++) {
     const x = 2.1 + 3.58 * Math.sin(i * 7.17);
     const z = 7.15 + ((i * 1.758) % 5.14);
-    c.fillStyle = i % 5 ? "#76aba2" : "#c5dfbc";
+    c.fillStyle = i % 5 ? "#7ab1acb3" : "#ffedbfbd";
     c.fillRect(x, z, 0.14 + (i % 4) * 0.11, 0.063);
   }
 

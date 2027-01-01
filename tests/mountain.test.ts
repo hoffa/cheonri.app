@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { Group, Mesh, MeshLambertMaterial, type Object3D } from "three";
 import {
   onTrail,
+  regionAt,
   profile,
   trailhead,
   summit,
@@ -23,7 +24,7 @@ await test("walk from the courtyard to the summit and back with a pet", () => {
     const guide = roadWalk();
     for (const destination of [summit, 0]) {
       guide.start(destination);
-      for (let i = 0; i < hz * 330 && guide.active; i++) {
+      for (let i = 0; i < hz * 820 && guide.active; i++) {
         const y = elevation(p);
         guide.step(p, { x: 0, z: 0 }, 1 / hz, 0.8, obstacles);
         pet.follow(p, 1 / hz);
@@ -34,7 +35,7 @@ await test("walk from the courtyard to the summit and back with a pet", () => {
         }
       }
       assert.ok(Math.abs(p.x - destination) < 0.2);
-      assert.equal(elevation(p), destination === summit ? 306 : 0);
+      assert.equal(elevation(p), destination === summit ? 712 : 0);
     }
   }
 });
@@ -43,7 +44,7 @@ await test("manual walking stays on the ridge and reloads only valid positions",
   const p = createWalker();
   p.x = trailhead;
   const manual = roadWalk();
-  for (let i = 0; i < 4000; i++) {
+  for (let i = 0; i < 10000; i++) {
     manual.step(p, { x: -1, z: 1 }, 0.1, 0, obstacles);
     assert.ok(onTrail(p));
   }
@@ -97,4 +98,16 @@ await test("a bounded window disposes every evicted terrain buffer, including se
   assert.equal(built, released);
   assert.ok(built >= (2 * (trailhead - summit)) / patchLength);
   material.dispose();
+});
+
+await test("every named region can be reached directly and reproduced from its profile", () => {
+  let previous = 0;
+  for (const leg of legs) {
+    const middle = (leg.end + previous) / 2;
+    assert.equal(regionAt(middle), leg.region);
+    assert.equal(profile(middle).z, leg.bend);
+    assert.ok(leg.end > previous);
+    previous = leg.end;
+  }
+  assert.equal(trailhead - summit, 2224);
 });

@@ -1,21 +1,22 @@
 // End distances are cumulative. The bend is the signed lateral offset
 // halfway along each leg. Leg endpoints sit on the route's reference axis.
 type Leg = { end: number; height: number; bend: number };
-export function routeProfile(legs: readonly Leg[]) {
+export function routeProfile<T extends Leg>(legs: readonly T[]) {
   let length = 0;
   let level = 0;
-  const spans = legs.map(({ end, height, bend }) => {
+  const spans = legs.map((source) => {
+    const { end, height, bend } = source;
     if (!(end > length) || ![end, height, bend].every(Number.isFinite)) {
       throw new Error(
         "Route legs need increasing distances and finite coordinates",
       );
     }
-    const span = { start: length, base: level, end, height, bend };
+    const span = { start: length, base: level, end, height, bend, source };
     length = end;
     level = height;
     return span;
   });
-  function sample(distance: number) {
+  function locate(distance: number) {
     // Binary search keeps a distant sample independent of the path taken.
     let left = 0;
     let right = spans.length - 1;
@@ -30,14 +31,24 @@ export function routeProfile(legs: readonly Leg[]) {
       } else if (distance <= leg.start && mid > 0) {
         right = mid - 1;
       } else {
-        const t = Math.max(0, (distance - leg.start) / (leg.end - leg.start));
-        return {
-          z: leg.bend * Math.sin(Math.PI * t),
-          y: leg.base + t * (leg.height - leg.base),
-        };
+        return leg;
       }
     }
-    return { z: 0, y: level };
+    return spans.at(-1);
   }
-  return { length, sample };
+  function sample(distance: number) {
+    const leg = locate(distance);
+    if (!leg) {
+      return { y: 0, z: 0 };
+    }
+    const t = Math.min(
+      1,
+      Math.max(0, (distance - leg.start) / (leg.end - leg.start)),
+    );
+    return {
+      z: leg.bend * Math.sin(Math.PI * t),
+      y: leg.base + t * (leg.height - leg.base),
+    };
+  }
+  return { length, sample, at: (distance: number) => locate(distance)?.source };
 }

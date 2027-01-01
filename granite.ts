@@ -3,8 +3,8 @@ import type { Model } from "./model.ts";
 
 // Tapered granite blades, each with a fractured shoulder and a snow line.
 // Reuse one template and bake its faces into the surrounding terrain batch.
-const shaft = new T.CylinderGeometry(0.31, 0.62, 1, 7, 1, true).toNonIndexed();
-const cap = new T.CylinderGeometry(0.11, 0.32, 1, 7).toNonIndexed();
+const shaft = new T.CylinderGeometry(0.31, 0.62, 1, 5, 1, true).toNonIndexed();
+const cap = new T.CylinderGeometry(0, 0.32, 1, 5, 1, true).toNonIndexed();
 
 export function granite(
   m: Model,
@@ -32,7 +32,7 @@ export function granite(
       snow ? 0xe8f4ff : 0xa79e8c,
       cap,
     );
-    for (let j = 0; j < 3; j++) {
+    for (let j = 0; j < 2; j++) {
       const ledge = high - scale * (0.18 + j * 0.3);
       m.add(
         at + width * 0.09,

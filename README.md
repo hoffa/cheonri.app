@@ -110,7 +110,7 @@ Place a jangdokdae (장독대), pyeongsang (평상) or tiled wall in `layout.ts`
 
 ## Music
 
-Tap the music note to start **After the Rain**, an original plucked-string loop inspired by gayageum playing. This is a synthesized piece. Playback pauses in hidden tabs and the audio downloads only after you enable it. To edit the melody or timbre, change `music/render.mjs` and run `node music/render.mjs` with FFmpeg installed. The committed MP3 keeps synthesis out of the browser and FFmpeg out of routine builds.
+Tap the music note to start **The Persimmon Thief**, an original tune in 6/8. A plucked melody and breathy flute trade short phrases over quiet drum taps. The synthesized sounds take inspiration from gayageum, danso and janggu. Playback pauses in hidden tabs and the audio downloads only after you enable it. To edit the melody or timbre, change `music/render.mjs` and run `node music/render.mjs` with FFmpeg installed. The committed MP3 keeps synthesis out of the browser and FFmpeg out of routine builds.
 
 ## Camera and rendering
 

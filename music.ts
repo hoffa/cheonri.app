@@ -16,7 +16,7 @@ export function courtyardMusic(button: HTMLButtonElement) {
       return;
     }
     if (!song.src) {
-      song.src = "./after-rain.mp3";
+      song.src = "./persimmon-thief.mp3";
     }
 
     void song.play().catch((error: unknown) => {

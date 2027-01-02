@@ -1,4 +1,4 @@
-import { shapeSection } from "./workshop";
+import { sculpt } from "./workshop";
 import { enterVillage } from "./village";
 import { test, expect, type Page } from "@playwright/test";
 
@@ -16,10 +16,8 @@ function inputs(page: Page, touch: boolean) {
 
   const shape = async () => {
     await hit("Shape a bowl");
-    for (let i = 0; i < 3; i++) {
-      await shapeSection(page, touch, i);
-    }
-
+    await sculpt(page, touch);
+    await hit("Fire clay");
     await expect(page.locator("#conversation")).toBeVisible();
   };
 
@@ -131,8 +129,8 @@ test("the isolated workshop can sell, spend, and run a Korean lesson", async ({
   await expect(page.locator("#journey")).toContainText("Jade bowl");
   await page.locator("#language").selectOption("ko");
   await jump("Play pottery");
-  await expect(page.locator("canvas")).toHaveAccessibleName(/굽 잡기/);
-  await expect(page.locator("#workshop-title")).toHaveText("굽 잡기");
+  await expect(page.locator("canvas")).toHaveAccessibleName(/물레질/);
+  await expect(page.locator("#workshop-title")).toHaveText("물레질");
   await page.getByRole("button", { name: "돌아가기", exact: true }).click();
   await page.goto("/");
   await enterVillage(page);

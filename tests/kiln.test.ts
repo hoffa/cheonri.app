@@ -8,7 +8,7 @@ import { father } from "../content/father.ts";
 import { words } from "../locales/story/kiln.ts";
 import { obstacles } from "../layout.ts";
 import { villageLife } from "../simulation/life.ts";
-import { wheel, clayOffset, sections, quality } from "../simulation/pottery.ts";
+import { wheel, blank, quality } from "../simulation/pottery.ts";
 import {
   emptyInventory,
   readInventory,
@@ -18,25 +18,30 @@ import {
 
 const kiln = father.schedule[1].place;
 const home = { x: 0, z: 0 };
-await test("the wheel locks each section, rewards accuracy and can collapse immediately", () => {
-  const game = wheel();
-  assert.equal(clayOffset(sections[0], 43.2), 0);
-  game.press(86);
-  game.press(0);
-  assert.ok(game.failed);
-  assert.equal(game.result, undefined);
-  assert.equal(quality([0, 0, 0]), 100);
-  assert.equal(quality([-30, 60, 0]), 70);
+await test("overstretching can be reversed before release, while Father steadies young hands", () => {
+  for (const assisted of [true, false]) {
+    const clay = wheel(assisted);
+    clay.down({ x: 59, y: -44 });
+    clay.move({ x: 120, y: -90 });
+    assert.equal(clay.danger, !assisted);
+    clay.move({ x: 60, y: -48 });
+    assert.ok(!clay.danger);
+    clay.up({ x: 120, y: -90 });
+    assert.equal(clay.failed, !assisted);
+    assert.equal(clay.ready, assisted);
+  }
+
+  assert.equal(quality(blank()), 100);
 });
 await test("only the owner can spend a bowl, once, and a displayed bowl survives a reload", () => {
   const shop = emptyInventory();
-  assert.ok(craft(shop, [0, 0, 0], 1));
-  assert.ok(!craft(shop, [1, 1, 1], 1));
+  assert.ok(craft(shop, blank(), 1));
+  assert.ok(!craft(shop, blank(), 1));
   assert.ok(!useBowl(shop, 1, "glaze"));
   assert.ok(useBowl(shop, 1, "sell"));
   assert.equal(shop.coins, 6);
   assert.ok(!useBowl(shop, 1, "sell"));
-  assert.ok(craft(shop, [1, 2, 3], 1));
+  assert.ok(craft(shop, blank(), 1));
   assert.ok(!useBowl(shop, 1, "display"));
   assert.ok(useBowl(shop, 2, "glaze"));
   assert.ok(!useBowl(shop, 2, "glaze"));
@@ -45,7 +50,7 @@ await test("only the owner can spend a bowl, once, and a displayed bowl survives
   assert.ok(!useBowl(shop, 2, "sell"));
   const restored = readInventory({ ...shop, carried: shop.displayed }, 1);
   assert.deepEqual(restored, shop);
-  assert.ok(craft(shop, [10, -10, 50], 2));
+  assert.ok(craft(shop, blank(), 2));
   assert.ok(!useBowl(shop, 3, "display"));
   const broken = readInventory(
     {
@@ -66,26 +71,31 @@ await test("a pouch gift, invitation, unfinished lesson and completed bowl survi
   original.more();
   original.choose("invite");
   original.choose("wheel");
-  assert.equal(original.session, undefined);
+  assert.equal(Boolean(original.session), false);
   original.end();
   original.talk(kiln);
   original.choose("wheel");
-  original.press(0);
+  original.session?.down({ x: 60, y: 0 });
+  original.session?.up({ x: 78, y: 0 });
   const life = villageLife(village, obstacles, original.serialize());
   assert.equal(life.gifts, 1);
   assert.equal(life.memories.invited, 1);
-  assert.equal(life.session, undefined);
+  assert.equal(Boolean(life.session), false);
   assert.equal(life.inventory.made, 0);
   life.talk(kiln);
   life.choose("wheel");
-  life.press(100);
+  life.session?.down({ x: 60, y: 0 });
+  life.session?.up({ x: 0, y: 0 });
+  life.fire();
   assert.equal(life.conversation()?.line, words.again);
   life.more();
   life.choose("wheel");
-  for (const n of [-5, 2, 9, 4]) {
-    life.press(n);
-  }
-
+  life.session?.down({ x: 60, y: 0 });
+  life.session?.up({ x: 80, y: 0 });
+  const shape = life.session?.profile;
+  assert.ok(shape);
+  life.fire();
+  life.fire();
   assert.equal(life.inventory.made, 1);
   life.more();
   life.choose("display");
@@ -95,6 +105,7 @@ await test("a pouch gift, invitation, unfinished lesson and completed bowl survi
   life.choose("display");
   const next = villageLife(village, obstacles, life.serialize());
   assert.equal(next.actors[0]?.look.ornament, "pouch");
+  assert.deepEqual(next.inventory.displayed?.profile, shape);
   const group = new Group();
   const draw = displayBowl(group);
   draw(next.inventory.displayed);
@@ -116,7 +127,7 @@ await test("Father walks between home and the wheel, and cannot teach en route",
   life.tick(0.3);
   life.talk(actor.pose);
   life.choose("wheel");
-  assert.equal(life.session, undefined);
+  assert.equal(Boolean(life.session), false);
   life.end();
   for (const hour of [6, 19, 0]) {
     if (hour !== 6) {

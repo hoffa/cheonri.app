@@ -36,18 +36,11 @@ export async function stroke(page: Page, touch: boolean, points: Point[]) {
   }
 }
 
-export async function shapeSection(page: Page, touch: boolean, index: number) {
-  const section = [
-    { x: 43, y: 55 },
-    { x: 79, y: 4 },
-    { x: 96, y: -58 },
-  ][index];
-  if (!section) {
-    throw new Error("Unknown section");
-  }
-
-  await expect(page.locator("canvas")).toHaveAccessibleName(
-    new RegExp(String(index + 1) + " / 3"),
-  );
-  await stroke(page, touch, [{ x: section.x - 10, y: section.y }, section]);
+export async function sculpt(page: Page, touch: boolean) {
+  await expect(page.locator("#workshop-title")).toHaveText("Pottery");
+  await stroke(page, touch, [
+    { x: 60, y: 0 },
+    { x: 84, y: 0 },
+  ]);
+  await expect(page.locator("#workshop-finish")).toBeEnabled();
 }

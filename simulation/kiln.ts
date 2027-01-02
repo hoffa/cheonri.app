@@ -1,45 +1,39 @@
 import { words } from "../locales/story/kiln.ts";
-import { wheel } from "./pottery.ts";
+import { wheel, type Wheel } from "./pottery.ts";
 import { craft } from "./inventory.ts";
 import type { Save } from "./story.ts";
 
 export function potteryLesson() {
-  let session: ReturnType<typeof wheel> | undefined;
-
-  function press(offset: number, state: Save, today: number) {
-    if (!session) {
-      return undefined;
-    }
-
-    session.press(offset);
-    if (session.failed) {
-      session = undefined;
-
-      return words.again;
-    }
-
-    const result = session.result;
-    if (!result) {
-      return undefined;
-    }
-
-    session = undefined;
-    craft(state.inventory, result, today);
-
-    return state.inventory.displayed ? words.repeat : words.finish;
-  }
+  let session: Wheel | undefined;
 
   return {
     start() {
       session = wheel();
     },
-    press,
+
+    fire(state: Save, today: number) {
+      if (!session) {
+        return undefined;
+      }
+      if (session.failed) {
+        session = undefined;
+
+        return words.again;
+      }
+      if (!session.ready || !craft(state.inventory, session.profile, today)) {
+        return undefined;
+      }
+
+      session = undefined;
+
+      return state.inventory.displayed ? words.repeat : words.finish;
+    },
+
     cancel() {
       session = undefined;
     },
 
-    get session():
-      Pick<ReturnType<typeof wheel>, "marks" | "stage"> | undefined {
+    get session() {
       return session;
     },
   };

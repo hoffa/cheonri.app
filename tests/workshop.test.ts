@@ -2,19 +2,44 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { archery, arrows } from "../simulation/archery.ts";
 import { stitch, stitches, sewing } from "../simulation/sewing.ts";
-import { sections, radius, clayOffset } from "../simulation/pottery.ts";
+import { wheel, rings, validProfile } from "../simulation/pottery.ts";
+import { clayMesh } from "../clay-mesh.ts";
 import { stations, practiceAt, obstacles } from "../layout.ts";
 import { walkerRadius } from "../walk.ts";
-await test("both sides of the wheel map back to the kept profile", () => {
-  for (const part of sections) {
-    for (const mark of [-85, -20, 0, 17, 85]) {
-      const x = 240 * radius(part, mark);
-      assert.equal(clayOffset(part, x), mark);
-      assert.equal(clayOffset(part, -x), mark);
-    }
-
-    assert.equal(clayOffset(part, 300), 100);
+await test("free shaping is symmetric, reversible and updates the same vertex buffer", () => {
+  const clay = wheel();
+  const mesh = clayMesh(48, rings);
+  const position = mesh.geometry.getAttribute("position");
+  const original = clay.profile;
+  mesh.update(original);
+  clay.down({ x: 60, y: 10 });
+  clay.move({ x: 42, y: 10 });
+  assert.notDeepEqual(clay.profile, original);
+  clay.cancel();
+  assert.deepEqual(clay.profile, original);
+  for (const side of [-1, 1]) {
+    clay.reset();
+    clay.down({ x: side * 60, y: 10 });
+    clay.up({ x: side * 42, y: 10 });
+    assert.ok(clay.ready);
+    assert.ok((clay.profile.radii[32] ?? 0) < 45);
+    assert.ok((clay.profile.radii[0] ?? 0) > 55);
+    mesh.update(clay.profile);
+    assert.equal(mesh.geometry.getAttribute("position"), position);
+    assert.ok(position.array.every(Number.isFinite));
+    assert.ok(
+      Math.abs(position.getZ(33 * 48) - (clay.profile.radii[32] ?? 0)) < 0.001,
+    );
+    assert.ok(validProfile(clay.profile));
   }
+
+  mesh.geometry.dispose();
+  assert.ok(
+    !validProfile({
+      height: 110,
+      radii: Array.from({ length: rings }, () => NaN),
+    }),
+  );
 });
 await test("an arrow lands where the sight was released and cannot be shot twice", () => {
   const game = archery();

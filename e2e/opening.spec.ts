@@ -1,4 +1,4 @@
-import { shapeSection } from "./workshop";
+import { sculpt } from "./workshop";
 import { expect, test } from "@playwright/test";
 
 test.use({ reducedMotion: "reduce" });
@@ -39,11 +39,11 @@ test("make Mother's needle bowl, resume at the wheel and wake up in the village"
   await visit("Mother");
   await visit("Father");
   await expect(page.locator("#workshop-hint")).toBeVisible();
-  await shapeSection(page, hasTouch, 0);
+  await sculpt(page, hasTouch);
   await page.keyboard.press("Escape");
   await press("#continue");
-  await shapeSection(page, hasTouch, 1);
-  await shapeSection(page, hasTouch, 2);
+  await expect(page.locator("#workshop-finish")).toBeEnabled();
+  await press("#workshop-finish");
   await press("#advance");
   await visit("Mother");
   await expect(page.locator("#passage")).toContainText("Age eighteen");

@@ -10,15 +10,45 @@ function write(node: HTMLElement, value: string) {
   }
 }
 
-export function workshopHud(canvas: HTMLCanvasElement, close: () => void) {
+export function workshopHud(
+  canvas: HTMLCanvasElement,
+  close: () => void,
+  redraw: () => void,
+) {
   const back = element("#workshop-back", HTMLButtonElement);
   const title = element("#workshop-title", HTMLElement);
   const progress = element("#workshop-progress", HTMLElement);
   const hint = element("#workshop-hint", HTMLElement);
+  const actions = element("#workshop-actions", HTMLElement);
+  const reset = element("#workshop-reset", HTMLButtonElement);
+  const finish = element("#workshop-finish", HTMLButtonElement);
+  let current: Activity | undefined;
+  reset.onclick = () => {
+    current?.actions?.reset();
+    redraw();
+  };
+
+  finish.onclick = () => {
+    current?.actions?.finish();
+    redraw();
+  };
+
   back.onclick = close;
 
   function update(game: Activity, lang: Language) {
+    current = game;
     const result = game.result();
+    const visible = game.actions !== undefined && result === undefined;
+    if (actions.hidden === visible) {
+      actions.hidden = !visible;
+    }
+    if (game.actions) {
+      const ready = game.actions.ready();
+      if (finish.disabled === ready) {
+        finish.disabled = !ready;
+      }
+    }
+
     write(title, game.heading());
     write(progress, game.progress());
     write(
@@ -33,6 +63,8 @@ export function workshopHud(canvas: HTMLCanvasElement, close: () => void) {
     update,
     show(game: Activity, lang: Language) {
       update(game, lang);
+      reset.textContent = workshopText.reset[lang];
+      finish.textContent = workshopText.fire[lang];
       back.ariaLabel = workshopText.leave[lang];
       document.body.dataset["activity"] = "";
       canvas.removeAttribute("aria-describedby");
@@ -43,6 +75,7 @@ export function workshopHud(canvas: HTMLCanvasElement, close: () => void) {
     },
 
     hide() {
+      current = undefined;
       delete document.body.dataset["activity"];
       canvas.removeAttribute("aria-labelledby");
       canvas.setAttribute("aria-describedby", "hint");

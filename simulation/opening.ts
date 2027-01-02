@@ -1,19 +1,7 @@
 import { opening } from "../content/opening.ts";
-import { wheel, collapseLimit } from "./pottery.ts";
+import { validProfile, wheel, type Profile } from "./pottery.ts";
 
 const lesson = opening.findIndex((step) => step.kind === "wheel");
-
-function validMarks(value: unknown): value is number[] {
-  return (
-    Array.isArray(value) &&
-    value.every(
-      (n: unknown) =>
-        typeof n === "number" &&
-        Number.isInteger(n) &&
-        Math.abs(n) <= collapseLimit,
-    )
-  );
-}
 
 function restore(raw: string | null) {
   if (raw === null) {
@@ -26,8 +14,7 @@ function restore(raw: string | null) {
       typeof saved !== "object" ||
       saved === null ||
       !("id" in saved) ||
-      !("marks" in saved) ||
-      !validMarks(saved.marks)
+      !("profile" in saved)
     ) {
       return;
     }
@@ -36,36 +23,30 @@ function restore(raw: string | null) {
       saved.id === "village"
         ? opening.length
         : opening.findIndex((step) => step.id === saved.id);
-    const count = saved.marks.length;
-    if (index === -1) {
-      return;
-    }
-    if (index === opening.length && count === 0) {
-      return { index, marks: [] };
-    }
-    if (index < lesson && count !== 0) {
-      return;
-    }
-    if (index === lesson && count >= 3) {
-      return;
-    }
-    if (index > lesson && count !== 3) {
+    if (index < 0) {
       return;
     }
 
-    return { index, marks: saved.marks };
+    const profile = saved.profile;
+    if (profile === null) {
+      if (index <= lesson || index === opening.length) {
+        return { index };
+      }
+    } else if (index >= lesson && validProfile(profile)) {
+      return { index, profile };
+    }
   } catch {
     return;
   }
+
+  return undefined;
 }
 
 export function firstBowl(raw: string | null = null) {
   const saved = restore(raw);
   let index = saved?.index ?? 0;
-  const clay = wheel();
-  for (const mark of saved?.marks ?? []) {
-    clay.press(mark);
-  }
+  const clay = wheel(true, saved?.profile);
+  let bowl: Profile | undefined = index > lesson ? saved?.profile : undefined;
 
   return {
     get current() {
@@ -73,18 +54,16 @@ export function firstBowl(raw: string | null = null) {
     },
 
     get session() {
-      return opening[index]?.kind === "wheel" && !clay.result
-        ? clay
-        : undefined;
+      return index === lesson && !bowl ? clay : undefined;
     },
 
     get bowl() {
-      return clay.result;
+      return bowl;
     },
 
-    press(offset: number) {
-      if (opening[index]?.kind === "wheel") {
-        clay.press(Math.round(offset * 0.65));
+    fire() {
+      if (index === lesson && clay.ready) {
+        bowl = clay.profile;
       }
     },
 
@@ -93,7 +72,7 @@ export function firstBowl(raw: string | null = null) {
     },
 
     advance() {
-      if (opening[index]?.kind === "wheel" && !clay.result) {
+      if (index === lesson && !bowl) {
         return;
       }
       if (opening[index]) {
@@ -104,7 +83,8 @@ export function firstBowl(raw: string | null = null) {
     serialize() {
       return JSON.stringify({
         id: opening[index]?.id ?? "village",
-        marks: clay.marks,
+        profile:
+          bowl ?? (index === lesson ? clay.committed : undefined) ?? null,
       });
     },
   };

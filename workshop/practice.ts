@@ -1,7 +1,7 @@
 import { archery, arrows } from "../simulation/archery";
 import { sewing, stitch, stitches } from "../simulation/sewing";
 import { wheel } from "../simulation/pottery";
-import { practiceWheel } from "./pottery";
+import { pottery } from "./pottery";
 import { workshopText as labels } from "../locales/story/workshop";
 import type { Language } from "../locales";
 import { formats } from "../locales/format";
@@ -239,5 +239,5 @@ function embroidery(lang: Language): Activity {
 export const practice = {
   archery: range,
   sewing: embroidery,
-  pottery: (lang: Language) => practiceWheel(lang, wheel()),
+  pottery: (lang: Language) => pottery(lang, wheel(), () => {}),
 };

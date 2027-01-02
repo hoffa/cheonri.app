@@ -41,10 +41,7 @@ export const words = {
     ko: "옆면이 주저앉았네. 손에 물을 묻히고 다시 해 보자.",
   },
   lesson: {
-    en: "Drag the clay to the jade ring and release",
-    ko: "흙을 옥색 고리까지 끌고 놓으세요",
+    en: "Drag the sides to shape. Lift the rim to stretch.",
+    ko: "옆면을 밀고 당기고, 가장자리를 위로 끌어 올려 보세요.",
   },
-  foot: { en: "Set the foot", ko: "굽 잡기" },
-  belly: { en: "Round the sides", ko: "몸통 빚기" },
-  rim: { en: "Finish the rim", ko: "입술 다듬기" },
 } satisfies Record<string, Line>;

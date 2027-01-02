@@ -1,5 +1,7 @@
 import type { Line } from "../index.ts";
 export const workshopText = {
+  reset: { en: "Start over", ko: "다시 빚기" },
+  fire: { en: "Fire clay", ko: "굽기" },
   pottery: { en: "Pottery", ko: "물레질" },
   archery: { en: "Archery", ko: "활쏘기" },
   sewing: { en: "Plum embroidery", ko: "매화 자수" },

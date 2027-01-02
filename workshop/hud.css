@@ -90,3 +90,49 @@
     min-height: 32px;
   }
 }
+
+#workshop-progress:empty {
+  display: none;
+}
+
+#workshop-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+#workshop-actions:not([hidden]) {
+  display: flex;
+  gap: 8px;
+}
+
+#workshop-actions button {
+  padding: 0 18px;
+  border-radius: 10px;
+}
+
+#workshop-finish {
+  background: #245849;
+  color: #fff2cc;
+}
+
+#workshop-finish:disabled {
+  background: #55544a;
+  color: #ddd4be;
+  border-color: #938571;
+}
+
+@media (height<=630px) and (orientation: landscape) {
+  #workshop-actions:not([hidden]) {
+    position: absolute;
+    right: 4px;
+    bottom: 0;
+    flex-direction: column;
+  }
+
+  #workshop-actions button {
+    padding: 0 8px;
+    font-size: 14px;
+  }
+}

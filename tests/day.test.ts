@@ -23,9 +23,9 @@ function visit(life: Life, id: string) {
 function shape(life: Life) {
   visit(life, "father");
   life.choose("wheel");
-  for (const mark of [0, 8, 0]) {
-    life.press(mark);
-  }
+  life.session?.down({ x: 60, y: 0 });
+  life.session?.up({ x: 84, y: 0 });
+  life.fire();
 
   life.more();
 }

@@ -139,11 +139,11 @@ Practice near home between the door and pond. Approach the wheel, embroidered ta
 
 - **Archery** — Hold anywhere below the target. Slide to compensate for the wind and sway. Release three arrows for up to 30 points.
 - **Plum embroidery** — Start at the gold dot. Trace clockwise, lifting and resuming from the last stitch as needed. Closer stitches score higher.
-- **Pottery** — The practice wheel scores the profile out of 100. To make a bowl you can keep, visit Father.
+- **Pottery** — Push in or pull out anywhere along the turning wall. Drag the rim up or down to change height. Start over freely or fire the piece for a score based on smoothness and wall thickness. To make a bowl you can keep, visit Father.
 
-`workshop/stage.ts` routes input and paints into the existing WebGL view. Each activity owns its rules in `simulation/` and supplies a static backdrop, moving artwork and gesture handlers in `workshop/`. Keep all readable text and controls in `workshop/hud.ts` at native display resolution. The shorter viewport dimension spans 300 drawing units. The stage caches scenery, caps animations at 30 Hz and repaints still work on input. The village simulation and camera stay paused throughout.
+`workshop/stage.ts` routes input and paints into the existing WebGL view. Each activity owns its rules in `simulation/` and supplies a static backdrop, gesture handlers and either 2D paint or a 3D render pass in `workshop/`. Release 3D scene resources on exit and replay. Keep all readable text and controls in `workshop/hud.ts` at native display resolution. The shorter viewport dimension spans 300 drawing units. The stage caches scenery, runs at up to 60 Hz while dragging and 30 Hz otherwise and repaints still work on input. The village simulation and camera stay paused throughout.
 
-Ask Mother about Father and follow the arrow east, or visit the kiln directly between 06:00 and 19:00. Drag either edge of the clay toward the jade ring and release to set the foot, sides and rim in turn. Pulling too far collapses the clay. Father steadies the childhood attempt. You can retry for free. Leaving midway discards the attempt. Firing is immediate in this prototype.
+Ask Mother about Father and follow the arrow east, or visit the kiln directly between 06:00 and 19:00. Sculpt freely with a finger or mouse. Ease back before releasing if the wall gets too thin or the neck starts to close. Father steadies the childhood attempt. You can retry for free. Leaving midway discards the attempt. Firing is immediate in this prototype.
 
 ### Writing a conversation
 
@@ -160,7 +160,7 @@ Find Dalsu in the straw hat at the pond from 06:00 until 18:00, or jump to **Dal
 Talk to Mother to gather at the family table. Supper becomes available after crafting, giving Mother fish or yakgwa, or from 17:00 even without shopping. Give her the sweet before sitting down to share it. Tea is served automatically when available. Starting supper advances time to at least 19:15 and uses the day's meal. Leaving early ends the conversation. Father can advance the clock to the next morning.
 
 - **Activities** contribute actions to a fresh menu using `simulation/actions.ts`. Only commands currently offered by the active speaker can run. See `content/dialogue.ts` for the kiln, market and family supper. The screen renders translated choices and never handles payments.
-- **Inventory** in `simulation/inventory.ts` owns coins, one of each market good, one carried bowl and the display. `simulation/pottery.ts` scores the three radii independently. Daily memories belong to the story save. This pre-release build starts a fresh story and keeps wardrobe settings separate.
+- **Inventory** in `simulation/inventory.ts` owns coins, one of each market good, one carried bowl and the display. `simulation/pottery.ts` stores a fired vessel as 64 radii and a height. The wheel and table share the cross-section in `clay-mesh.ts`. Daily memories belong to the story save. This pre-release build starts a fresh story and keeps wardrobe settings separate.
 - **Playground** presets reset the sandbox story. Use **Market day** to start with a finished bowl at Bori's stall or **Family supper** to arrive with both purchases at dusk. Schedule jumps preserve progress. Browser tests shape clay with touch and mouse gestures.
 
 The opening camera is rotated 15 degrees. Daylight follows the village clock and fades street lanterns in at dusk. The lamp button toggles a hand lantern independently and remembers the setting per sandbox. The light pools and glows share an instanced mesh. They do not cast shadows.

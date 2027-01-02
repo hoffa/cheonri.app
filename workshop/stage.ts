@@ -72,6 +72,17 @@ export function workshop(
     };
   }
 
+  // A fast drag can enter browser fling handling and swallow the next tap
+  // on Fire. During a round the canvas uses pointer events exclusively.
+  canvas.addEventListener(
+    "touchstart",
+    (event) => {
+      if (game && event.cancelable) {
+        event.preventDefault();
+      }
+    },
+    { passive: false },
+  );
   canvas.addEventListener("pointerdown", (e) => {
     if (!game || pointer !== undefined || e.button !== 0) {
       return;

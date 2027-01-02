@@ -632,8 +632,9 @@ body:has(#hint:not([hidden])) #summit {
 .note-heading {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   margin-bottom: 4px;
+  color: #eaca95;
 }
 
 #history-note svg {
@@ -642,7 +643,6 @@ body:has(#hint:not([hidden])) #summit {
 
 #note-period {
   font-size: 12px;
-  color: #eaca95;
 }
 
 #note-title {

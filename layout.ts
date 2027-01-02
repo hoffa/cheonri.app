@@ -102,6 +102,9 @@ export const trees = [
 
 const footprints = {
   kiln: [3.6, 2.2],
+  archery: [1.35, 0.72],
+  sewing: [1.44, 0.82],
+  pottery: [1.3, 1.3],
   stand: [1.45, 0.86],
   well: [1.98, 1.98],
   lantern: [0.4, 0.4],
@@ -111,7 +114,7 @@ const footprints = {
 } as const;
 export type Fixture = keyof typeof footprints;
 
-function fixture(kind: Fixture, x: number, z: number) {
+function fixture<K extends Fixture>(kind: K, x: number, z: number) {
   const [width, depth] = footprints[kind];
 
   return { kind, x, z, halfX: width / 2, halfZ: depth / 2 };
@@ -120,7 +123,19 @@ function fixture(kind: Fixture, x: number, z: number) {
 export const kiln = fixture("kiln", 10.25, -2.45);
 export const stand = fixture("stand", -1.6, -4.65);
 export const homeJars = fixture("jangdokdae", -5.57, -2.8);
+export const stations = [
+  fixture("pottery", -3.25, 2.2),
+  fixture("sewing", -1.5, 4.95),
+  fixture("archery", 3.2, 3.35),
+];
+export function practiceAt(position: { x: number; z: number }) {
+  return stations.find(
+    (s) => Math.hypot(position.x - s.x, position.z - s.z) < 1.95,
+  )?.kind;
+}
+
 export const furnishings = [
+  ...stations,
   kiln,
   stand,
   homeJars,

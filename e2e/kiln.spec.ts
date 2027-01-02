@@ -1,3 +1,4 @@
+import { shapeSection } from "./workshop";
 import { enterVillage } from "./village";
 import { test, expect, type Page } from "@playwright/test";
 
@@ -14,28 +15,12 @@ function inputs(page: Page, touch: boolean) {
   };
 
   const shape = async () => {
-    // Freeze only the timing challenge so CI load cannot push a tap into the red.
-    const now = await page.evaluate(() => Date.now());
-    await page.clock.pauseAt(new Date(now + 2000));
     await hit("Shape a bowl");
-    await expect(page.locator("#wheel button")).toHaveAccessibleDescription(
-      /jade band.*collapse the clay/,
-    );
-    for (const [i, ms] of [710, 580, 490].entries()) {
-      const button = page.locator("#wheel button");
-      await expect(button).toContainText(String(i + 1) + " / 3");
-      await page.clock.fastForward(ms);
-      const x = Number(await page.locator("#wheel circle").getAttribute("cx"));
-      expect(Math.abs(x - 140)).toBeLessThan(20);
-      if (touch) {
-        await button.tap();
-      } else {
-        await button.click();
-      }
+    for (let i = 0; i < 3; i++) {
+      await shapeSection(page, touch, i);
     }
 
-    await page.clock.resume();
-    await expect(page.locator("#wheel")).toBeHidden();
+    await expect(page.locator("#conversation")).toBeVisible();
   };
 
   return { hit, shape };
@@ -45,7 +30,6 @@ test("walk to the kiln, shape a bowl, keep it through reload, gift it and hear F
   page,
   hasTouch,
 }) => {
-  await page.clock.install();
   const { hit, shape } = inputs(page, hasTouch);
   await page.goto("/");
   await enterVillage(page);
@@ -124,7 +108,6 @@ test("the isolated workshop can sell, spend, and run a Korean lesson", async ({
   page,
   hasTouch,
 }) => {
-  await page.clock.install();
   const { hit, shape } = inputs(page, hasTouch);
   await page.goto("/?playground");
   const jump = async (label: string) => {
@@ -148,7 +131,7 @@ test("the isolated workshop can sell, spend, and run a Korean lesson", async ({
   await expect(page.locator("#journey")).toContainText("Jade bowl");
   await page.locator("#language").selectOption("ko");
   await jump("Play pottery");
-  await expect(page.locator("#wheel")).toContainText("굽 잡기");
+  await expect(page.locator("canvas")).toHaveAccessibleName(/굽 잡기/);
   await page.keyboard.press("Escape");
   await page.goto("/");
   await enterVillage(page);

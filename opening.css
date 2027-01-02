@@ -150,3 +150,7 @@ body[data-screen="walk"] #hint {
 body[data-screen="walk"] {
   background: #090908;
 }
+
+body[data-activity] > :not(canvas) {
+  display: none !important;
+}

@@ -8,7 +8,7 @@ Walk from the village into the woods, cross the river to the school or climb the
 
 Tap **Talk** or press **E** near a villager. Choose Slow, Normal, Fast or Instant beside the speaker’s name. The game remembers your choice on this device. The playground saves its own preference. Reduced motion defaults to Instant.
 
-Tap the dialogue or press **Space**, **Enter** or **E** to reveal the rest of a sentence. A separate tap chooses a reply. Timed pottery instructions appear immediately.
+Tap the dialogue or press **Space**, **Enter** or **E** to reveal the rest of a sentence. A separate tap chooses a reply.
 
 ## Work and travel
 
@@ -135,13 +135,21 @@ Open [the story playground](https://cheonri.app/?playground) or append `?playgro
 
 ### Father's kiln
 
-Ask Mother about Father and follow the arrow east, or visit the kiln directly between 06:00 and 19:00. Tap once for each section as the marker crosses the green band. Red collapses the clay. You can retry for free. Leaving midway discards the attempt. Firing is immediate in this prototype.
+Practice near home between the door and pond. Approach the wheel, embroidered table or target and press **E** or tap the prompt. Alternatively open **Story playground** at `/?playground` and pick a **Practice** shortcut. Practice pauses village time and awards no items. Tap a finished round to replay or use Back or Escape to leave.
+
+- **Archery** — Hold anywhere below the target. Slide to compensate for the wind and sway. Release three arrows for up to 30 points.
+- **Plum embroidery** — Start at the gold dot. Trace clockwise, lifting and resuming from the last stitch as needed. Closer stitches score higher.
+- **Pottery** — The practice wheel scores the profile out of 100. To make a bowl you can keep, visit Father.
+
+`workshop/stage.ts` routes input and paints into the existing WebGL view. Each activity owns its rules in `simulation/` and supplies a static backdrop, moving artwork and gesture handlers in `workshop/`. The shorter viewport dimension spans 300 drawing units. The stage caches scenery, caps animations at 30 Hz and repaints still work on input. The village simulation and camera stay paused throughout.
+
+Ask Mother about Father and follow the arrow east, or visit the kiln directly between 06:00 and 19:00. Drag either edge of the clay toward the jade ring and release to set the foot, sides and rim in turn. Pulling too far collapses the clay. Father steadies the childhood attempt. You can retry for free. Leaving midway discards the attempt. Firing is immediate in this prototype.
 
 ### Writing a conversation
 
 Define stops in `content/places.ts` and reusable goods, activities and memory names in `content/catalog.ts`. Add a dialogue under the resident ID in `content/dialogue.ts`. The first matching greeting wins. Each choice has a command unique within the visible menu, a translated label and an optional `when` condition. Spread `...stock("market")` where the goods should appear. Use `when` to hide an unavailable choice or `requires` to keep it visible and disabled. A sale requires the resident to have reached the scheduled stop.
 
-Use `reply` for a single answer or `next` to link another menu, optionally changing the speaker. Each selection checks its conditions again and applies its effects together. Failed payments or transfers discard the entire change. A memory stores the last day it happened. Test it with `{ memory: "gift", when: "today" }` or omit `when` to check whether it ever happened. Choices persist through their effects. Reloading ends a conversation. Keep timed mechanics like pottery in their own modules.
+Use `reply` for a single answer or `next` to link another menu, optionally changing the speaker. Each selection checks its conditions again and applies its effects together. Failed payments or transfers discard the entire change. A memory stores the last day it happened. Test it with `{ memory: "gift", when: "today" }` or omit `when` to check whether it ever happened. Choices persist through their effects. Reloading ends a conversation. Keep mechanics like pottery in their own modules.
 
 ### A day in the village
 
@@ -152,8 +160,8 @@ Find Dalsu in the straw hat at the pond from 06:00 until 18:00, or jump to **Dal
 Talk to Mother to gather at the family table. Supper becomes available after crafting, giving Mother fish or yakgwa, or from 17:00 even without shopping. Give her the sweet before sitting down to share it. Tea is served automatically when available. Starting supper advances time to at least 19:15 and uses the day's meal. Leaving early ends the conversation. Father can advance the clock to the next morning.
 
 - **Activities** contribute actions to a fresh menu using `simulation/actions.ts`. Only commands currently offered by the active speaker can run. See `content/dialogue.ts` for the kiln, market and family supper. The screen renders translated choices and never handles payments.
-- **Inventory** in `simulation/inventory.ts` owns coins, one of each market good, one carried bowl and the display. `simulation/pottery.ts` scores the three presses independently. Daily memories belong to the story save. This pre-release build starts a fresh story and keeps wardrobe settings separate.
-- **Playground** presets reset the sandbox story. Use **Market day** to start with a finished bowl at Bori's stall or **Family supper** to arrive with both purchases at dusk. Schedule jumps preserve progress. Browser tests control time during the wheel challenge.
+- **Inventory** in `simulation/inventory.ts` owns coins, one of each market good, one carried bowl and the display. `simulation/pottery.ts` scores the three radii independently. Daily memories belong to the story save. This pre-release build starts a fresh story and keeps wardrobe settings separate.
+- **Playground** presets reset the sandbox story. Use **Market day** to start with a finished bowl at Bori's stall or **Family supper** to arrive with both purchases at dusk. Schedule jumps preserve progress. Browser tests shape clay with touch and mouse gestures.
 
 The opening camera is rotated 15 degrees. Daylight follows the village clock and fades street lanterns in at dusk. The lamp button toggles a hand lantern independently and remembers the setting per sandbox. The light pools and glows share an instanced mesh. They do not cast shadows.
 

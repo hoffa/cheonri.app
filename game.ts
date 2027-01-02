@@ -1,3 +1,4 @@
+import { workshop } from "./workshop/stage";
 import { summit } from "./content/landscape.ts";
 import { roadControl } from "./road-ui";
 import { roadWalk, restorePosition } from "./travel";
@@ -91,16 +92,21 @@ export function play(
       saveStory();
     }
   });
+  const scene = walkingScene(canvas, look, life);
+  const stage = workshop(scene.renderer, language, () => {
+    guide.stop();
+    input.clear();
+  });
   const input = controls(
     canvas,
     () =>
+      stage.active ||
       dialog.open ||
       box.open ||
       chapter.current?.kind === "card" ||
       life.talking ||
       document.activeElement instanceof HTMLSelectElement,
   );
-  const scene = walkingScene(canvas, look, life);
   const view = document.querySelector<HTMLButtonElement>("#view");
   const reset = document.querySelector<HTMLButtonElement>("#reset-view");
   if (!view || !reset) {
@@ -151,6 +157,7 @@ export function play(
       language,
       player,
       dialogue,
+      stage,
       saveStory,
       input.clear,
       () => {
@@ -159,15 +166,21 @@ export function play(
       },
     );
     if (playground) {
-      storyPlayground(life, saveStory, story, (position, offset = 1.65) => {
-        guide.stop();
-        // Stand on the courtyard side of each authored stop.
-        const distance = Math.hypot(position.x, position.z);
-        const scale = distance > offset ? 1 - offset / distance : 0;
-        player.x = position.x * scale;
-        player.z = position.z * scale;
-        companion = companionTrail(player, obstacles);
-      });
+      storyPlayground(
+        life,
+        saveStory,
+        story,
+        stage,
+        (position, offset = 1.65) => {
+          guide.stop();
+          // Stand on the courtyard side of each authored stop.
+          const distance = Math.hypot(position.x, position.z);
+          const scale = distance > offset ? 1 - offset / distance : 0;
+          player.x = position.x * scale;
+          player.z = position.z * scale;
+          companion = companionTrail(player, obstacles);
+        },
+      );
     }
   }
 
@@ -181,6 +194,7 @@ export function play(
       player,
       guide,
       dialogue,
+      stage,
       saveStory,
       input.clear,
       () => {
@@ -237,7 +251,7 @@ export function play(
 
   function frame(now: number) {
     request = requestAnimationFrame(frame);
-    if (chapter.current?.kind === "card") {
+    if (stage.draw(now) || chapter.current?.kind === "card") {
       return;
     }
 

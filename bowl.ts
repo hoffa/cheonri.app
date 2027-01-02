@@ -1,3 +1,4 @@
+import { radius, sections } from "./simulation/pottery.ts";
 import * as T from "three";
 import { stand } from "./layout.ts";
 import type { Bowl } from "./simulation/inventory.ts";
@@ -22,9 +23,9 @@ export function displayBowl(group: T.Group, offset = 0, size = 1) {
     }
 
     const [a, b, c] = item.profile;
-    const foot = 0.18 + a * 0.00065;
-    const side = 0.33 + b * 0.0006;
-    const lip = 0.4 + c * 0.0008;
+    const foot = radius(sections[0], a);
+    const side = radius(sections[1], b);
+    const lip = radius(sections[2], c);
     const profile = [
       [0, 0],
       [foot, 0],

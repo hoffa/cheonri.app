@@ -126,12 +126,23 @@ export const homeJars = fixture("jangdokdae", -5.57, -2.8);
 export const stations = [
   fixture("pottery", -3.25, 2.2),
   fixture("sewing", -1.5, 4.95),
-  fixture("archery", 3.2, 3.35),
+  fixture("archery", 2.6, 2.6),
 ];
-export function practiceAt(position: { x: number; z: number }) {
-  return stations.find(
-    (s) => Math.hypot(position.x - s.x, position.z - s.z) < 1.95,
-  )?.kind;
+type Position = { x: number; z: number };
+export function practiceAt(position: Position, actor?: Position) {
+  const distance = (p: Position) =>
+    Math.hypot(position.x - p.x, position.z - p.z);
+  let range = actor ? Math.min(1.95, distance(actor)) : 1.95;
+  let closest: (typeof stations)[number] | undefined;
+  for (const station of stations) {
+    const d = distance(station);
+    if (d < range) {
+      closest = station;
+      range = d;
+    }
+  }
+
+  return closest?.kind;
 }
 
 export const furnishings = [

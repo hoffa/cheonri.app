@@ -63,6 +63,8 @@ await test("each station has an unobstructed approach and does not displace Moth
   for (const s of stations) {
     const p = { x: s.x, z: s.z - 1.4 };
     assert.equal(practiceAt(p), s.kind);
+    assert.equal(practiceAt(p, { x: p.x + 0.6, z: p.z }), undefined);
+    assert.equal(practiceAt(p, { x: p.x + 1.8, z: p.z }), s.kind);
     assert.ok(
       obstacles.every(
         (o) =>

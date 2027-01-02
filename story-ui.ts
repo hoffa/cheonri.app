@@ -160,7 +160,7 @@ export function storyUI(
 
   function begin() {
     clear();
-    const station = practiceAt(player);
+    const station = practiceAt(player, life.nearby(player)?.pose);
     if (station) {
       stage.practice(station);
 
@@ -204,8 +204,8 @@ export function storyUI(
   function update(yaw: number, updateRoad: ReturnType<typeof roadControl>) {
     const lang = language.current;
     updateHistory(player);
-    const station = practiceAt(player);
     const actor = life.nearby(player);
+    const station = practiceAt(player, actor?.pose);
     const state = life.inventory;
     const route = life.route;
     const goal = life.actors.find((a) => a.person.id === route?.to);

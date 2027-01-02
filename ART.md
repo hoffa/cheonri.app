@@ -74,3 +74,4 @@ Work down the checklist in order. Each box can take more than one PR. When a cha
 - [x] **Workshop close-ups.** Shared pixel grid for pottery, archery and plum embroidery. Check practice stations on the walk toward the pond. Test fine finger placement on physical phones.
 - [x] **Workshop type.** Keep lettering and controls at display resolution over pixel art. Check the longest hints in both languages, portrait and landscape.
 - [x] **3D wheel.** Spin a hollow clay mesh under warm side light. Compare the rim, waist and foot after firing and gifting. Check touch reach on physical phones.
+- [x] **Range and embroidery.** Use a first-person bow, visible arrow flight and a tilted hoop with raised stitches. Check the nocked arrow at full draw and the needle alignment on both sides of the flower.

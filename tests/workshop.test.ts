@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { archery, arrows } from "../simulation/archery.ts";
+import { archery, arrows, trajectory } from "../simulation/archery.ts";
 import { stitch, stitches, sewing } from "../simulation/sewing.ts";
 import { wheel, rings, validProfile } from "../simulation/pottery.ts";
 import { clayMesh } from "../clay-mesh.ts";
@@ -40,6 +40,26 @@ await test("free shaping is symmetric, reversible and updates the same vertex bu
       radii: Array.from({ length: rings }, () => NaN),
     }),
   );
+});
+await test("a full draw reduces drop and the flight path ends at the scored point", () => {
+  const game = archery();
+  const origin = { x: 0, y: 0 };
+  game.down(origin);
+  const initial = game.sight();
+  game.tick(0.6);
+  const full = game.sight();
+  assert.equal(full.draw, 1);
+  assert.ok(full.drop < initial.drop);
+  game.up(origin);
+  const shot = game.arrow;
+  const launch = trajectory(shot, 0);
+  const half = trajectory(shot, 0.5);
+  const hit = trajectory(shot, 1);
+  assert.deepEqual(hit, { x: shot.x, y: shot.y, z: 0 });
+  assert.ok(half.z > 0 && half.z < launch.z);
+  assert.ok(half.y < (launch.y + hit.y) / 2);
+  game.tick(0.4);
+  assert.deepEqual(game.shots, [shot]);
 });
 await test("an arrow lands where the sight was released and cannot be shot twice", () => {
   const game = archery();

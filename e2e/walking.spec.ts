@@ -120,7 +120,20 @@ test("the courtyard renders, rotates and responds to walking", async ({
     .poll(async () => pixelDifference(start, await sample(page)))
     .toBeGreaterThan(0.2);
   await expect(hint).toBeVisible();
+
+  // Exercise the real save handler so ambient motion and camera easing
+  // cannot masquerade as a player who kept walking after release.
+  async function playerPose() {
+    return page.evaluate(() => {
+      window.dispatchEvent(new Event("pagehide"));
+
+      return localStorage.getItem("cheonri.position");
+    });
+  }
+
   const rotated = await sample(page);
+  const origin = await playerPose();
+  expect(origin).not.toBeNull();
   if (hasTouch) {
     await touch("touchStart", [100]);
     await touch("touchMove", [158]);
@@ -138,14 +151,13 @@ test("the courtyard renders, rotates and responds to walking", async ({
     await page.keyboard.up("d");
   }
 
-  // The first rendered frame after release can still include the final
-  // movement transition. Check multiple idle frames for continuing motion.
   await sample(page);
-  let stopped = await sample(page);
+  const stopped = await playerPose();
+  expect(stopped).not.toBeNull();
+  expect(stopped).not.toBe(origin);
   for (let i = 0; i < 3; i++) {
-    const next = await sample(page);
-    expect(pixelDifference(stopped, next)).toBeLessThan(0.05);
-    stopped = next;
+    await sample(page);
+    expect(await playerPose()).toBe(stopped);
   }
 
   expect(errors).toEqual([]);

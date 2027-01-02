@@ -2,7 +2,8 @@ import { streetAtlas } from "./architecture.ts";
 import { villageClearance, detailReach } from "./terrain.ts";
 import { wilderness } from "./wilderness.ts";
 import { riverDetail, understory } from "./ground-detail.ts";
-import { road, roadTiles, crossings, elevation } from "./crossings.ts";
+import { paintPaths } from "./road-paint.ts";
+import { roadTiles, crossings, elevation } from "./crossings.ts";
 import { windowLight, type Pane } from "./window-light";
 import { bridgeGeometry } from "./bridge.ts";
 import { visibleMotion } from "./motion";
@@ -35,46 +36,7 @@ function yardTexture(season: Season, center: number) {
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   c.translate(tile.width / 2 - center * pixelsPerMetre, tile.height / 2);
   c.scale(pixelsPerMetre, pixelsPerMetre);
-  c.fillStyle = palette.path;
-  c.beginPath();
-  c.ellipse(0, -0.5, 7.44, 5.54, 0, 0, Math.PI * 2);
-  c.fill();
-  for (let i = 0; i < 1400; i++) {
-    const a = rand() * Math.PI * 2;
-    c.fillRect(
-      7.1 * Math.cos(a) + rand() * 0.7 - 0.35,
-      5.2 * Math.sin(a) + rand() * 0.5 - 0.75,
-      0.24,
-      0.21,
-    );
-  }
-
-  // Narrow paths fan out from the packed earth into the gardens.
-  c.strokeStyle = palette.path;
-  c.lineCap = "round";
-  c.beginPath();
-  c.moveTo(road.west, road.z);
-  c.lineTo(road.east, road.z);
-  c.lineWidth = road.width;
-  c.stroke();
-  c.lineWidth = 2.1;
-  for (const x of road.clearings) {
-    c.beginPath();
-    c.ellipse(x, road.z, 7, 3.34, 0, 0, 2 * Math.PI);
-    c.fill();
-  }
-
-  for (const house of sites) {
-    c.beginPath();
-    c.moveTo(house.x, road.z);
-    c.lineTo(house.x, house.z);
-    c.stroke();
-  }
-
-  c.beginPath();
-  c.moveTo(0, 3);
-  c.bezierCurveTo(-0.25, 5, -3.6, 6.3, -4.55, 9.4);
-  c.stroke();
+  paintPaths(c, palette.path, center, width);
   c.globalCompositeOperation = "source-atop";
   for (let i = 0; i < 17500; i++) {
     c.fillStyle = i % 2 ? "#eed2a054" : "#9165453a";

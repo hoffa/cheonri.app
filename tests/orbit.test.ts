@@ -112,7 +112,7 @@ await test("a sustained sideways drag gently turns the view without bending the 
     const rig = followCamera();
     let yaw = opening.yaw;
     for (let frame = 0; frame < fps * 5; frame++) {
-      const steering = orbit.steering(yaw, "drag");
+      const steering = orbit.steering(yaw);
       assert.equal(steering, opening.yaw);
       const before = orbit.target.yaw;
       orbit.follow("drag", yaw, steering + Math.PI / 2, 1 / fps);
@@ -129,10 +129,16 @@ await test("a sustained sideways drag gently turns the view without bending the 
     assert.ok(
       Math.abs(orbit.target.yaw - opening.yaw + (25 * Math.PI) / 180) < 1e-8,
     );
-    assert.equal(orbit.steering(yaw, undefined), yaw);
+
     const stopped = orbit.target.yaw;
     orbit.follow(undefined, yaw, 0, 0.1);
     assert.equal(orbit.target.yaw, stopped);
+    // Thumb rests in the dead zone without ending the gesture, then extends.
+    assert.equal(orbit.steering(yaw), opening.yaw);
+    orbit.follow("drag", yaw, opening.yaw + Math.PI / 2, 1 / fps);
+    assert.equal(orbit.steering(yaw), opening.yaw);
+    orbit.release();
+    assert.equal(orbit.steering(yaw), yaw);
   }
 });
 

@@ -64,11 +64,7 @@ export function orbitControls() {
 
     // The stick stays in its original world frame until release. Otherwise
     // following a sideways drag would make the walker turn in circles.
-    steering(yaw: number, mode: TravelView) {
-      if (mode !== "drag") {
-        basis = undefined;
-      }
-
+    steering(yaw: number) {
       return basis ?? yaw;
     },
 

@@ -268,7 +268,7 @@ export function play(
 
     const { yaw, moving: orbiting } = scene.advance(input.orbit.target, dt);
     const travelView = input.travelView(guide.active);
-    const steering = input.orbit.steering(yaw, travelView);
+    const steering = input.orbit.steering(yaw);
     const moving =
       !life.talking && guide.step(player, direction, dt, steering, obstacles);
     input.orbit.follow(moving ? travelView : undefined, yaw, player.facing, dt);

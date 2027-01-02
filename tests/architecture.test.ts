@@ -34,7 +34,7 @@ await test("the patterned surface spans the full pavilion at walking height", ()
   const positions = floor.getAttribute("position");
   const uv = floor.getAttribute("uv");
   const point = (i: number) => new Vector3().fromBufferAttribute(positions, i);
-  const texel = (i: number) => new Vector2().fromBufferAttribute(uv, i);
+  const texel = (i: number) => new Vector2(uv.getX(i), uv.getY(i));
   let area = 0;
   for (let i = 0; i < positions.count; i += 3) {
     // The table and cushions have downward faces resting on this plane.

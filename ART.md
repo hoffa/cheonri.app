@@ -88,3 +88,5 @@ Work down the checklist in order. Each box can take more than one PR. When a cha
 - [x] **Wooden floors.** The jeongja deck and house verandas share a small 우물마루-inspired texture with short boards, long joists and quiet grain. Inspect the Jeongja stop at both zoom limits. Keep seams in the shared street atlas and the deck at walking height.
 
 - [x] **Kiln.** Four poses share a strip of the street atlas. At Father 6h, watch the embers stay anchored as the flame moves. Only the front panel UVs change.
+
+- [x] **Canopy grain.** One shared 32 × 32 texture breaks up leaf facets. Compare pines and plums through the seasons and check fading crowns and distant motion on Pine bridge.

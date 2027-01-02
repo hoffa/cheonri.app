@@ -1,13 +1,16 @@
+import { clothCounter } from "./street.ts";
+import { Architecture } from "./architecture.ts";
 import { deck, stairs, tableZ, pavilionStep } from "./pavilion.ts";
 import * as T from "three";
 import { paperTint, type Pane } from "./window-light.ts";
 import { houses, type Style } from "./buildings.ts";
 
 import { Model } from "./model.ts";
+const produce = new T.IcosahedronGeometry(0.5);
 const jar = new T.DodecahedronGeometry(0.5);
 const cylinder = new T.CylinderGeometry(0.5, 0.5, 1, 10).toNonIndexed();
 
-function roof(m: Model, style: Style) {
+function roof(m: Architecture, style: Style) {
   const { width, depth, height } = houses[style];
   // Bake cool shade into the existing wall and post vertices before
   // adding the roof. Paper panes stay independent for the dusk animation.
@@ -30,7 +33,7 @@ function roof(m: Model, style: Style) {
     wallColor.toArray(m.colors, i);
   }
 
-  const tile = style === "giwa" || style === "jeongja";
+  const tile = style !== "choga";
   const w = width / 2 + 0.76;
   const d = depth / 2 + 0.73;
   const end = w - d * 0.84;
@@ -41,7 +44,7 @@ function roof(m: Model, style: Style) {
   for (let side = 0; side < 4; side++) {
     const sign = side < 2 ? 1 : -1;
 
-    function point(u: number, v: number, offset = 0) {
+    function point(u: number, v: number, offset = 0): [number, number, number] {
       const span = end + (w - end) * v;
       const y =
         height +
@@ -71,37 +74,37 @@ function roof(m: Model, style: Style) {
       }
     }
 
-    const shortSide = tile ? 16 : 7;
-    const longSide = tile ? 28 : 10;
-    const n = side % 2 ? shortSide : longSide;
+    // Tessellate the curve independently of the number of tiles.
+    const hip = side % 2 === 1;
+    const mainPattern = tile ? "giwa" : "thatch";
+    const hipPattern = tile ? "hip" : "strawHip";
+    const pattern = hip ? hipPattern : mainPattern;
+    // Project across the physical slope so straight ribs stay aligned
+    // through every triangle, including the narrowing hips at the ridge.
+    const spanAt = (v: number) => (hip ? v : (end + (w - end) * v) / w);
+    const sections = hip ? 8 : 12;
+    const n = tile ? sections : 4;
     for (let i = 0; i < n; i++) {
-      const straw = i % 3 ? trim : 0xdaa04d;
-      const a = (i * 2) / n - 1;
-      const b = ((i + 1) * 2) / n - 1;
+      const a = (2 * i) / n - 1;
+      const b = (2 * (i + 1)) / n - 1;
       for (let j = 0; j < 5; j++) {
         const v = j / 5;
         const t = (j + 1) / 5;
-        const rib = a + (b - a) * (tile ? 0.24 : 0.09);
-        const shade = tile ? trim : 0xa46d31;
-        quad(point(a, v), point(a, t), point(rib, t), point(rib, v), shade);
-        const baseColor = tile ? base : straw;
-        const start = !tile && j > 0 ? v + 0.021 : v;
-        if (start !== v) {
-          quad(
-            point(rib, v),
-            point(rib, start),
-            point(b, start),
-            point(b, v),
-            shade,
-          );
-        }
-
-        quad(
-          point(rib, start),
-          point(rib, t),
+        m.panel(
+          pattern,
+          point(a, v),
+          point(a, t),
           point(b, t),
-          point(b, start),
-          tile && (i + 3 * j) % 7 === 0 ? 0x303d51 : baseColor,
+          point(b, v),
+          0xffffff,
+          {
+            left: i / n,
+            right: (i + 1) / n,
+            top: v,
+            bottom: t,
+            upperSpan: spanAt(v),
+            lowerSpan: spanAt(t),
+          },
         );
       }
 
@@ -133,7 +136,7 @@ function roof(m: Model, style: Style) {
 }
 
 export function houseGeometry(style: Style, panes: Pane[] = []) {
-  const m = new Model();
+  const m = new Architecture();
   const { width, depth, bays, height } = houses[style];
   const w = width / 2;
   const d = depth / 2;
@@ -186,7 +189,7 @@ export function houseGeometry(style: Style, panes: Pane[] = []) {
             0.3,
             [0xd53d27, 0xf79227, 0x80ab3f, 0xeec943, 0x94344b][i + 2] ??
               0xffcc66,
-            jar,
+            produce,
           );
         }
       }
@@ -202,13 +205,20 @@ export function houseGeometry(style: Style, panes: Pane[] = []) {
     x: number,
     y: number,
     z: number,
-    paneWidth: number,
-    paneHeight: number,
-    paneDepth: number,
+    dx: number,
+    dy: number,
+    dz: number,
     warmth: number,
   ) {
     const start = m.colors.length / 3;
-    m.add(x, y, z, paneWidth, paneHeight, paneDepth, paperTint);
+    m.panel(
+      "lattice",
+      [x - dx, y + dy, z - dz],
+      [x - dx, y - dy, z - dz],
+      [x + dx, y - dy, z + dz],
+      [x + dx, y + dy, z + dz],
+      paperTint,
+    );
     panes.push({ start, count: m.colors.length / 3 - start, warmth });
   }
 
@@ -239,27 +249,14 @@ export function houseGeometry(style: Style, panes: Pane[] = []) {
       const windowZ = (side * (d - 0.1)) / 2;
       m.add(s * w, 1.61, windowZ, 0.07, 1.09, 1.16, wood);
       windowPane(
-        s * (w + 0.05),
+        s * (w + 0.045),
         1.61,
         windowZ,
-        0.05,
-        0.91,
-        1,
+        0,
+        0.455,
+        -s * 0.5,
         side > 0 ? 0.6 : 0.28,
       );
-      for (let j = -1; j <= 1; j++) {
-        m.add(
-          s * (w + 0.09),
-          1.61,
-          windowZ + j * 0.24,
-          0.04,
-          0.93,
-          0.052,
-          wood,
-        );
-      }
-
-      m.add(s * (w + 0.09), 1.61, windowZ, 0.05, 0.062, 1, wood);
     }
 
     for (let i = 0; i <= bays; i++) {
@@ -282,6 +279,11 @@ export function houseGeometry(style: Style, panes: Pane[] = []) {
 
       const center = x + span / 2;
       const face = s > 0 ? d - 0.69 : -d + 0.08;
+      if (style === "shop" && s > 0) {
+        m.add(center, 1.65, face, span - 0.08, 2.12, 0.12, 0x39241f);
+        continue;
+      }
+
       const tall = s > 0 && (i === 1 || (bays === 4 && i === 2));
       const h = tall ? height - 1.1 : 1.06;
       const y = height - 0.64 - h / 2;
@@ -290,34 +292,11 @@ export function houseGeometry(style: Style, panes: Pane[] = []) {
         center,
         y,
         face + s * 0.065,
-        span - 0.36,
-        h,
-        0.06,
+        (s * (span - 0.36)) / 2,
+        h / 2,
+        0,
         tall ? 1 : 0.35 + (i % 2) * 0.17,
       );
-      for (let k = -2; k <= 2; k++) {
-        m.add(
-          center + (k * (span - 0.36)) / 6,
-          y,
-          face + s * 0.11,
-          k === 0 ? 0.069 : 0.036,
-          h,
-          0.034,
-          beam,
-        );
-      }
-
-      for (let k = -1; k <= 1; k++) {
-        m.add(
-          center,
-          y + k * h * 0.27,
-          face + s * 0.11,
-          span - 0.34,
-          0.047,
-          0.038,
-          beam,
-        );
-      }
     }
   }
 
@@ -331,6 +310,13 @@ export function houseGeometry(style: Style, panes: Pane[] = []) {
       0.19,
       0xbcb09a,
     );
+  }
+
+  if (style === "shop") {
+    clothCounter(m, width - 0.58, d, height);
+    roof(m, style);
+
+    return m.finish();
   }
 
   // Onggi and paper lanterns on the veranda.

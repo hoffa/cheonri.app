@@ -1,3 +1,4 @@
+import { streetAtlas } from "./architecture.ts";
 import { villageClearance, detailReach } from "./terrain.ts";
 import { wilderness } from "./wilderness.ts";
 import { riverDetail, understory } from "./ground-detail.ts";
@@ -171,6 +172,10 @@ export function courtyard() {
   const pathTint = new T.Color();
   const models = new Map<Style, T.BufferGeometry>();
   const solid = new T.MeshLambertMaterial({ vertexColors: true });
+  const street = new T.MeshLambertMaterial({
+    vertexColors: true,
+    map: streetAtlas(),
+  });
   const groundTint = new T.Color();
   const village = new T.Group();
   const details = sceneryGroup();
@@ -219,7 +224,7 @@ export function courtyard() {
   }
 
   for (const placements of blocks.values()) {
-    layer.add(new T.Mesh(fixtureGeometry(placements), solid));
+    layer.add(new T.Mesh(fixtureGeometry(placements), street));
   }
 
   const forest = grove(details, solid);
@@ -235,7 +240,7 @@ export function courtyard() {
       }
     }
 
-    const mesh = new T.Mesh(models.get(site.style), solid);
+    const mesh = new T.Mesh(models.get(site.style), street);
     mesh.position.set(site.x, 0, site.z);
     mesh.rotation.y = site.yaw;
     const bounds = layer.add(mesh);
@@ -246,7 +251,7 @@ export function courtyard() {
       layer.add(floor);
     }
 
-    return { mesh, site, bounds, fade: occlusionFade(solid) };
+    return { mesh, site, bounds, fade: occlusionFade(street) };
   });
   // Short stone flues beside each cottage, with one shared set of smoke puffs.
   const chimney = new T.BoxGeometry(0.46, 1.69, 0.46);

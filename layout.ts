@@ -82,7 +82,7 @@ export const trees = [
       tree(
         i % 4 === 0 ? "plum" : "pine",
         x,
-        -3.4 - (i % 3),
+        x === 122 ? -7.5 : -3.4 - (i % 3),
         1 + (i % 3) * 0.18,
         i * 0.9,
       ),
@@ -110,6 +110,11 @@ const footprints = {
   lantern: [0.4, 0.4],
   jangdokdae: [2.66, 1.6],
   pyeongsang: [2.6, 1.55],
+  gate: [3, 0.82],
+  notices: [2.1, 0.35],
+  fence: [3.2, 0.32],
+  grain: [1.14, 1.12],
+  persimmons: [2.48, 0.68],
   wall: [3.2, 0.41],
 } as const;
 export type Fixture = keyof typeof footprints;
@@ -147,6 +152,15 @@ export function practiceAt(position: Position, actor?: Position) {
 
 export const furnishings = [
   ...stations,
+  fixture("persimmons", -11.25, -3.4),
+  fixture("fence", -18.6, -3.95),
+  fixture("notices", -27.6, -3.15),
+  fixture("grain", -21, -3.55),
+  fixture("grain", 106.3, -3.6),
+  fixture("notices", 114.35, -2.35),
+  fixture("gate", 121, -2.1),
+  fixture("wall", 117.9, -2.1),
+  fixture("wall", 124.1, -2.1),
   kiln,
   stand,
   homeJars,

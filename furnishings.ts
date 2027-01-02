@@ -1,9 +1,11 @@
+import { gate, notices, fence, persimmons, grain } from "./street.ts";
+import { Architecture } from "./architecture.ts";
 import * as T from "three";
 import { Model } from "./model.ts";
 import type { furnishings, Fixture } from "./layout.ts";
 
 // One local building block per fixture. Bake nearby placements into one draw.
-type Builder = (model: Model, x: number, z: number) => void;
+type Builder = (model: Architecture, x: number, z: number) => void;
 const jarBody = new T.LatheGeometry(
   [
     [0, 0],
@@ -45,6 +47,11 @@ function onggi(m: Model, x: number, z: number, size: number, color: number) {
 const disc = new T.CylinderGeometry(0.5, 0.5, 1, 16).toNonIndexed();
 const target = disc.clone().rotateX(Math.PI / 2);
 const builders: Record<Fixture, Builder> = {
+  gate,
+  notices,
+  fence,
+  persimmons,
+  grain,
   archery(m, x, z) {
     for (const side of [-1, 1]) {
       m.add(x + side * 0.43, 0.51, z, 0.12, 1.02, 0.16, 0x744431);
@@ -251,30 +258,31 @@ const builders: Record<Fixture, Builder> = {
 
   wall(m, x, z) {
     m.add(x, 0.52, z, 3.2, 1.04, 0.38, 0x756556);
-    for (let row = 0; row < 4; row++) {
-      const count = row % 2 ? 6 : 5;
-      const w = 3.2 / count;
-      for (let i = 0; i < count; i++) {
-        m.add(
-          x - 1.6 + w * (i + 0.5),
-          0.13 + row * 0.26,
-          z,
-          w - 0.023,
-          0.237,
-          0.41,
-          (i + row) % 3 ? 0xaa9581 : 0xd2b99a,
-        );
-      }
+    for (const side of [-1, 1]) {
+      const a = x - 1.6 * side;
+      const b = x + 1.6 * side;
+      const face = z + 0.2 * side;
+      m.panel(
+        "stone",
+        [a, 1.04, face],
+        [a, 0, face],
+        [b, 0, face],
+        [b, 1.04, face],
+      );
     }
 
-    m.add(x, 1.09, z, 3.2, 0.126, 0.62, 0x303243);
-    for (let i = 0; i < 16; i++) {
-      m.add(x - 1.5 + i * 0.2, 1.17, z, 0.145, 0.11, 0.65, 0x484751);
-    }
+    m.add(x, 1.11, z, 3.2, 0.16, 0.62, 0x303243);
+    m.panel(
+      "cap",
+      [x - 1.6, 1.2, z - 0.31],
+      [x - 1.6, 1.2, z + 0.31],
+      [x + 1.6, 1.2, z + 0.31],
+      [x + 1.6, 1.2, z - 0.31],
+    );
   },
 };
 export function fixtureGeometry(placements: typeof furnishings) {
-  const model = new Model();
+  const model = new Architecture();
   for (const { kind, x, z } of placements) {
     builders[kind](model, x, z);
   }

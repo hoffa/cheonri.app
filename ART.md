@@ -75,3 +75,8 @@ Work down the checklist in order. Each box can take more than one PR. When a cha
 - [x] **Workshop type.** Keep lettering and controls at display resolution over pixel art. Check the longest hints in both languages, portrait and landscape.
 - [x] **3D wheel.** Spin a hollow clay mesh under warm side light. Compare the rim, waist and foot after firing and gifting. Check touch reach on physical phones.
 - [x] **Range and embroidery.** Use a first-person bow, visible arrow flight and a tilted hoop with raised stitches. Check the nocked arrow at full draw and the needle alignment on both sides of the flower.
+
+### Street architecture
+
+- [x] **Village and market kit.** The 256 × 256 street atlas carries the roof ribs, straw ropes, stone courses, lattice and doors. Keep eave curves, overhangs, posts and counters in relief. Check Cottage yard, West market, Cloth shop and Courtyard gate in the story playground. The drying rack, grain bundles, fencing, notices and closed gate are scenery. These are stylized interpretations pending a period reference pass.
+- [ ] Check distant roof and lattice motion on a physical phone. The shared texture uses mipmaps to reduce shimmer when zoomed out.

@@ -12,6 +12,8 @@ test("jar history appears in passing without capturing movement or pausing time"
   await page.locator("summary").click();
   await page.getByRole("button", { name: "Jangdokdae" }).click();
   await expect(note).toContainText("Draft");
+  const book = note.locator('svg[aria-hidden="true"]');
+  await expect(book).toBeInViewport({ ratio: 1 });
   await expect(note.getByText(/soybean paste/)).toBeInViewport({ ratio: 1 });
   await expect(note).toHaveCSS("pointer-events", "none");
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -20,6 +22,7 @@ test("jar history appears in passing without capturing movement or pausing time"
   await expect.poll(() => clock.innerText()).not.toEqual(time);
   await page.locator("#language").selectOption("ko");
   await expect(note.getByText(/된장과 간장/)).toBeInViewport({ ratio: 1 });
+  await expect(book).toBeInViewport({ ratio: 1 });
   await page.locator("#language").blur();
   await page.keyboard.down("s");
   await expect(note).toBeHidden();

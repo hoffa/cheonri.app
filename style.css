@@ -629,11 +629,20 @@ body:has(#hint:not([hidden])) #summit {
   pointer-events: none;
 }
 
+.note-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+}
+
+#history-note svg {
+  flex: none;
+}
+
 #note-period {
-  display: block;
   font-size: 12px;
   color: #eaca95;
-  margin-bottom: 3px;
 }
 
 #note-title {

@@ -35,7 +35,7 @@ export function appearanceMap(look: Appearance) {
             line.set([c >> 16, (c >> 8) & 255, c & 255, 255], x);
           }
         }
-      } else if (part === "skirt" && row < 5) {
+      } else if (part === "skirt" && look.skirtPattern !== "plain" && row < 5) {
         // A narrow embroidered diamond between two threads at the hem.
         for (let x = 0; x < 16; x++) {
           const diamond = Math.abs((x % 8) - 4) + Math.abs(row - 2) === 2;
@@ -43,7 +43,11 @@ export function appearanceMap(look: Appearance) {
             line.set([255, 209, 125, 255], x * 4);
           }
         }
-      } else if (part !== "skirt" && row === 1) {
+      } else if (
+        part !== "skirt" &&
+        row === 1 &&
+        look[`${part}Pattern`] !== "plain"
+      ) {
         for (let x = 0; x < 64; x += 4) {
           line.set([255, 207, 110, 255], x);
         }

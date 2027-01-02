@@ -1,6 +1,6 @@
 import type { Group } from "three";
 import type { modelParts } from "./model-parts.ts";
-import { coversPin, type Appearance } from "./appearance.ts";
+import { coversPin, isBinyeo, type Appearance } from "./appearance.ts";
 
 type Parts = Pick<ReturnType<typeof modelParts>, "oval" | "surface">;
 
@@ -62,12 +62,20 @@ export function hairOrnament(
   if (coversPin(look)) {
     return;
   }
-  if (look.pin === "binyeo") {
+  if (isBinyeo(look.pin)) {
     const low = look.hair === "jjok";
     const z = low ? -0.53 : -0.365;
     let y = look.hair === "bun" ? 0.48 : 0.25;
     if (low) {
       y = -0.16;
+    }
+
+    if (look.pin === "wood") {
+      oval(head, 0x92502a, 0, y, z, 0.51, 0.029, 0.029, false).rotation.z =
+        0.11;
+      oval(head, 0xbe7945, 0.49, y + 0.053, z, 0.076, 0.052, 0.054);
+
+      return;
     }
 
     oval(head, 0xffc456, 0, y, z, 0.61, 0.023, 0.022, false).rotation.z = 0.11;

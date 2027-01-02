@@ -244,8 +244,8 @@ export function houseGeometry(style: Style, panes: Pane[] = []) {
       m.add(s * (w - 0.1), height / 2, j * (d - 0.1), 0.17, height, 0.18, wood);
     }
 
-    // Small paper windows on the end walls.
-    for (const side of [-1, 1]) {
+    // Leave more earthen wall around the small windows of a working cottage.
+    for (const side of style === "choga" ? [1] : [-1, 1]) {
       const windowZ = (side * (d - 0.1)) / 2;
       m.add(s * w, 1.61, windowZ, 0.07, 1.09, 1.16, wood);
       windowPane(
@@ -284,15 +284,20 @@ export function houseGeometry(style: Style, panes: Pane[] = []) {
         continue;
       }
 
+      if (style === "choga" && s < 0 && i !== 1) {
+        continue;
+      }
+
       const tall = s > 0 && (i === 1 || (bays === 4 && i === 2));
       const h = tall ? height - 1.1 : 1.06;
       const y = height - 0.64 - h / 2;
-      m.add(center, y, face, span - 0.21, h + 0.18, 0.11, wood);
+      const opening = style === "choga" && !tall ? span * 0.72 : span;
+      m.add(center, y, face, opening - 0.21, h + 0.18, 0.11, wood);
       windowPane(
         center,
         y,
         face + s * 0.065,
-        (s * (span - 0.36)) / 2,
+        (s * (opening - 0.36)) / 2,
         h / 2,
         0,
         tall ? 1 : 0.35 + (i % 2) * 0.17,
@@ -327,7 +332,7 @@ export function houseGeometry(style: Style, panes: Pane[] = []) {
     m.add(x, 0.4 + r, d - 0.31, r * 0.83, 0.092, r * 0.83, 0x3b2524, cylinder);
   }
 
-  for (const s of [-1, 1]) {
+  for (const s of style === "choga" ? [] : [-1, 1]) {
     const x = s * (w - 0.43);
     m.add(x, height - 0.65, d + 0.085, 0.315, 0.53, 0.315, 0xe64328, cylinder);
     m.add(

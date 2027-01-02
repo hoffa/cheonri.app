@@ -11,7 +11,11 @@ test("jar history appears in passing without capturing movement or pausing time"
   await expect(note).toBeHidden();
   await page.locator("summary").click();
   await page.getByRole("button", { name: "Jangdokdae" }).click();
-  await expect(note).toContainText("Draft");
+  await expect(note).not.toContainText("Draft");
+  await expect(note.getByRole("link")).toHaveAttribute(
+    "href",
+    "https://encykorea.aks.ac.kr/Article/E0048394",
+  );
   const book = note.locator('svg[aria-hidden="true"]');
   await expect(book).toBeInViewport({ ratio: 1 });
   await expect(note.getByText(/soybean paste/)).toBeInViewport({ ratio: 1 });
@@ -27,4 +31,11 @@ test("jar history appears in passing without capturing movement or pausing time"
   await page.keyboard.down("s");
   await expect(note).toBeHidden();
   await page.keyboard.up("s");
+  await page.locator("summary").click();
+  await page.getByRole("button", { name: "Wooden mortar" }).click();
+  await expect(note).toContainText("절굿공이");
+  await expect(note.getByRole("link")).toHaveAttribute(
+    "href",
+    "https://encykorea.aks.ac.kr/Article/E0049788",
+  );
 });

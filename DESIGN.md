@@ -67,6 +67,8 @@ Other interests could include pottery, brewing, calligraphy, archery, Korean swo
 
 ## Historical research leads
 
+Read the [clothing and architecture sourcebook](HISTORY.md) for dated evidence, design decisions and open questions.
+
 These are ideas to verify. Check period sources and museum objects for everyday clothing, knife ownership, civilian sword carrying, travel, lodgings and access to instruction. Distinguish military practice from everyday life. The 1790 무예도보통지 is a starting point for swordsmanship, including 본국검 and 왜검. Genre paintings by 김홍도 and 신윤복 are visual leads for work, clothing and leisure.
 
 ### Inspecting historical objects

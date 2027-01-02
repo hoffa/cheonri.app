@@ -43,6 +43,15 @@ export const jeogori = {
     sleeve: 1.04,
     length: -0.024,
   },
+  // Contrast trim inspired by the hoejang jeogori in Shin Yun-bok's Miindo.
+  hoejang: {
+    color: 0xede1b1,
+    weave: "cotton",
+    cuff: 0x713252,
+    tie: 0xb74432,
+    sleeve: 0.96,
+    length: -0.022,
+  },
   rose: {
     color: 0xce958a,
     weave: "cotton",

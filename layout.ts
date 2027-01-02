@@ -110,6 +110,7 @@ const footprints = {
   lantern: [0.4, 0.4],
   jangdokdae: [2.66, 1.6],
   pyeongsang: [2.6, 1.55],
+  mortar: [0.84, 0.84],
   gate: [3, 0.82],
   notices: [2.1, 0.35],
   fence: [3.2, 0.32],
@@ -125,6 +126,7 @@ function fixture<K extends Fixture>(kind: K, x: number, z: number) {
   return { kind, x, z, halfX: width / 2, halfZ: depth / 2 };
 }
 
+export const villageMortar = fixture("mortar", -16.65, -2.48);
 export const kiln = fixture("kiln", 10.25, -2.45);
 export const stand = fixture("stand", -1.6, -4.65);
 export const homeJars = fixture("jangdokdae", -5.57, -2.8);
@@ -152,6 +154,7 @@ export function practiceAt(position: Position, actor?: Position) {
 
 export const furnishings = [
   ...stations,
+  villageMortar,
   fixture("persimmons", -11.25, -3.4),
   fixture("fence", -18.6, -3.95),
   fixture("notices", -27.6, -3.15),

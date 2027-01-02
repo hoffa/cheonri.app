@@ -80,3 +80,7 @@ Work down the checklist in order. Each box can take more than one PR. When a cha
 
 - [x] **Village and market kit.** The 256 × 256 street atlas carries the roof ribs, straw ropes, stone courses, lattice and doors. Keep eave curves, overhangs, posts and counters in relief. Check Cottage yard, West market, Cloth shop and Courtyard gate in the story playground. The drying rack, grain bundles, fencing, notices and closed gate are scenery. These are stylized interpretations pending a period reference pass.
 - [ ] Check distant roof and lattice motion on a physical phone. The shared texture uses mipmaps to reduce shimmer when zoomed out.
+
+### Late Joseon reference pass
+
+- [x] See [the historical sourcebook](HISTORY.md) for the household, occupation and occasion behind each change. Compare the thatched family home, smaller cottage windows, rice mortar and jar terrace. Inspect the wooden binyeo and contrasting cuffs from behind and in front. Check that saekdong stays on the sleeves.

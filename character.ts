@@ -40,7 +40,7 @@ export function walker(look: Appearance = initialLook, only?: ModelPart) {
   if (look.cut === "skirt") {
     // Flared skirt with a narrow woven border, in one draw.
     const dye = bottom.color;
-    const border = !skirt && look.skirt === "hemp" ? dye : 0xffcc84;
+    const border = look.skirtPattern === "plain" ? dye : 0xffcc84;
     const skirtMesh = surface(
       [
         [0.55, 0.19, dye],

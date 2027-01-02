@@ -297,3 +297,39 @@ await test("the most recent hairstyle or pin selection takes priority", () => {
   assert.equal(bun.hat, "none");
   assert.equal(customize(bun, "hair", "braid").pin, "none");
 });
+
+await test("a wooden binyeo needs the same support as an ornate one", () => {
+  const look = customize(
+    { ...initialLook, hair: "braid", hat: "jobawi" },
+    "pin",
+    "wood",
+  );
+  assert.equal(look.hair, "jjok");
+  assert.equal(look.hat, "none");
+  assert.equal(customize(look, "hair", "braid").pin, "none");
+});
+
+await test("saekdong stripes stay on sleeves, leaving the torso plain", () => {
+  const { body, dispose } = walker(
+    { ...initialLook, jacketStyle: "custom", jacketPattern: "bands" },
+    "jacket",
+  );
+  const sides = new Set<number>();
+  body.traverse((part) => {
+    if (!part.visible || !isMesh(part) || part instanceof InstancedMesh) {
+      return;
+    }
+
+    const uv = part.geometry.getAttribute("uv");
+    const pos = part.geometry.getAttribute("position");
+    for (let i = 0; i < uv.count; i++) {
+      if (uv.getY(i) > 0) {
+        const x = pos.getX(i);
+        assert.ok(Math.abs(x) > 0.15);
+        sides.add(Math.sign(x));
+      }
+    }
+  });
+  dispose();
+  assert.deepEqual(sides, new Set([-1, 1]));
+});

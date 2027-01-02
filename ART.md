@@ -96,3 +96,5 @@ Work down the checklist in order. Each box can take more than one PR. When a cha
 - [x] **Mountain temple (산사).** Visit Mountain temple just beyond Pine pass. Check the three-storey granite pagoda, bell, lotus lanterns and lamp-lit lattice at dusk. This is a fictional courtyard inspired by mountain temples, with an exterior hall.
 
 - [x] **Walking camera.** Check long one-finger movement and assisted walking at Mountain temple. Compare reduced motion, manual rotation, reversing, and release. The auto-turn must never steer the player.
+
+- [x] **Temple stonework.** The pagoda and lamp stones sample a granite swatch in the existing street atlas. Inspect top and side faces close up, then zoom out to check the paving reads as worn stone.

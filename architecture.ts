@@ -1,6 +1,6 @@
 import { fireStrip, firePixel } from "./hearth.ts";
 import * as T from "three";
-import { Model } from "./model.ts";
+import { Model, cube } from "./model.ts";
 
 // One atlas for the whole street. White space is the neutral sample for
 // unpainted parts. Leave gutters between patterns for distant mip levels.
@@ -13,6 +13,7 @@ const patterns = {
   stone: [8, 168, 88, 28],
   lattice: [112, 168, 48, 32],
   cap: [8, 208, 80, 16],
+  granite: [8, 232, 30, 18],
   maru: [112, 208, 48, 40],
   fire: fireStrip,
   planks: [176, 168, 64, 48],
@@ -63,6 +64,32 @@ export function streetAtlas() {
     });
   }
 
+  // Light quartz, dark grains and a weathered seam under overhangs.
+  paint("granite", (x, y) => {
+    const speck = (x * 37 + y * 17 + x * y * 13 + y * y * 5) % 53;
+    if (y === 0) {
+      return speck < 14 ? 0x998e80 : 0xb2aa9e;
+    }
+    if (y === 1 && speck < 29) {
+      return 0xc9c3b5;
+    }
+    if (speck < 4) {
+      return 0xb2afaa;
+    }
+    if (speck < 10) {
+      return 0xfffdf4;
+    }
+
+    const patch = (Math.floor(x / 3) * 17 + Math.floor(y / 2) * 13) % 19;
+    if (patch < 3) {
+      return 0xcac9be;
+    }
+    if (patch > 15) {
+      return 0xede7da;
+    }
+
+    return 0xe1e0db;
+  });
   paint("stone", (x, y) => {
     const row = Math.floor(y / 7);
     const u = x + (row % 2) * 9;
@@ -133,6 +160,30 @@ export class Architecture extends Model {
   private fill() {
     while (this.uv.length < (this.vertices.length / 3) * 2) {
       this.uv.push(0.19, 0.94);
+    }
+  }
+
+  // Keep the local UVs of a box or carved shape, remapped into the atlas.
+  patterned(
+    name: Pattern,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    tint: number,
+    shape = cube,
+  ) {
+    this.fill();
+    const [left, top, width, height] = patterns[name];
+    const uv = shape.getAttribute("uv");
+    this.add(x, y, z, w, h, d, tint, shape);
+    for (let i = 0; i < uv.count; i++) {
+      this.uv.push(
+        (left + uv.getX(i) * width) / atlasSize,
+        (top + (1 - uv.getY(i)) * height) / atlasSize,
+      );
     }
   }
 

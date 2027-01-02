@@ -20,7 +20,7 @@ const shoulder = new T.CylinderGeometry(0.3, 0.5, 1, 4)
   .toNonIndexed();
 
 function hall(m: Architecture, panes: Pane[]) {
-  m.add(0, 0.2, 0, 7.95, 0.4, 4.55, granite);
+  m.patterned("granite", 0, 0.2, 0, 7.95, 0.4, 4.55, 0xc6c3b9);
   m.add(0, 0.43, 0, 8.12, 0.13, 4.64, 0xddd0b7);
   m.add(0, 1.65, -0.14, 7.36, 2.36, 3.3, red);
   for (const side of [-1, 1]) {
@@ -94,17 +94,18 @@ function hall(m: Architecture, panes: Pane[]) {
 }
 
 function pagoda(m: Architecture) {
-  m.add(0, 0.13, 0, 2.04, 0.26, 2.04, dark);
-  m.add(0, 0.46, 0, 1.53, 0.45, 1.53, granite);
-  m.add(0, 0.74, 0, 1.82, 0.17, 1.82, 0xd5ccb6);
+  m.patterned("granite", 0, 0.13, 0, 2.04, 0.26, 2.04, dark);
+  m.patterned("granite", 0, 0.46, 0, 1.53, 0.45, 1.53, 0xc6c3b9);
+  m.patterned("granite", 0, 0.74, 0, 1.82, 0.17, 1.82, 0xeae2cf);
   let y = 0.825;
   for (let i = 0; i < 3; i++) {
     const w = 1.04 - i * 0.15;
     const h = i === 0 ? 0.76 : 0.36;
-    m.add(0, y + h / 2, 0, w, h, w, granite);
+    m.patterned("granite", 0, y + h / 2, 0, w, h, w, 0xc6c3b9);
     for (const x of [-1, 1]) {
       for (const z of [-1, 1]) {
-        m.add(
+        m.patterned(
+          "granite",
           x * (w / 2 - 0.05),
           y + h / 2,
           z * (w / 2 - 0.05),
@@ -117,13 +118,23 @@ function pagoda(m: Architecture) {
     }
 
     y += h;
-    m.add(0, y + 0.06, 0, w * 1.44, 0.12, w * 1.44, dark);
-    m.add(0, y + 0.17, 0, w * 1.71, 0.13, w * 1.71, 0xcac2af);
-    m.add(0, y + 0.32, 0, w * 1.71, 0.2, w * 1.71, 0x938d84, shoulder);
+    m.patterned("granite", 0, y + 0.06, 0, w * 1.44, 0.12, w * 1.44, dark);
+    m.patterned("granite", 0, y + 0.17, 0, w * 1.71, 0.13, w * 1.71, 0xe4decc);
+    m.patterned(
+      "granite",
+      0,
+      y + 0.32,
+      0,
+      w * 1.71,
+      0.2,
+      w * 1.71,
+      0xb5afa5,
+      shoulder,
+    );
     y += 0.42;
   }
 
-  m.add(0, y + 0.12, 0, 0.52, 0.24, 0.52, granite);
+  m.patterned("granite", 0, y + 0.12, 0, 0.52, 0.24, 0.52, 0xc6c3b9);
   m.add(0, y + 0.46, 0, 0.17, 0.62, 0.17, dark, column);
   for (let i = 0; i < 3; i++) {
     const d = 0.41 - i * 0.095;
@@ -132,9 +143,9 @@ function pagoda(m: Architecture) {
 }
 
 function lantern(m: Architecture, panes: Pane[]) {
-  m.add(0, 0.12, 0, 0.74, 0.24, 0.74, granite, column);
+  m.patterned("granite", 0, 0.12, 0, 0.74, 0.24, 0.74, 0xc6c3b9, column);
   m.add(0, 0.52, 0, 0.33, 0.67, 0.33, dark, column);
-  m.add(0, 0.87, 0, 0.71, 0.17, 0.71, granite, column);
+  m.patterned("granite", 0, 0.87, 0, 0.71, 0.17, 0.71, 0xc6c3b9, column);
   const start = m.vertices.length / 3;
   m.add(0, 1.15, 0, 0.43, 0.43, 0.43, paperTint, column);
   panes.push({ start, count: m.vertices.length / 3 - start, warmth: 1 });
@@ -142,7 +153,7 @@ function lantern(m: Architecture, panes: Pane[]) {
     m.add(0.21 * side, 1.15, 0, 0.1, 0.44, 0.37, dark);
   }
 
-  m.add(0, 1.48, 0, 0.85, 0.26, 0.85, granite, shoulder);
+  m.patterned("granite", 0, 1.48, 0, 0.85, 0.26, 0.85, 0xc6c3b9, shoulder);
   m.add(0, 1.69, 0, 0.24, 0.25, 0.24, dark, bud);
 }
 

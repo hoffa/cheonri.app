@@ -38,11 +38,34 @@ export function paintTemple(
       );
     }
 
+    // A hand-laid approach. Vary the shoulders and chip a corner here and there.
     for (let i = 0; i < 10; i++) {
-      ctx.fillStyle = "#85786c";
-      ctx.fillRect(-0.65, i * 0.63 - 1.2, 1.3, 0.61);
-      ctx.fillStyle = i % 2 ? "#ccbfaa" : "#b8ad9f";
-      ctx.fillRect(-0.65, i * 0.63 - 1.23, 1.3, 0.55);
+      const z = i * 0.625 - 1.25;
+      const x = -0.75 + (random() - 0.5) * 0.14;
+      const w = 1.45 + random() * 0.14;
+      ctx.fillStyle = "#897967";
+      ctx.fillRect(x, z + 0.08, w, 0.54);
+      ctx.fillStyle = i % 2 ? "#cfc6b5" : "#b7b1a6";
+      ctx.fillRect(x, z, w, 0.51);
+      ctx.fillStyle = snow ? "#f2f8fa" : "#e8decc";
+      ctx.fillRect(x + 0.08, z, w - 0.21, 0.09);
+      for (let k = 0; k < 8; k++) {
+        ctx.fillStyle = k % 2 ? "#7e716859" : "#f9f4da85";
+        ctx.fillRect(
+          x + random() * (w - 0.16),
+          z + 0.08 + random() * 0.35,
+          0.12,
+          0.1,
+        );
+      }
+
+      ctx.fillStyle = snow ? "#eef5ff" : "#8c8a56";
+      if (i % 3 !== 1) {
+        ctx.fillRect(x - 0.04, z + 0.35, 0.19, 0.22);
+      }
+      if (i % 3 !== 0) {
+        ctx.fillRect(x + w - 0.1, z - 0.03, 0.22, 0.16);
+      }
     }
 
     for (const part of templeCourt) {

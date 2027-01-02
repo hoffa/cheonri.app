@@ -1,3 +1,7 @@
+import { formats } from "./locales/format";
+import type { Language } from "./locales";
+import type { Inventory } from "./simulation/inventory";
+import { quality } from "./simulation/pottery";
 import { historyUI } from "./history-ui";
 import { element } from "./element";
 import { villageClearance, heightAt } from "./terrain.ts";
@@ -5,14 +9,20 @@ import { placeName, nearestPath } from "./trails.ts";
 import type { dialogueUI } from "./dialogue-ui";
 
 import type { roadControl } from "./road-ui";
-import { lines } from "./content/market";
+import { lines } from "./locales/story/market";
 import { goods, products } from "./content/catalog";
-import { words, bowlLabel } from "./content/kiln";
+import { words } from "./locales/story/kiln";
 import { day } from "./simulation/story";
 import { wheelUI } from "./wheel-ui";
 import type { languagePicker } from "./language";
 import type { Life } from "./simulation/life";
 import type { Direction } from "./walk";
+
+function bowlLabel({ carried }: Inventory, lang: Language) {
+  return carried
+    ? formats[lang].bowl(carried.glazed, quality(carried.profile))
+    : "";
+}
 
 export function storyUI(
   life: Life,
@@ -67,12 +77,9 @@ export function storyUI(
 
     responses.replaceChildren();
     box.scrollTop = 0;
-    const label = bowlLabel(life.inventory)[lang];
+    const label = bowlLabel(life.inventory, lang);
     if (current.choices.some((choice) => choice.kind === "product")) {
-      name.textContent +=
-        " · " +
-        String(life.inventory.coins) +
-        (lang === "en" ? " coins" : "문");
+      name.textContent += " · " + formats[lang].coins(life.inventory.coins);
     }
     if (life.session) {
       dialogue.show(words.lesson[lang], true);
@@ -207,6 +214,7 @@ export function storyUI(
       arrow = "→↘↓↙←↖↑↗".charAt((Math.round((angle * 4) / Math.PI) + 8) % 8);
     }
 
+    const format = formats[lang];
     const minutes = Math.floor(life.minutes);
     const outside = villageClearance(player.x, player.z) > 0;
     const height = outside
@@ -226,13 +234,14 @@ export function storyUI(
               8) %
               8,
           ) +
-          (lang === "en" ? " Path " : " 길 ") +
-          String(Math.ceil(path.gap)) +
-          " m"
+          " " +
+          format.path +
+          " " +
+          format.metres(Math.ceil(path.gap))
         : "";
     const id = [
       bearing,
-      place?.en,
+      place?.[lang],
       height,
       minutes,
       lang,
@@ -255,18 +264,14 @@ export function storyUI(
     }
 
     last = id;
-    const hh = String(Math.floor(minutes / 60) % 24).padStart(2, "0");
-    const mm = String(minutes % 60).padStart(2, "0");
-    const today = String(day(minutes));
     clock.textContent =
-      (lang === "en" ? "Day " + today : today + "일째") + " · " + hh + ":" + mm;
+      format.day(day(minutes)) + " · " + format.clock(minutes);
     if (height !== undefined && place) {
       clock.textContent +=
         "  ·  " +
         place[lang] +
         "  ↑" +
-        String(height) +
-        " m" +
+        format.metres(height) +
         (bearing ? " · " + bearing : "");
     } else if (target) {
       clock.textContent +=
@@ -280,7 +285,7 @@ export function storyUI(
     feed.hidden = full && !life.eating;
     feed.disabled = full;
     feed.textContent = full ? lines.fed[lang] : lines.feed[lang];
-    const parts = [life.delivery?.name[lang], bowlLabel(state)[lang]];
+    const parts = [life.delivery?.name[lang], bowlLabel(state, lang)];
     for (const item of goods) {
       if (state.goods[item] === true) {
         parts.push(products[item].name[lang]);
@@ -288,7 +293,7 @@ export function storyUI(
     }
 
     if (state.coins) {
-      parts.push(String(state.coins) + (lang === "en" ? " coins" : "문"));
+      parts.push(format.coins(state.coins));
     }
     if (arrow && goal) {
       parts.push(arrow + " " + goal.person.name[lang]);

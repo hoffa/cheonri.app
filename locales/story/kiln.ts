@@ -1,6 +1,4 @@
-import type { Line } from "../simulation/story.ts";
-import type { Inventory } from "../simulation/inventory.ts";
-import { quality } from "../simulation/pottery.ts";
+import type { Line } from "../index.ts";
 export const words = {
   invitation: {
     en: "Does Father need a hand?",
@@ -50,16 +48,3 @@ export const words = {
   belly: { en: "Round the sides", ko: "몸통 빚기" },
   rim: { en: "Finish the rim", ko: "입술 다듬기" },
 } satisfies Record<string, Line>;
-export function bowlLabel(state: Inventory): Line {
-  const bowl = state.carried;
-  if (!bowl) {
-    return { en: "", ko: "" };
-  }
-
-  const score = String(quality(bowl.profile)) + "/100";
-
-  return {
-    en: (bowl.glazed ? "Jade bowl" : "Clay bowl") + " · " + score,
-    ko: (bowl.glazed ? "비취빛 그릇" : "토기") + " · " + score,
-  };
-}

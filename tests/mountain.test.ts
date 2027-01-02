@@ -53,7 +53,7 @@ await test("cross the old west boundary from the fields, leave a path and resume
   assert.notEqual(heightAt(-765, 200), heightAt(-765, -440));
   assert.ok(!passable(riverX(144), 144));
   for (const place of places) {
-    assert.ok(passable(place.x, place.z), place.en);
+    assert.ok(passable(place.x, place.z), place.name.en);
   }
 });
 await test("actual rendered triangles and the walking surface agree across negative tile edges", () => {

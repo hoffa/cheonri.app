@@ -1,3 +1,4 @@
+import { landscapeText } from "./locales/story/landscape.ts";
 import {
   southPath,
   westPath,
@@ -20,22 +21,22 @@ export const routes = network([
 export const nearestPath = routes.nearest;
 export function placeName(p: Direction) {
   if (distance(p, summit) < 1) {
-    return { en: "Summit", ko: "정상" };
+    return landscapeText.summit;
   }
   if (distance(p, summit) < 30) {
-    return { en: "Summit approach", ko: "정상길" };
+    return landscapeText.approach;
   }
   if (distance(p, trailhead) < 60) {
-    return { en: "Mountain trail", ko: "등산로" };
+    return landscapeText.trail;
   }
 
   let best = 145;
-  let name = { en: "Wilderness", ko: "산야" };
+  let name = landscapeText.wilderness;
   for (const place of places) {
     const d = distance(p, place);
     if (d < best) {
       best = d;
-      name = place;
+      name = place.name;
     }
   }
 

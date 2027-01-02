@@ -1,3 +1,4 @@
+import type { Line } from "../locales/index.ts";
 import { deliveries } from "../content/errands.ts";
 import { potteryLesson } from "./kiln.ts";
 import {
@@ -19,7 +20,6 @@ import {
   visitAt,
   type Village,
   type Resident,
-  type Line,
 } from "./story.ts";
 
 export function villageLife(

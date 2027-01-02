@@ -1,29 +1,20 @@
+import { catalogText } from "../locales/story/catalog.ts";
 import { catalogKeys } from "../keys.ts";
 import { fish, fishIds } from "./fish.ts";
-import type { Line } from "../simulation/story.ts";
+import type { Line } from "../locales/index.ts";
 
-const replies = {
-  yakgwa: {
-    en: "I tucked a little extra honey in the folds. Take it home to Mother.",
-    ko: "꿀을 조금 더 발라 싸 드렸어요. 어머니께 가져다드리세요.",
-  },
-  tea: {
-    en: "Steep it until the water turns gold. There’s enough for all three of you.",
-    ko: "금빛이 돌 때까지 우려내세요. 세 식구가 마시기에 넉넉할 거예요.",
-  },
-};
 export type Product = { name: Line; price: number; receipt: Line };
 export const products = {
   ...fish,
   yakgwa: {
-    name: { en: "Yakgwa", ko: "약과" },
+    name: catalogText.yakgwa,
     price: 1,
-    receipt: replies.yakgwa,
+    receipt: catalogText.yakgwaReceipt,
   },
   tea: {
-    name: { en: "Barley tea", ko: "보리차" },
+    name: catalogText.tea,
     price: 2,
-    receipt: replies.tea,
+    receipt: catalogText.teaReceipt,
   },
 } satisfies Record<string, Product>;
 export type Good = keyof typeof products;

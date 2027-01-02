@@ -1,10 +1,11 @@
+import { fatherText } from "../locales/story/father.ts";
 import { places } from "./places.ts";
 import { initialLook } from "../appearance.ts";
 import type { Resident } from "../simulation/story.ts";
 
 export const father = {
   id: "father" as const,
-  name: { en: "Father", ko: "아버지" },
+  name: fatherText.name,
   look: {
     ...initialLook,
     hair: "sangtu",
@@ -21,27 +22,18 @@ export const father = {
     {
       hour: 0,
       place: places.fatherHome,
-      greeting: {
-        en: "Hear that ticking? The pots are cooling. We’ll open the kiln at six.",
-        ko: "딱딱 소리 들리지? 그릇이 식는 소리란다. 여섯 시에 가마를 열자꾸나.",
-      },
+      greeting: fatherText.cooling,
     },
     {
       hour: 6,
       place: places.kiln,
       activity: "pottery",
-      greeting: {
-        en: "Rest your elbows on your knees. Let the wheel do the turning. I’ll fire what you make.",
-        ko: "팔꿈치를 무릎에 대고 물레가 도는 대로 맡겨 보렴. 네가 빚으면 내가 구워 주마.",
-      },
+      greeting: fatherText.wheel,
     },
     {
       hour: 19,
       place: places.fatherHome,
-      greeting: {
-        en: "My hands are still warm from the fire. Come back at six and we’ll work together.",
-        ko: "아직도 손에 불기가 남아 있네. 여섯 시에 와서 같이 일하자꾸나.",
-      },
+      greeting: fatherText.evening,
     },
   ],
   topics: [],

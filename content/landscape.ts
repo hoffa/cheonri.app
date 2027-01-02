@@ -1,3 +1,4 @@
+import { landscapeText } from "../locales/story/landscape.ts";
 // World coordinates in metres. Terrain features do not reference paths.
 export const villageFloor = { west: -46, east: 148, north: -18, south: 18 };
 export const river = {
@@ -71,20 +72,20 @@ export const southPath = [
 
 // Survey points also serve as reproducible playground stops.
 export const places = [
-  { en: "Trailhead", ko: "등산로 입구", ...trailhead },
-  { en: "Pine pass", ko: "솔고개", x: -210, z: -58 },
-  { en: "Stone gates", ko: "돌문길", x: -475, z: -198 },
-  { en: "High ridge", ko: "높은 능선", x: -765, z: -440 },
-  { en: "Pine saddle", ko: "솔안부", x: -894, z: -378 },
-  { en: "Azalea field", ko: "진달래밭", x: -1130, z: -590 },
-  { en: "Split peaks", ko: "쌍봉길", x: -1240, z: -817 },
-  { en: "Cloud pass", ko: "구름재", x: -1410, z: -796 },
-  { en: "Granite steps", ko: "바위 계단", x: -1548, z: -811 },
-  { en: "Sky ridge", ko: "하늘 능선", x: -1620, z: -745 },
-  { en: "South valley", ko: "남쪽 골짜기", x: -639, z: 132 },
-  { en: "South pass", ko: "남쪽 고개", x: -1345, z: -298 },
-  { en: "Summit approach", ko: "정상길", ...approach },
-  { en: "Summit", ko: "정상", ...summit },
-  { en: "East bank", ko: "동쪽 강변", x: 102, z: 68 },
-  { en: "North woods", ko: "북쪽 숲", x: -60, z: -120 },
+  { name: landscapeText.trailhead, ...trailhead },
+  { name: landscapeText.pinePass, x: -210, z: -58 },
+  { name: landscapeText.stoneGates, x: -475, z: -198 },
+  { name: landscapeText.highRidge, x: -765, z: -440 },
+  { name: landscapeText.pineSaddle, x: -894, z: -378 },
+  { name: landscapeText.azaleaField, x: -1130, z: -590 },
+  { name: landscapeText.splitPeaks, x: -1240, z: -817 },
+  { name: landscapeText.cloudPass, x: -1410, z: -796 },
+  { name: landscapeText.graniteSteps, x: -1548, z: -811 },
+  { name: landscapeText.skyRidge, x: -1620, z: -745 },
+  { name: landscapeText.southValley, x: -639, z: 132 },
+  { name: landscapeText.southPass, x: -1345, z: -298 },
+  { name: landscapeText.approach, ...approach },
+  { name: landscapeText.summit, ...summit },
+  { name: landscapeText.eastBank, x: 102, z: 68 },
+  { name: landscapeText.northWoods, x: -60, z: -120 },
 ];

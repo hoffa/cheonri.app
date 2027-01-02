@@ -1,3 +1,4 @@
+import { formats } from "./locales/format";
 import { summit } from "./content/landscape.ts";
 import { routes } from "./trails.ts";
 import { distance } from "./paths.ts";
@@ -39,6 +40,7 @@ export function roadControl(
   };
 
   return (lang: Language, goal: Life["actors"][number] | undefined) => {
+    const format = formats[lang];
     const next = goal?.visit.place.x ?? 0;
     if (next !== target.x) {
       target = { x: next, z: road.z };
@@ -65,11 +67,7 @@ export function roadControl(
       climb.hidden = !showClimb;
     }
     if (showClimb) {
-      const label =
-        (lang === "en" ? "△ Summit" : "△ 정상까지") +
-        " · " +
-        String(Math.ceil(toTop)) +
-        " m";
+      const label = format.summit + " · " + format.metres(Math.ceil(toTop));
       if (climb.textContent !== label) {
         climb.textContent = label;
       }
@@ -87,14 +85,13 @@ export function roadControl(
       return;
     }
 
-    const name = goal?.person.name[lang] ?? (lang === "en" ? "home" : "집");
-    let text =
-      lang === "en" ? "Walk " + (goal ? "to " : "") + name : name + "까지 걷기";
-    if (guide.active) {
-      text = lang === "en" ? "Stop walking" : "걷기 중지";
-    }
-
-    text += " · " + String(Math.ceil(remaining)) + " m";
+    const destination = goal
+      ? format.walkTo(goal.person.name[lang])
+      : format.walkHome;
+    const text =
+      (guide.active ? format.stop : destination) +
+      " · " +
+      format.metres(Math.ceil(remaining));
     if (control.textContent !== text) {
       control.textContent = text;
     }

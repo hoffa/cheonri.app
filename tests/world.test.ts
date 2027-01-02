@@ -2,7 +2,7 @@ import { breeze } from "../breeze.ts";
 import { seasons } from "../seasons.ts";
 import { petModel } from "../pet.ts";
 import { pets } from "../appearance.ts";
-import { fixtureGeometry } from "../furnishings.ts";
+import { fixtureBatch } from "../furnishings.ts";
 import { treeGeometry } from "../trees.ts";
 import { renderBudgets } from "./render-budgets.ts";
 import { houseGeometry, pavilionDeck } from "../hanok.ts";
@@ -155,7 +155,7 @@ await test("tree species produce finite colored geometry and trunks block moveme
 });
 
 await test("courtyard props share one finite mesh and block walking at their footprints", () => {
-  const geometry = fixtureGeometry(furnishings);
+  const geometry = fixtureBatch(furnishings).geometry;
   const positions = geometry.getAttribute("position");
   assert.ok(positions.array.every(Number.isFinite));
   assert.equal(positions.count, geometry.getAttribute("color").count);

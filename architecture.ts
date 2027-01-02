@@ -1,9 +1,10 @@
+import { fireStrip, firePixel } from "./hearth.ts";
 import * as T from "three";
 import { Model } from "./model.ts";
 
 // One atlas for the whole street. White space is the neutral sample for
 // unpainted parts. Leave gutters between patterns for distant mip levels.
-const size = 256;
+export const atlasSize = 256;
 const patterns = {
   giwa: [8, 8, 168, 64],
   hip: [184, 8, 64, 64],
@@ -13,13 +14,14 @@ const patterns = {
   lattice: [112, 168, 48, 32],
   cap: [8, 208, 80, 16],
   maru: [112, 208, 48, 40],
+  fire: fireStrip,
   planks: [176, 168, 64, 48],
 } as const;
 type Pattern = keyof typeof patterns;
 type Point = [number, number, number];
 
 export function streetAtlas() {
-  const data = new Uint8Array(size * size * 4).fill(255);
+  const data = new Uint8Array(atlasSize * atlasSize * 4).fill(255);
 
   function paint(name: Pattern, color: (x: number, y: number) => number) {
     const [left, top, width, height] = patterns[name];
@@ -29,7 +31,7 @@ export function streetAtlas() {
           T.MathUtils.clamp(x, 0, width - 1),
           T.MathUtils.clamp(y, 0, height - 1),
         );
-        const i = ((top + y) * size + left + x) * 4;
+        const i = ((top + y) * atlasSize + left + x) * 4;
         data[i] = rgb >> 16;
         data[i + 1] = (rgb >> 8) & 255;
         data[i + 2] = rgb & 255;
@@ -114,7 +116,8 @@ export function streetAtlas() {
 
     return [0xb66e41, 0xae663b, 0xba7747, 0xb16c3f][board % 4] ?? 0xb66e41;
   });
-  const texture = new T.DataTexture(data, size, size);
+  paint("fire", firePixel);
+  const texture = new T.DataTexture(data, atlasSize, atlasSize);
   texture.colorSpace = T.SRGBColorSpace;
   texture.generateMipmaps = true;
   texture.minFilter = T.LinearMipmapLinearFilter;
@@ -129,7 +132,7 @@ export class Architecture extends Model {
   private readonly uv: number[] = [];
   private fill() {
     while (this.uv.length < (this.vertices.length / 3) * 2) {
-      this.uv.push(0.875, 0.94);
+      this.uv.push(0.19, 0.94);
     }
   }
 
@@ -165,7 +168,7 @@ export class Architecture extends Model {
     const vertex = (p: Point, u: number, v: number) => {
       this.vertices.push(...p);
       this.colors.push(color.r, color.g, color.b);
-      this.uv.push((x + u * w) / size, (y + v * h) / size);
+      this.uv.push((x + u * w) / atlasSize, (y + v * h) / atlasSize);
     };
 
     const { left, right, top, bottom, upperSpan, lowerSpan } = region;

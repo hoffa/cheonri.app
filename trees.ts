@@ -1,3 +1,4 @@
+import { canopyMap, finishTree } from "./canopy.ts";
 import type { Feature } from "./landscape.ts";
 import { detailReach } from "./terrain.ts";
 import { occlusionFade } from "./visibility.ts";
@@ -73,21 +74,29 @@ export function treeGeometry(species: Species, season: Season = "spring") {
     [bend, [0.6, 2.59, -1.02], 0.8],
     [bend, [-0.47, 2.6, 0.95], 0.78],
   ];
-  for (const [start, end, r] of limbs) {
+  for (const [start, end] of limbs) {
     const joint: Point = [end[0] * 0.76, end[1] - 0.45, end[2] * 0.72];
     branch(start, joint, 0.103);
     branch(joint, end, 0.076);
+  }
+
+  const firstLeaf = model.vertices.length / 3;
+  for (const [, end, r] of limbs) {
     foliage(end, r);
   }
 
   foliage(top, 1.14);
 
-  return model.finish();
+  return finishTree(model, firstLeaf);
 }
 
 // Batch stationary trees by species. Only split off a translucent instance
 // when a tree comes between the player and the camera.
-export function grove(group: T.Group, solid: T.MeshLambertMaterial) {
+export function grove(group: T.Group) {
+  const solid = new T.MeshLambertMaterial({
+    vertexColors: true,
+    map: canopyMap(),
+  });
   // Reuse instance slots and fade materials across chunk transitions.
   const entries = Array.from(
     new Set(trees.map((t) => t.species)),

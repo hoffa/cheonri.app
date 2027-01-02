@@ -58,7 +58,7 @@ function maru(
   }
 }
 
-function roof(m: Architecture, style: Style) {
+export function roof(m: Architecture, style: Style) {
   const { width, depth, height } = houses[style];
   // Bake cool shade into the existing wall and post vertices before
   // adding the roof. Paper panes stay independent for the dusk animation.

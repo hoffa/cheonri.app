@@ -1,3 +1,4 @@
+import { temple } from "./temple.ts";
 import { landscapeText } from "../locales/story/landscape.ts";
 // World coordinates in metres. Terrain features do not reference paths.
 export const villageFloor = { west: -46, east: 148, north: -18, south: 18 };
@@ -74,6 +75,7 @@ export const southPath = [
 export const places = [
   { name: landscapeText.trailhead, ...trailhead },
   { name: landscapeText.pinePass, x: -210, z: -58 },
+  { name: landscapeText.temple, x: temple.x, z: temple.z + 3.1 },
   { name: landscapeText.stoneGates, x: -475, z: -198 },
   { name: landscapeText.highRidge, x: -765, z: -440 },
   { name: landscapeText.pineSaddle, x: -894, z: -378 },

@@ -90,3 +90,5 @@ Work down the checklist in order. Each box can take more than one PR. When a cha
 - [x] **Kiln.** Four poses share a strip of the street atlas. At Father 6h, watch the embers stay anchored as the flame moves. Only the front panel UVs change.
 
 - [x] **Canopy grain.** One shared 32 × 32 texture breaks up leaf facets. Compare pines and plums through the seasons and check fading crowns and distant motion on Pine bridge.
+
+- [x] **Worn lanes.** Check the fork at Cottage yard in spring and winter. Bands of packed earth and scattered grit are baked into each yard tile. Keep the center legible and the lane continuous across tile seams.

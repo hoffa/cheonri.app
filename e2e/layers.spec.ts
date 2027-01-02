@@ -26,30 +26,36 @@ test("layer a winter coat, wrap, shoes and silver hair, then uncover the jacket"
   await choose("Padded pine");
   const coat = await preview.screenshot();
   expect(coat).not.toEqual(start);
+  await choose("Neck wrap");
   await choose("Cream wrap");
   expect(await preview.screenshot()).not.toEqual(coat);
+  await choose("Shoes");
   await choose("Straw · Jipsin");
   await choose("Character");
-  await choose("Braid");
+  await choose("Braid · Black");
+  await choose("Hair ornaments");
   await choose("Daenggi");
-  await choose("Balding");
-  await choose("Silver");
+  await choose("Hair");
+  await choose("Balding · Silver");
   await choose("Save look");
   await page.reload();
   await enterVillage(page);
   await choose("Wardrobe");
   await choose("Character");
-  for (const id of ["Balding", "Silver"]) {
-    await expect(button(id)).toHaveAttribute("aria-pressed", "true");
-  }
-
+  await expect(button("Balding · Silver")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await choose("Layers");
-  for (const id of ["Padded pine", "Cream wrap", "Straw · Jipsin"]) {
-    await expect(button(id)).toHaveAttribute("aria-pressed", "true");
-  }
-
+  await expect(button("Padded pine")).toHaveAttribute("aria-pressed", "true");
   await choose("No coat");
+  await choose("Neck wrap");
   await expect(button("Cream wrap")).toHaveAttribute("aria-pressed", "true");
+  await choose("Shoes");
+  await expect(button("Straw · Jipsin")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await choose("Items");
   await choose("Headcloth");
   await choose("Cancel");

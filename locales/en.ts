@@ -66,11 +66,16 @@ export const en = {
     instant: "Text · Instant",
   },
   ui: {
+    turn: "Drag to turn",
+    waist: "Waist",
+    tops: "Tops",
+    skirts: "Skirts",
+    trousers: "Pants",
+
     layers: "Layers",
     outerwear: "Outerwear",
     neck: "Neck wrap",
     footwear: "Shoes",
-    hairTone: "Hair color",
     newGame: "New game",
     resumeGame: "Continue",
     returnTitle: "Return to title",
@@ -89,11 +94,9 @@ export const en = {
     goodbye: "See you later",
     lantern: "Hand lantern",
     music: "Music",
-    design: "Norigae design",
     pets: "Pets",
     companion: "Walking companion",
     season: "Season",
-    accent: "Accessory color",
     gold: "Gold",
     face: "Face",
     eyes: "Eyes",
@@ -109,15 +112,10 @@ export const en = {
     touch: "One finger to walk · Two to look · Pinch to zoom",
     wardrobe: "Wardrobe",
     notice: "Storage unavailable. Changes last until reload.",
-    left: "Turn left",
-    right: "Turn right",
     hanbok: "Hanbok",
     character: "Character",
     items: "Items",
     headwear: "Headwear",
-    accessory: "Waist accessory",
-    top: "Jacket · Jeogori",
-    bottom: "Lower garment",
     hair: "Hair",
     tone: "Skin tone",
     pin: "Hair ornaments",
@@ -135,7 +133,6 @@ export const en = {
     beauty: "Beauty mark",
   },
   lips: { bare: "Bare", coral: "Coral", crimson: "Red", plum: "Plum" },
-  parts: { jacket: "Jacket", skirt: "Skirt", pants: "Pants" },
   dyes: {
     jade: "Jade",
     ivory: "Ivory",
@@ -157,6 +154,11 @@ export const en = {
   cut: { skirt: "Skirt · Chima", pants: "Pants · Baji" },
   skin: { honey: "Honey", pearl: "Pearl", amber: "Amber", walnut: "Walnut" },
   hair: {
+    shaved: "Shaved",
+    crop: "Close crop",
+    swept: "Side sweep",
+    tied: "Low tie",
+
     jjok: "Low bun · Jjok",
     braid: "Braid",
     band: "Manggeon",
@@ -215,7 +217,7 @@ type Option =
   | "hair"
   | "pin"
   | "hat";
-export type Messages = Pick<typeof en, "language" | "ui" | "parts"> & {
+export type Messages = Pick<typeof en, "language" | "ui"> & {
   speeds: Record<Pace, string>;
   seasons: Record<Season, string>;
   dyes: Record<Dye, string>;

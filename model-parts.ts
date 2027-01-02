@@ -1,11 +1,20 @@
+import { headSurface } from "./scalp.ts";
 import { loft } from "./loft.ts";
-import { appearanceMap, faceSurface, mapCloth } from "./appearance-map.ts";
+import { appearanceMap, mapCloth } from "./appearance-map.ts";
 import { dyes, type Appearance } from "./appearance.ts";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 // Batch the static parts after posing them. Feet remain separate for animation.
-export function modelParts(look: Appearance) {
+export type ModelPart =
+  "head" | "jacket" | "bottom" | "wrap" | "shoes" | "ornament" | "hands";
+export function modelParts(look: Appearance, only?: ModelPart) {
+  let include = only === undefined || only === "head";
+
+  function section(part: ModelPart) {
+    include = only === undefined || only === part;
+  }
+
   const body = new T.Group();
   const details: { pose: T.Object3D; color: number }[] = [];
   const large: typeof details = [];
@@ -24,10 +33,15 @@ export function modelParts(look: Appearance) {
   ) {
     const mesh = new T.Object3D();
     const batch = detailed ? large : details;
-    batch.push({ pose: mesh, color });
+    if (include) {
+      batch.push({ pose: mesh, color });
+    }
+
     mesh.position.set(x, y, z);
     mesh.scale.set(rx, ry, rz);
-    parent.add(mesh);
+    if (include) {
+      parent.add(mesh);
+    }
 
     return mesh;
   }
@@ -43,12 +57,9 @@ export function modelParts(look: Appearance) {
 
   function face(head: T.Group) {
     head.updateMatrix();
-    surfaces.push(
-      faceSurface()
-        .scale(0.492, 0.423, 0.412)
-        .translate(0, -0.025, 0.075)
-        .applyMatrix4(head.matrix),
-    );
+    if (include) {
+      surfaces.push(headSurface(look).applyMatrix4(head.matrix));
+    }
   }
 
   const surfaces: T.BufferGeometry[] = [];
@@ -92,7 +103,11 @@ export function modelParts(look: Appearance) {
       geometry.getAttribute("uv").array.fill(0);
     }
 
-    surfaces.push(geometry);
+    if (include) {
+      surfaces.push(geometry);
+    } else {
+      geometry.dispose();
+    }
 
     return geometry;
   }
@@ -109,7 +124,11 @@ export function modelParts(look: Appearance) {
       geometry.getAttribute("uv").array.fill(0);
     }
 
-    surfaces.push(geometry);
+    if (include) {
+      surfaces.push(geometry);
+    } else {
+      geometry.dispose();
+    }
 
     return geometry;
   }
@@ -168,5 +187,5 @@ export function modelParts(look: Appearance) {
     });
   }
 
-  return { body, face, oval, cloth, surface, bake, dispose };
+  return { section, body, face, oval, cloth, surface, bake, dispose };
 }

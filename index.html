@@ -7,6 +7,7 @@
     <link rel="icon" type="image/svg+xml" href="./seal.svg" />
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./opening.css" />
+    <link rel="stylesheet" href="./wardrobe.css" />
   </head>
   <body data-screen="title">
     <div id="title">
@@ -119,108 +120,14 @@
     <output hidden id="notice" data-text="notice"></output>
     <dialog id="wardrobe" aria-labelledby="ward-title">
       <div class="room">
-        <div id="portrait">
-          <button value="-1" data-label="left">‹</button>
-          <button value="1" data-label="right">›</button>
+        <div id="portrait" tabindex="0" role="group" data-label="turn">
+          <span data-text="turn"></span>
         </div>
         <section>
           <h2 id="ward-title" data-text="wardrobe"></h2>
-          <div class="tabs">
-            <button
-              aria-controls="clothes"
-              aria-pressed="true"
-              data-text="hanbok"
-            ></button>
-            <button
-              aria-controls="layers"
-              aria-pressed="false"
-              data-text="layers"
-            ></button>
-            <button
-              aria-controls="features"
-              aria-pressed="false"
-              data-text="character"
-            ></button>
-            <button
-              aria-controls="face"
-              aria-pressed="false"
-              data-text="face"
-            ></button>
-            <button
-              aria-controls="items"
-              aria-pressed="false"
-              data-text="items"
-            ></button>
-            <button
-              aria-controls="companions"
-              aria-pressed="false"
-              data-text="pets"
-            ></button>
-          </div>
-          <div id="layers" hidden>
-            <h3 data-text="outerwear"></h3>
-            <div class="options" id="coat"></div>
-            <h3 data-text="neck"></h3>
-            <div class="options" id="wrap"></div>
-            <h3 data-text="footwear"></h3>
-            <div class="options" id="shoes"></div>
-          </div>
-          <div id="companions" hidden>
-            <h3 data-text="companion"></h3>
-            <div class="options" id="pet"></div>
-          </div>
-          <div id="face" hidden>
-            <h3 data-text="eyes"></h3>
-            <div id="eyes" class="options"></div>
-            <h3 data-text="brows"></h3>
-            <div id="brows" class="options"></div>
-            <h3 data-text="cheeks"></h3>
-            <div id="cheeks" class="options"></div>
-            <h3 data-text="lips"></h3>
-            <div id="lips" class="options"></div>
-          </div>
-          <div id="items" hidden>
-            <h3 data-text="headwear"></h3>
-            <div id="hat" class="options"></div>
-            <h3 data-text="accessory"></h3>
-            <div id="ornament" class="options"></div>
-            <div id="designs" hidden>
-              <h3 data-text="design"></h3>
-              <div id="norigae" class="options"></div>
-            </div>
-            <div id="accents"></div>
-          </div>
-          <div id="clothes">
-            <h3><b data-text="top"></b> <span id="jacket-name"></span></h3>
-            <div id="jacketStyle" class="options garments"></div>
-            <div id="jacket-custom">
-              <div id="jacket" class="options dyes"></div>
-              <div id="jacketPattern" class="options motifs"></div>
-            </div>
-            <h3><b data-text="bottom"></b> <span id="bottom-name"></span></h3>
-            <div id="cut" class="options"></div>
-            <div id="skirt-panel">
-              <div id="skirtStyle" class="options garments"></div>
-              <div id="skirt-custom">
-                <div id="skirt" class="options dyes"></div>
-                <div id="skirtPattern" class="options motifs"></div>
-              </div>
-            </div>
-            <div id="pants-panel">
-              <div id="pants" class="options dyes"></div>
-              <div id="pantsPattern" class="options motifs"></div>
-            </div>
-          </div>
-          <div id="features" hidden>
-            <h3 data-text="hair"></h3>
-            <div id="hair" class="options"></div>
-            <h3 data-text="tone"></h3>
-            <div id="skin" class="options"></div>
-            <h3 data-text="hairTone"></h3>
-            <div class="options hair-colors" id="hairColor"></div>
-            <h3 data-text="pin"></h3>
-            <div id="pin" class="options"></div>
-          </div>
+          <div id="sections"></div>
+          <div id="racks"></div>
+          <div id="stock" role="group"></div>
           <footer>
             <button id="cancel" data-text="cancel"></button
             ><button id="apply" data-text="save"></button>

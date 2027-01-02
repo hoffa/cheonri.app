@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { enterVillage } from "./village";
 
-test("mix everyday garments, switch to baji and recover custom fabric after reload", async ({
+test("mix everyday garments, switch to baji and recover exact items after reload", async ({
   page,
   hasTouch,
 }) => {
@@ -20,31 +20,39 @@ test("mix everyday garments, switch to baji and recover custom fabric after relo
   }
 
   await pick("Wardrobe");
-  await pick("Skirt · Plum");
-  await pick("Jacket · Indigo");
+  await expect(option("Custom")).toHaveCount(0);
+  await pick("Indigo · Saekdong");
+  await pick("Skirts");
+  await pick("Berry · Plum");
   const canvas = page.locator("#portrait canvas");
   const original = await canvas.screenshot();
-  await pick("Jacket · Unbleached cotton");
-  await pick("Skirt · Deep indigo cotton");
+  await pick("Tops");
+  await pick("Unbleached cotton");
+  await pick("Skirts");
+  await pick("Deep indigo cotton");
   const everyday = await canvas.screenshot();
   expect(everyday).not.toEqual(original);
-  await pick("Pants · Baji");
-  await expect(option("Jacket · Unbleached cotton")).toHaveAttribute(
+  await pick("Pants");
+  await pick("Ink");
+  await pick("Tops");
+  await expect(option("Unbleached cotton")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  await pick("Skirt · Chima");
+  await pick("Skirts");
+  await pick("Deep indigo cotton");
   await pick("Save look");
   await page.reload();
   await enterVillage(page);
   await pick("Wardrobe");
-  await expect(option("Skirt · Deep indigo cotton")).toHaveAttribute(
+  await pick("Skirts");
+  await expect(option("Deep indigo cotton")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
   expect(await canvas.screenshot()).toEqual(everyday);
-  await pick("Skirt · Custom");
-  await pick("Jacket · Custom");
-  await expect(option("Skirt · Plum")).toHaveAttribute("aria-pressed", "true");
+  await pick("Berry · Plum");
+  await pick("Tops");
+  await pick("Indigo · Saekdong");
   expect(await canvas.screenshot()).toEqual(original);
 });

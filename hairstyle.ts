@@ -1,6 +1,6 @@
 import type { Group } from "three";
 import type { modelParts } from "./model-parts.ts";
-import { tones, type Appearance } from "./appearance.ts";
+import { exposedScalp, tones, type Appearance } from "./appearance.ts";
 import { hairColors } from "./layers.ts";
 import { hairOrnament, winterCap } from "./headwear.ts";
 
@@ -16,11 +16,10 @@ export function hairstyle(
 ) {
   const hair = hairColors[look.hairColor];
   const skin = tones[look.skin].color;
-  const receding = look.hair === "balding";
+  const receding = exposedScalp(look.hair);
   const knot = look.hair === "sangtu" || look.hair === "band";
-  oval(head, receding ? skin : hair, 0, 0.068, -0.09, 0.536, 0.495, 0.46);
-  if (receding) {
-    oval(head, hair, 0, -0.023, -0.312, 0.486, 0.336, 0.274);
+  if (!receding) {
+    oval(head, hair, 0, 0.068, -0.09, 0.536, 0.495, 0.46);
   }
   if (look.hat === "jobawi" || look.hat === "ayam") {
     winterCap(look.hat, head, { oval, surface });
@@ -118,6 +117,24 @@ export function hairstyle(
     }
 
     oval(body, 0x9a3037, 0, 0.78, -0.489, 0.102, 0.044, 0.096, false);
+  } else if (look.hair === "tied") {
+    oval(head, hair, 0, -0.086, -0.608, 0.151, 0.266, 0.133, false).rotation.x =
+      0.35;
+    oval(head, 0x665042, 0, 0.036, -0.562, 0.164, 0.05, 0.117, false);
+  } else if (look.hair === "swept") {
+    oval(head, hair, -0.105, 0.335, 0.239, 0.413, 0.158, 0.202).rotation.z =
+      0.31;
+    oval(
+      head,
+      hair,
+      0.325,
+      0.283,
+      0.214,
+      0.213,
+      0.129,
+      0.166,
+      false,
+    ).rotation.z = -0.67;
   } else if (look.hair === "bun") {
     oval(head, hair, 0, 0.53, -0.32, 0.225, 0.225, 0.225);
     oval(head, sash, 0, 0.39, -0.28, 0.218, 0.09, 0.21);
@@ -130,7 +147,8 @@ export function hairstyle(
 
   for (const s of [-1, 1]) {
     if (receding) {
-      oval(head, hair, s * 0.448, 0.042, -0.135, 0.093, 0.232, 0.259, false);
+      oval(head, skin, s * 0.472, -0.103, 0.071, 0.077, 0.089, 0.086);
+      continue;
     } else if (knot && look.hat !== "cloth") {
       oval(
         head,
@@ -142,14 +160,12 @@ export function hairstyle(
         0.094,
         0.131,
       ).rotation.z = -s * 0.055;
-    } else if (look.hat !== "cloth") {
+    } else if (look.hat !== "cloth" && look.hair !== "swept") {
       oval(head, hair, s * 0.232, 0.278, 0.258, 0.313, 0.161, 0.18).rotation.z =
         -s * 0.38;
     }
 
-    if (!receding) {
-      oval(head, hair, s * 0.443, 0.049, 0.11, 0.075, 0.207, 0.16);
-    }
+    oval(head, hair, s * 0.443, 0.049, 0.11, 0.075, 0.207, 0.16);
 
     oval(head, skin, s * 0.466, -0.104, 0.093, 0.083, 0.092, 0.09);
   }

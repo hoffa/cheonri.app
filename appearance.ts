@@ -34,6 +34,10 @@ export const styles = [
   "braid",
   "band",
   "balding",
+  "shaved",
+  "crop",
+  "swept",
+  "tied",
 ] as const;
 export const pins = ["blossom", "gold", "binyeo", "daenggi", "none"] as const;
 export const hats = [
@@ -199,11 +203,16 @@ export function coversPin({ pin, hat }: Appearance) {
   );
 }
 
+export function exposedScalp(style: Appearance["hair"]) {
+  return style === "balding" || style === "shaved" || style === "crop";
+}
+
 function supportFor({ pin, hair }: Appearance): Appearance["hair"] {
-  if (pin === "binyeo" && (hair === "braid" || hair === "balding")) {
+  const bare = exposedScalp(hair);
+  if (pin === "binyeo" && (hair === "braid" || bare)) {
     return "jjok";
   }
-  if (hair === "balding" && pin !== "none") {
+  if (bare && pin !== "none") {
     return pin === "daenggi" ? "braid" : "short";
   }
 

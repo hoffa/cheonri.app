@@ -102,6 +102,9 @@ export const trees = [
 
 const footprints = {
   kiln: [3.6, 2.2],
+  archery: [1.35, 0.72],
+  sewing: [1.44, 0.82],
+  pottery: [1.3, 1.3],
   stand: [1.45, 0.86],
   well: [1.98, 1.98],
   lantern: [0.4, 0.4],
@@ -111,7 +114,7 @@ const footprints = {
 } as const;
 export type Fixture = keyof typeof footprints;
 
-function fixture(kind: Fixture, x: number, z: number) {
+function fixture<K extends Fixture>(kind: K, x: number, z: number) {
   const [width, depth] = footprints[kind];
 
   return { kind, x, z, halfX: width / 2, halfZ: depth / 2 };
@@ -120,7 +123,30 @@ function fixture(kind: Fixture, x: number, z: number) {
 export const kiln = fixture("kiln", 10.25, -2.45);
 export const stand = fixture("stand", -1.6, -4.65);
 export const homeJars = fixture("jangdokdae", -5.57, -2.8);
+export const stations = [
+  fixture("pottery", -3.25, 2.2),
+  fixture("sewing", -1.5, 4.95),
+  fixture("archery", 2.6, 2.6),
+];
+type Position = { x: number; z: number };
+export function practiceAt(position: Position, actor?: Position) {
+  const distance = (p: Position) =>
+    Math.hypot(position.x - p.x, position.z - p.z);
+  let range = actor ? Math.min(1.95, distance(actor)) : 1.95;
+  let closest: (typeof stations)[number] | undefined;
+  for (const station of stations) {
+    const d = distance(station);
+    if (d < range) {
+      closest = station;
+      range = d;
+    }
+  }
+
+  return closest?.kind;
+}
+
 export const furnishings = [
+  ...stations,
   kiln,
   stand,
   homeJars,

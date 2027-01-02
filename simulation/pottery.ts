@@ -1,9 +1,24 @@
 // Signed distance from the target profile at the foot, belly and rim.
 export const stages = ["foot", "belly", "rim"] as const;
 export type Profile = readonly [number, number, number];
-export function deviation(stage: number, seconds: number) {
-  return Math.round(
-    100 * Math.sin(seconds * (2.2 + stage * 0.5) - Math.PI / 2),
+// Wheel coordinates use the same radii as the keepsake on the family table.
+export const wheelScale = 240;
+export const sections = [
+  { radius: 0.18, change: 0.00065, y: 55 },
+  { radius: 0.33, change: 0.0006, y: 4 },
+  { radius: 0.4, change: 0.0008, y: -58 },
+] as const;
+export function radius(section: (typeof sections)[number], offset: number) {
+  return section.radius + section.change * offset;
+}
+
+export function clayOffset(section: (typeof sections)[number], x: number) {
+  return Math.max(
+    -100,
+    Math.min(
+      100,
+      Math.round((Math.abs(x) / wheelScale - section.radius) / section.change),
+    ),
   );
 }
 

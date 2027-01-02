@@ -1,3 +1,5 @@
+import { stations } from "./layout";
+import type { Workshop } from "./workshop/stage";
 import { landmarks, historyNotes } from "./content/history";
 import { pavilions } from "./buildings.ts";
 import { places } from "./content/landscape.ts";
@@ -10,6 +12,7 @@ export function storyPlayground(
   life: Life,
   save: () => void,
   story: { begin: () => void; show: () => void },
+  workshop: Workshop,
   visitActor: (position: Direction, offset?: number) => void,
 ) {
   const tools = document.querySelector<HTMLDetailsElement>("#playground");
@@ -88,6 +91,13 @@ export function storyPlayground(
   for (const { bounds, note } of landmarks) {
     jump(historyNotes[note].title.en, () => {
       visitActor({ x: bounds.x, z: bounds.z + bounds.halfZ + 1 }, 0);
+    });
+  }
+
+  for (const station of stations) {
+    jump("Practice " + station.kind, () => {
+      visitActor({ x: station.x, z: station.z - 1.4 }, 0);
+      workshop.practice(station.kind);
     });
   }
 

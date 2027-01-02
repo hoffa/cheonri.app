@@ -17,8 +17,8 @@ export const openingText = {
     ko: "어머니께 드릴 그릇을 빚겠다고? 자, 아버지 손 안에 네 손을 넣어 보렴. 흙이 밀어내는 게 느껴지니?",
   },
   clay: {
-    en: "Press when the bead crosses the green band. I’ll steady your hands.",
-    ko: "구슬이 초록 띠를 지날 때 누르렴. 아버지가 손을 잡아 줄게.",
+    en: "Drag to the jade ring. I’ll help you.",
+    ko: "옥색 고리까지 끌어 보렴. 아버지가 도와줄게.",
   },
   fireHeading: { en: "Three days later", ko: "사흘 뒤" },
   fireText: {

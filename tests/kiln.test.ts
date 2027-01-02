@@ -8,7 +8,7 @@ import { father } from "../content/father.ts";
 import { words } from "../locales/story/kiln.ts";
 import { obstacles } from "../layout.ts";
 import { villageLife } from "../simulation/life.ts";
-import { wheel, deviation, quality } from "../simulation/pottery.ts";
+import { wheel, clayOffset, sections, quality } from "../simulation/pottery.ts";
 import {
   emptyInventory,
   readInventory,
@@ -20,7 +20,7 @@ const kiln = father.schedule[1].place;
 const home = { x: 0, z: 0 };
 await test("the wheel locks each section, rewards accuracy and can collapse immediately", () => {
   const game = wheel();
-  assert.equal(deviation(0, 0), -100);
+  assert.equal(clayOffset(sections[0], 43.2), 0);
   game.press(86);
   game.press(0);
   assert.ok(game.failed);

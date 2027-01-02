@@ -70,3 +70,5 @@ Work down the checklist in order. Each box can take more than one PR. When a cha
 - [x] The wardrobe now has visible groups of controls with wrapping section buttons, localized category names and icon-only items. Walk past the home jar terrace in either language. The historical note is an editorial draft pending a source check.
 - [x] The wardrobe now sizes its square buffer to match the on-screen pixel size of the village during resizing and rotation. Icons are offline images centred by their visible silhouette.
 - [x] A 16 px outline of a thread-bound book marks historical notes. Use the heading colour and a uniform stroke. Check the jar terrace in English and Korean.
+
+- [x] **Workshop close-ups.** Shared pixel grid for pottery, archery and plum embroidery. Check practice stations on the walk toward the pond. Test fine finger placement on physical phones.

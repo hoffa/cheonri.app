@@ -3,7 +3,7 @@ import type { languagePicker } from "./language";
 import type { Life } from "./simulation/life";
 import type { roadWalk } from "./travel";
 import type { createWalker } from "./walk";
-import { wheelUI } from "./wheel-ui";
+import type { Workshop } from "./workshop/stage";
 import type { dialogueUI } from "./dialogue-ui";
 import { element } from "./element";
 
@@ -14,6 +14,7 @@ export function playOpening(
   player: ReturnType<typeof createWalker>,
   guide: ReturnType<typeof roadWalk>,
   dialogue: ReturnType<typeof dialogueUI>,
+  stage: Workshop,
   save: () => void,
   clear: () => void,
   finish: () => void,
@@ -23,22 +24,6 @@ export function playOpening(
   const prompt = element("#destination", HTMLButtonElement);
   const next = element("#advance", HTMLButtonElement);
   const skip = element("#skip", HTMLButtonElement);
-  const wheel = wheelUI(
-    {
-      get session() {
-        return chapter.session;
-      },
-
-      press(offset) {
-        chapter.press(offset);
-        if (chapter.session) {
-          save();
-        }
-      },
-    },
-    element("#wheel", HTMLElement),
-    advance,
-  );
   const lang = language.current;
   const ui = language.messages.ui;
   let update = () => {};
@@ -117,18 +102,28 @@ export function playOpening(
 
     document.body.dataset["screen"] = "line";
     element("#speaker", HTMLElement).textContent = name;
-    box.showModal();
-    dialogue.show(beat.text[lang], beat.kind === "wheel");
     if (beat.kind === "wheel") {
-      wheel.start(lang);
-    } else {
-      const button = document.createElement("button");
-      button.textContent = ui.advance;
-      button.id = "next-line";
-      button.onclick = advance;
-      responses.append(button);
-      dialogue.focus();
+      stage.lesson(
+        chapter,
+        save,
+        advance,
+        () => {
+          element("#menu", HTMLButtonElement).click();
+        },
+        beat.text[lang],
+      );
+
+      return;
     }
+
+    box.showModal();
+    dialogue.show(beat.text[lang]);
+    const button = document.createElement("button");
+    button.textContent = ui.advance;
+    button.id = "next-line";
+    button.onclick = advance;
+    responses.append(button);
+    dialogue.focus();
 
     const leave = document.createElement("button");
     leave.className = "leave";

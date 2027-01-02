@@ -1,3 +1,5 @@
+import { practiceAt } from "./layout";
+import { workshopText } from "./locales/story/workshop";
 import { formats } from "./locales/format";
 import type { Language } from "./locales";
 import type { Inventory } from "./simulation/inventory";
@@ -13,7 +15,7 @@ import { lines } from "./locales/story/market";
 import { goods, products } from "./content/catalog";
 import { words } from "./locales/story/kiln";
 import { day } from "./simulation/story";
-import { wheelUI } from "./wheel-ui";
+import type { Workshop } from "./workshop/stage";
 import type { languagePicker } from "./language";
 import type { Life } from "./simulation/life";
 import type { Direction } from "./walk";
@@ -29,6 +31,7 @@ export function storyUI(
   language: ReturnType<typeof languagePicker>,
   player: Direction,
   dialogue: ReturnType<typeof dialogueUI>,
+  stage: Workshop,
   save: () => void,
   clear: () => void,
   sit: () => void,
@@ -48,10 +51,6 @@ export function storyUI(
 
   const name = element("#speaker", HTMLElement);
   const journal = element("#journey", HTMLElement);
-  const wheel = wheelUI(life, element("#wheel", HTMLElement), () => {
-    save();
-    show();
-  });
 
   function action(label: string, onClick: () => void, style = "") {
     const button = document.createElement("button");
@@ -82,14 +81,16 @@ export function storyUI(
       name.textContent += " · " + formats[lang].coins(life.inventory.coins);
     }
     if (life.session) {
-      dialogue.show(words.lesson[lang], true);
-      wheel.start(lang);
-      action(
-        ui.goodbye,
+      dialogue.cancel();
+      box.close();
+      stage.lesson(
+        life,
+        save,
         () => {
-          close();
+          save();
+          show();
         },
-        "leave",
+        close,
       );
 
       return;
@@ -159,6 +160,13 @@ export function storyUI(
 
   function begin() {
     clear();
+    const station = practiceAt(player, life.nearby(player)?.pose);
+    if (station) {
+      stage.practice(station);
+
+      return;
+    }
+
     life.talk(player);
     show();
   }
@@ -168,7 +176,7 @@ export function storyUI(
   function close() {
     dialogue.cancel();
     greeting = undefined;
-    wheel.stop();
+
     life.end();
     clear();
     box.close();
@@ -182,6 +190,7 @@ export function storyUI(
   prompt.onclick = begin;
   document.addEventListener("keydown", (event) => {
     if (
+      !stage.active &&
       event.code === "KeyE" &&
       !event.repeat &&
       !document.querySelector("dialog[open]") &&
@@ -196,6 +205,7 @@ export function storyUI(
     const lang = language.current;
     updateHistory(player);
     const actor = life.nearby(player);
+    const station = practiceAt(player, actor?.pose);
     const state = life.inventory;
     const route = life.route;
     const goal = life.actors.find((a) => a.person.id === route?.to);
@@ -245,6 +255,7 @@ export function storyUI(
       height,
       minutes,
       lang,
+      station,
       actor?.person.id,
       target?.visit.hour,
       goal?.person.id,
@@ -301,8 +312,11 @@ export function storyUI(
 
     journal.textContent = parts.filter(Boolean).join("  ·  ");
     journal.hidden = !journal.textContent;
-    prompt.hidden = !actor;
-    if (actor) {
+    prompt.hidden = !actor && !station;
+    if (station) {
+      prompt.textContent = workshopText[station][lang];
+      prompt.ariaLabel = prompt.textContent;
+    } else if (actor) {
       prompt.textContent =
         language.messages.ui.talk + " · " + actor.person.name[lang];
       prompt.setAttribute("aria-label", prompt.textContent);

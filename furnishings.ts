@@ -42,7 +42,52 @@ function onggi(m: Model, x: number, z: number, size: number, color: number) {
   );
 }
 
+const disc = new T.CylinderGeometry(0.5, 0.5, 1, 16).toNonIndexed();
+const target = disc.clone().rotateX(Math.PI / 2);
 const builders: Record<Fixture, Builder> = {
+  archery(m, x, z) {
+    for (const side of [-1, 1]) {
+      m.add(x + side * 0.43, 0.51, z, 0.12, 1.02, 0.16, 0x744431);
+      m.add(x + side * 0.43, 0.07, z, 0.16, 0.14, 0.68, 0x553528);
+    }
+
+    for (const [i, color] of [
+      0x805037, 0xffedbc, 0x325476, 0xcf4831, 0xf9c14f,
+    ].entries()) {
+      const size = 1.3 - i * 0.28;
+      m.add(x, 1.14, z + i * 0.075, size, size, 0.12, color, target);
+    }
+  },
+
+  pottery(m, x, z) {
+    m.add(x, 0.24, z, 0.6, 0.48, 0.6, 0x733c29, disc);
+    m.add(x, 0.46, z, 1.3, 0.14, 1.3, 0xc48955, disc);
+    m.add(x, 0.53, z, 1, 1, 1, 0xd86b42, jarBody);
+    m.add(x, 1.29, z, 0.4, 0.02, 0.4, 0x733c29, disc);
+  },
+
+  sewing(m, x, z) {
+    builders.stand(m, x, z);
+    m.add(x, 0.66, z, 0.8, 0.05, 0.84, 0x364c71);
+    m.add(x, 0.44, z + 0.43, 0.8, 0.44, 0.06, 0x364c71);
+    for (let i = 0; i < 5; i++) {
+      m.add(
+        x + 0.15 * Math.sin(i * 1.257),
+        0.44 + 0.15 * Math.cos(i * 1.257),
+        z + 0.47,
+        0.14,
+        0.14,
+        0.03,
+        0xffaa93,
+      );
+    }
+
+    m.add(x, 0.44, z + 0.47, 0.12, 0.12, 0.03, 0xffdc85);
+    for (const [i, color] of [0xe4866b, 0xf9c86d, 0x558674].entries()) {
+      m.add(x - 0.52, 0.79, z - 0.27 + i * 0.26, 0.18, 0.29, 0.18, color, disc);
+    }
+  },
+
   stand(m, x, z) {
     for (const side of [-1, 1]) {
       for (const end of [-1, 1]) {

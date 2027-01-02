@@ -170,25 +170,10 @@ dialog::backdrop {
   width: 100%;
 }
 
-#responses .chapter,
-#wheel button {
+#responses .chapter {
   background: #256450;
   color: #fff4d9;
   border-color: #185344;
-}
-
-#wheel svg {
-  display: block;
-  width: 100%;
-  height: min(28dvh, 210px);
-  background: #f5dfb8;
-  border-radius: 8px;
-}
-
-#wheel button {
-  width: 100%;
-  margin: 10px auto 4px;
-  min-height: 48px;
 }
 
 :lang(ko) {
@@ -469,12 +454,6 @@ body:has(#conversation[open], #wardrobe[open]) #journey {
   visibility: hidden;
 }
 
-#conversation:has(#wheel:not([hidden])) {
-  max-height: 96dvh;
-  margin: auto;
-  width: min(420px, 94vw);
-}
-
 #feed {
   position: fixed;
   top: 70px;
@@ -599,8 +578,7 @@ body:has(#hint:not([hidden])) #summit {
   font-size: 20px;
 }
 
-#reveal[hidden],
-#conversation:has(#wheel:not([hidden])) #text-speed {
+#reveal[hidden] {
   display: none;
 }
 

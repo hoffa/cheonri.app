@@ -224,6 +224,7 @@ export function walkingScene(
   }
 
   return {
+    renderer,
     advance(request: Orbit, dt: number) {
       let focus: "walk" | "meal" | "talk" = "walk";
       if (life.dining) {

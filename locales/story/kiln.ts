@@ -41,8 +41,8 @@ export const words = {
     ko: "옆면이 주저앉았네. 손에 물을 묻히고 다시 해 보자.",
   },
   lesson: {
-    en: "Press as the marker crosses the jade band. The red ends will collapse the clay.",
-    ko: "표시가 옥색 띠를 지날 때 누르세요. 양끝 붉은 곳에서는 흙이 무너져요.",
+    en: "Drag the clay to the jade ring and release",
+    ko: "흙을 옥색 고리까지 끌고 놓으세요",
   },
   foot: { en: "Set the foot", ko: "굽 잡기" },
   belly: { en: "Round the sides", ko: "몸통 빚기" },

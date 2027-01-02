@@ -1,6 +1,7 @@
+import { formats } from "./locales/format";
 import type { Language } from "./locales";
 import { stages, deviation, collapseLimit } from "./simulation/pottery";
-import { words } from "./content/kiln";
+import { words } from "./locales/story/kiln";
 import type { wheel } from "./simulation/pottery";
 type Host = {
   readonly session:
@@ -55,7 +56,10 @@ export function wheelUI(host: Host, root: HTMLElement, finish: () => void) {
       const index = session.stage;
       const stage = stages[index];
       if (stage) {
-        button.textContent = String(index + 1) + " / 3 · " + words[stage][lang];
+        button.textContent =
+          formats[lang].progress(index + 1, stages.length) +
+          " · " +
+          words[stage][lang];
       }
     };
 

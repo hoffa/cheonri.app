@@ -16,6 +16,7 @@ Until the user declares v1, prefer clean changes to the current model. Pre-relea
 ## Keep iteration fast
 
 - Keep game rules testable without WebGL. Each activity owns its mechanics. Inventory, payments and family reactions belong to the systems that use its result.
+- Keep player-facing prose in the typed locale catalogs. Follow the Languages section in README.md for story keys and formatting.
 - Use shared definitions for content variations. Introduce abstractions when a real use case makes the benefit clear.
 - Run `npm run icons` after changing wardrobe stock, models, materials or icon framing. Inspect and commit `wardrobe-icons.png` with the build. Its order follows the catalog.
 - As features are built, give the developer playground direct access to their actual implementations with resettable example states. Keep test saves separate from player saves.

@@ -4,6 +4,7 @@ import { ko } from "./ko.ts";
 
 export const languages = { en, ko } satisfies Record<string, Messages>;
 export type Language = keyof typeof languages;
+export type Line = Readonly<Record<Language, string>>;
 export function chooseLanguage(
   saved: string | null,
   preferred: readonly string[],

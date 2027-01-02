@@ -7,10 +7,9 @@ import {
 import type { Dialogue, Route } from "./actions.ts";
 import { emptyInventory, readInventory, type Inventory } from "./inventory.ts";
 import type { Appearance } from "../appearance.ts";
-import type { Language } from "../locales/index.ts";
+import type { Line } from "../locales/index.ts";
 import type { Direction } from "../walk.ts";
 
-export type Line = Record<Language, string>;
 export type Place = Direction & { name: Line; facing: number };
 export type Gift = { id: string; name: Line; wear: Partial<Appearance> };
 export type Visit = {

@@ -130,7 +130,7 @@ export function storyPlayground(
     }
   });
   for (const place of places) {
-    jump(place.en, () => {
+    jump(place.name.en, () => {
       life.end();
       visitActor(place, 0);
     });

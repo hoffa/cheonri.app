@@ -1,4 +1,4 @@
-import { words } from "../content/kiln.ts";
+import { words } from "../locales/story/kiln.ts";
 import { wheel } from "./pottery.ts";
 import { craft } from "./inventory.ts";
 import type { Save } from "./story.ts";

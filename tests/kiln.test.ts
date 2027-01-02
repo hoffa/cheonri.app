@@ -5,7 +5,7 @@ import { daylight } from "../daylight.ts";
 import { displayBowl } from "../bowl.ts";
 import { village } from "../content/village.ts";
 import { father } from "../content/father.ts";
-import { words } from "../content/kiln.ts";
+import { words } from "../locales/story/kiln.ts";
 import { obstacles } from "../layout.ts";
 import { villageLife } from "../simulation/life.ts";
 import { wheel, deviation, quality } from "../simulation/pottery.ts";

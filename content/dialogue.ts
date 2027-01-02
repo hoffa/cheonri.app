@@ -1,11 +1,13 @@
+import { localized } from "../locales/format.ts";
+import { dialogueText } from "../locales/story/dialogue.ts";
 import { printerStory, teacherStory } from "./road.ts";
 import type { ResidentId } from "./village.ts";
 import { stock } from "../simulation/actions.ts";
 import { fishGifts, fishToday, fisherStory } from "./fisherman.ts";
 import type { Condition, Dialogue, Route } from "../simulation/actions.ts";
 import { glazeCost } from "../simulation/inventory.ts";
-import { words } from "./kiln.ts";
-import { lines } from "./market.ts";
+import { words } from "../locales/story/kiln.ts";
+import { lines } from "../locales/story/market.ts";
 
 export const seats = {
   mother: { x: -1.36, z: -2.15, facing: 1.2 },
@@ -33,10 +35,7 @@ const supper: Dialogue<ResidentId> = {
   greetings: [
     {
       when: fishToday,
-      line: {
-        en: "The fish is ready. Your father says the radish soaked up the best of the broth.",
-        ko: "생선조림 다 됐다. 네 아버지는 국물이 쏙 밴 무가 제일 맛있으시대.",
-      },
+      line: dialogueText.fishDinner,
     },
     { line: lines.rice },
   ],
@@ -61,16 +60,10 @@ export const dialogues = {
       ...fishGifts,
       {
         command: "work",
-        label: {
-          en: "Who needs help on the road?",
-          ko: "심부름할 곳이 있을까요?",
-        },
+        label: dialogueText.askWork,
         when: { not: "onDelivery" },
         effects: [{ remember: "workHint" }],
-        reply: {
-          en: "Yeon makes paper just east of the kiln. She pays for sorting it or carrying it across the river.",
-          ko: "가마 동쪽에서 연이가 한지를 뜬단다. 종이를 고르거나 강 건너로 전해 주면 품삯을 줄 게야.",
-        },
+        reply: dialogueText.workHint,
       },
       {
         command: "invite",
@@ -122,10 +115,7 @@ export const dialogues = {
       },
       {
         command: "glaze",
-        label: {
-          en: "Jade glaze · " + String(glazeCost) + " coins",
-          ko: "비취빛 유약 · " + String(glazeCost) + "문",
-        },
+        label: localized((t) => t.glaze(glazeCost)),
         when: {
           all: [
             wheel,

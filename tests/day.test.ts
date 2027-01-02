@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { village } from "../content/village.ts";
-import { lines } from "../content/market.ts";
+import { lines } from "../locales/story/market.ts";
 import { villageLife, type Life } from "../simulation/life.ts";
 import { obstacles } from "../layout.ts";
 import { minutesPerDay, startTime } from "../simulation/story.ts";

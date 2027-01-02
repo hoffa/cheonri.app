@@ -1,0 +1,21 @@
+import type { Line } from "../index.ts";
+export const landscapeText = {
+  trailhead: { en: "Trailhead", ko: "등산로 입구" },
+  pinePass: { en: "Pine pass", ko: "솔고개" },
+  stoneGates: { en: "Stone gates", ko: "돌문길" },
+  highRidge: { en: "High ridge", ko: "높은 능선" },
+  pineSaddle: { en: "Pine saddle", ko: "솔안부" },
+  azaleaField: { en: "Azalea field", ko: "진달래밭" },
+  splitPeaks: { en: "Split peaks", ko: "쌍봉길" },
+  cloudPass: { en: "Cloud pass", ko: "구름재" },
+  graniteSteps: { en: "Granite steps", ko: "바위 계단" },
+  skyRidge: { en: "Sky ridge", ko: "하늘 능선" },
+  southValley: { en: "South valley", ko: "남쪽 골짜기" },
+  southPass: { en: "South pass", ko: "남쪽 고개" },
+  approach: { en: "Summit approach", ko: "정상길" },
+  summit: { en: "Summit", ko: "정상" },
+  eastBank: { en: "East bank", ko: "동쪽 강변" },
+  northWoods: { en: "North woods", ko: "북쪽 숲" },
+  trail: { en: "Mountain trail", ko: "등산로" },
+  wilderness: { en: "Wilderness", ko: "산야" },
+} satisfies Record<string, Line>;

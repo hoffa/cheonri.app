@@ -96,7 +96,11 @@ Add pines and flowering plums to `trees` in `layout.ts`. Placement drives trunk 
 
 The courtyard language picker changes menus, control hints, item descriptions and accessible names in place. A saved `cheonri.language` preference takes priority over browser languages, with English as fallback. Wardrobe saves use language-independent IDs.
 
-To add a language, copy `locales/ko.ts`, translate its messages and register the dictionary in `locales/index.ts` under its language code. TypeScript checks catalog coverage. Use `data-text` or `data-label` for static text and `language.bind` for controls built in code. Check the translated text on narrow screens.
+Use named references for player-facing text. Put a scene’s dialogue, place names or historical notes in a feature file under `locales/story/` and refer to its entries from the content definitions, for example `villageText.morning`. Each key holds the translations of one line side by side. Keep keys stable when editing the wording. TypeScript checks missing translations and catches unknown keys.
+
+Shared UI labels live in `locales/en.ts` and `locales/ko.ts`. Use `data-text` or `data-label` for static elements and `language.bind` for controls built in code. Put sentences with variable amounts, names or language-specific word order in `locales/format.ts`. Use `formats[lang]` for active UI and `localized` to build a dialogue choice before the player picks a language. Reuse the cached Intl formatters.
+
+To add a language, register its translated UI dictionary in `locales/index.ts`, add the corresponding format functions and `localized` entry, and supply the story translations flagged by TypeScript. Check plural forms, word order and narrow screens. The developer playground keeps English test shortcuts.
 
 ## Courtyard previews
 

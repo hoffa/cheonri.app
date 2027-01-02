@@ -1,5 +1,6 @@
+import { historyText } from "../locales/story/history.ts";
 import type { Bounds } from "../buildings.ts";
-import type { Line } from "../simulation/story.ts";
+import type { Line } from "../locales/index.ts";
 import { homeJars } from "../layout.ts";
 
 // Only publish a source link once the text has been checked against it.
@@ -17,12 +18,9 @@ export type HistoricalNote = {
 export const historyNotes = {
   jangdokdae: {
     status: "draft",
-    title: { en: "Jangdokdae", ko: "장독대" },
-    period: { en: "Joseon Korea", ko: "조선 시대" },
-    body: {
-      en: "Families raised these jars off damp ground to age soybean paste and soy sauce.",
-      ko: "땅의 습기를 피하려고 단을 쌓고 그 위에 독을 올려 된장과 간장을 숙성시켰어요.",
-    },
+    title: historyText.jars,
+    period: historyText.joseon,
+    body: historyText.contents,
   },
 } satisfies Record<string, HistoricalNote>;
 

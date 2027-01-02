@@ -1,3 +1,5 @@
+import { localized } from "../locales/format.ts";
+import type { Line } from "../locales/index.ts";
 import type { Parcel } from "../content/errands.ts";
 import { accept, deliver } from "./deliveries.ts";
 import {
@@ -15,7 +17,7 @@ import {
   useBowl,
   type Transfer,
 } from "./inventory.ts";
-import { day, minutesPerDay, type Line, type Save } from "./story.ts";
+import { day, minutesPerDay, type Save } from "./story.ts";
 
 export type Condition =
   | "onDelivery"
@@ -207,11 +209,9 @@ export function applyEffects(ctx: Context, effects: readonly Effect[]) {
 }
 
 export function saleLabel(state: Save): Line {
-  const amount = String(
-    state.inventory.carried ? price(state.inventory.carried) : 0,
-  );
+  const amount = state.inventory.carried ? price(state.inventory.carried) : 0;
 
-  return { en: "Sell for " + amount + " coins", ko: amount + "문에 팔기" };
+  return localized((t) => t.sell(amount));
 }
 
 type Shop = {
@@ -225,15 +225,7 @@ export function stock(at: Shop) {
 
     return {
       command: "buy-" + item,
-      label: {
-        en:
-          "Buy " +
-          name.en +
-          " · " +
-          String(cost) +
-          (cost === 1 ? " coin" : " coins"),
-        ko: name.ko + " 사기 · " + String(cost) + "문",
-      },
+      label: localized((t, lang) => t.buy(name[lang], cost)),
       when: { all: [{ at }, { not: { has: item } }] },
       kind: "product",
       requires: { coins: cost },

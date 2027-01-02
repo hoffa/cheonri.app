@@ -174,35 +174,69 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   const before = await sample(page);
   await choose("Wardrobe");
   const opening = await preview.screenshot();
-  await choose("Skirt · Plum");
+  await choose("Skirts");
+  await choose("Berry · Plum");
   expect(await preview.screenshot()).not.toEqual(opening);
-  await choose("Jacket · Undyed hemp");
-  await choose("Jacket · Indigo");
-  await choose("Jacket · Saekdong");
-  await choose("Pants · Baji");
-  await choose("Pants · Ink");
-  await choose("Pants · Brocade");
+  await choose("Tops");
+  await choose("Undyed hemp");
+  await choose("Indigo · Saekdong");
+  await choose("Pants");
+  await choose("Ink · Brocade");
   await choose("Character");
-  await choose("Twin buns");
+  await choose("Twin buns · Black");
+  await choose("Skin tone");
   await choose("Amber");
+  await choose("Hair ornaments");
   await choose("Gold");
   await choose("Face");
   await choose("Smiling");
+  await choose("Eyebrows");
   await choose("Arched");
+  await choose("Cheek rouge");
   await choose("Yeonji");
+  await choose("Lip rouge");
   await choose("Coral");
   await choose("Items");
   await choose("Gat");
-  await choose("Bokjumeoni");
+  await choose("Waist");
   await choose("Bokjumeoni · Berry");
-  await choose("Jangdo");
   await choose("Jangdo · Pine");
-  await choose("Norigae");
+  await choose("Norigae · Jade");
   const jade = await preview.screenshot();
   await choose("Norigae · Butterfly");
   expect(await preview.screenshot()).not.toEqual(jade);
   const front = await preview.screenshot();
-  await choose("Turn right");
+  const { x, y } = await preview.evaluate((node) => {
+    const rect = node.getBoundingClientRect();
+
+    return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+  });
+  if (hasTouch) {
+    const session = await page.context().newCDPSession(page);
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x, y }],
+    });
+    for (const dx of [16, 32, 48, 67]) {
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x: x + dx, y }],
+      });
+    }
+
+    expect(await preview.screenshot()).not.toEqual(front);
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+    await session.detach();
+  } else {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 67, y, { steps: 4 });
+    await page.mouse.up();
+  }
+
   expect(await preview.screenshot()).not.toEqual(front);
   await choose("Save look");
   await expect(wardrobe).toBeHidden();
@@ -221,52 +255,34 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   await page.reload();
   await enterVillage(page);
   await choose("Wardrobe");
-  await expect(button("Jacket · Indigo")).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  for (const name of [
-    "Jacket · Saekdong",
-    "Pants · Baji",
-    "Pants · Ink",
-    "Pants · Brocade",
-  ]) {
-    await expect(button(name)).toHaveAttribute("aria-pressed", "true");
-  }
-
-  await choose("Skirt · Chima");
-  await expect(button("Skirt · Plum")).toHaveAttribute("aria-pressed", "true");
-  await choose("Pants · Baji");
-  await expect(button("Pants · Ink")).toHaveAttribute("aria-pressed", "true");
-  await choose("Items");
+  const selected = async (name: string) =>
+    expect(button(name)).toHaveAttribute("aria-pressed", "true");
+  await selected("Indigo · Saekdong");
+  await choose("Pants");
+  await selected("Ink · Brocade");
   await choose("Face");
-  for (const name of ["Smiling", "Arched", "Yeonji", "Coral"]) {
-    await expect(button(name)).toHaveAttribute("aria-pressed", "true");
-  }
-
+  await selected("Smiling");
+  await choose("Eyebrows");
+  await selected("Arched");
+  await choose("Cheek rouge");
+  await selected("Yeonji");
+  await choose("Lip rouge");
+  await selected("Coral");
   await choose("Items");
-  await expect(button("Gat")).toHaveAttribute("aria-pressed", "true");
-  await expect(button("Norigae")).toHaveAttribute("aria-pressed", "true");
-  await expect(button("Norigae · Butterfly")).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await choose("Bokjumeoni");
-  await expect(button("Bokjumeoni · Berry")).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await choose("Jangdo");
-  await expect(button("Jangdo · Pine")).toHaveAttribute("aria-pressed", "true");
+  await selected("Gat");
+  await choose("Waist");
+  await selected("Norigae · Butterfly");
   await choose("Character");
-  for (const name of ["Amber", "Twin buns", "Gold"]) {
-    await expect(button(name)).toHaveAttribute("aria-pressed", "true");
-  }
-
-  await choose("Short");
+  await selected("Twin buns · Black");
+  await choose("Skin tone");
+  await selected("Amber");
+  await choose("Hair ornaments");
+  await selected("Gold");
+  await choose("Hair");
+  await choose("Short · Black");
   await choose("Cancel");
   await choose("Wardrobe");
-  await expect(button("Twin buns")).toHaveAttribute("aria-pressed", "true");
+  await selected("Twin buns · Black");
   await page.keyboard.press("Escape");
   await expect(wardrobe).toBeHidden();
   await page.keyboard.down("d");
@@ -283,21 +299,24 @@ test("Korean labels and language preference follow the player across reloads", a
   await page.getByRole("combobox", { name: "Language" }).selectOption("ko");
   await page.getByRole("button", { name: "옷장" }).click();
   await page.getByRole("button", { name: "바지", exact: true }).click();
-  await page.getByRole("button", { name: "바지 · 먹색" }).click();
+  await page.getByRole("button", { name: "먹색", exact: true }).click();
   await page.getByRole("button", { name: "장신구" }).click();
-  await page.getByRole("button", { name: "복주머니", exact: true }).click();
+  await page.getByRole("button", { name: "허리 장식" }).click();
+  await page.getByRole("button", { name: "복주머니 · 먹색" }).click();
   await page.getByRole("button", { name: "저장하기" }).click();
   await page.reload();
   await enterVillage(page);
   await expect(page.locator("html")).toHaveAttribute("lang", "ko");
   await page.getByRole("combobox", { name: "언어" }).selectOption("en");
   await page.getByRole("button", { name: "Wardrobe" }).click();
+  await page.getByRole("button", { name: "Pants" }).click();
   await expect(
-    page.getByRole("button", { name: "Pants · Ink" }),
+    page.getByRole("button", { name: "Ink", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Items" }).click();
+  await page.getByRole("button", { name: "Waist" }).click();
   await expect(
-    page.getByRole("button", { name: "Bokjumeoni", exact: true }),
+    page.getByRole("button", { name: "Bokjumeoni · Ink", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
 });
 
@@ -401,6 +420,7 @@ test("winter caps cover hair ornaments until the player selects a pin", async ({
   await choose("Ayam");
   expect(await preview.screenshot()).not.toEqual(cap);
   await choose("Character");
+  await choose("Hair ornaments");
   await choose("Binyeo");
   const pin = await preview.screenshot();
   await choose("Daenggi");
@@ -415,6 +435,7 @@ test("winter caps cover hair ornaments until the player selects a pin", async ({
   await choose("Items");
   await expect(button("Jobawi")).toHaveAttribute("aria-pressed", "true");
   await choose("Character");
+  await choose("Hair ornaments");
   await expect(button("Daenggi")).toHaveAttribute("aria-pressed", "true");
 });
 test("courtyard music is opt-in, plays and pauses on both control schemes", async ({

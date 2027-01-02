@@ -1,0 +1,257 @@
+#wardrobe {
+  width: min(912px, 96vw);
+  max-width: none;
+  max-height: 96dvh;
+}
+
+.room {
+  display: grid;
+  grid-template-columns: 42% minmax(0, 1fr);
+  height: min(652px, 93dvh);
+}
+
+#portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  background: url("/hills.svg") center/cover;
+}
+
+#portrait:active {
+  cursor: grabbing;
+}
+
+#portrait canvas {
+  position: absolute;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+#portrait:not(.close-up)::before {
+  content: "";
+  position: absolute;
+  top: 74%;
+  width: 48%;
+  height: 6%;
+  background: #35433352;
+  border-radius: 50%;
+}
+
+#portrait span {
+  position: absolute;
+  bottom: 5%;
+  padding: 5px 14px;
+  border-radius: 25px;
+  color: #fff6e2;
+  background: #213929ad;
+  font-size: 14px;
+}
+
+#portrait span::before {
+  content: "↔  ";
+}
+
+#wardrobe section {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 18px;
+  gap: 12px;
+}
+
+#ward-title {
+  margin: 0;
+  font:
+    700 30px/1 "Pixelify Sans",
+    sans-serif;
+}
+
+#sections,
+#racks,
+#wardrobe footer {
+  display: flex;
+  gap: 5px;
+}
+
+#racks[hidden] {
+  display: none;
+}
+
+#sections button,
+#racks button,
+#wardrobe :where(footer) button {
+  flex: auto;
+  font-size: 15px;
+  padding: 3px;
+}
+
+#sections button {
+  color: #72533c;
+  border: 0;
+  background: #efdcb8;
+}
+
+#sections button[aria-pressed="true"],
+#apply {
+  background: #226355;
+  color: #fff8df;
+  border-color: #163d35;
+}
+
+#racks button {
+  border: 0;
+  border-bottom: 3px solid #dac2a3;
+  background: none;
+  border-radius: 0;
+  min-height: 35px;
+}
+
+#racks button[aria-pressed="true"] {
+  color: #953c29;
+  border-color: #ad4730;
+  font-weight: bold;
+}
+
+#stock {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: 7px;
+  padding: 3px;
+}
+
+#stock button {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 3px 2px 7px;
+  gap: 2px;
+  background: #fff9e9;
+  border-color: #ebd9b7;
+  font-size: 14px;
+  line-height: 1.1;
+  text-wrap: balance;
+  min-height: 100px;
+}
+
+#stock button:hover {
+  border-color: #ab8560;
+}
+
+#stock button[aria-pressed="true"] {
+  background: #fce0ad;
+  border-color: #a6422d;
+  box-shadow: inset 0 0 0 1px #a6422d;
+}
+
+#stock i {
+  display: grid;
+  place-items: center;
+  width: min(64px, 100%);
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+  font: 32px serif;
+  color: #ad7453;
+}
+
+#wardrobe #apply {
+  flex-grow: 2;
+}
+
+@media (width <= 820px) {
+  #wardrobe section {
+    padding: 10px;
+    gap: 7px;
+  }
+
+  #sections button,
+  #racks button {
+    font-size: 13px;
+  }
+
+  #stock button {
+    font-size: 13px;
+  }
+
+  #stock {
+    gap: 4px;
+  }
+}
+
+@media (orientation: portrait) and (width <= 820px) {
+  .room {
+    grid-template-columns: 1fr;
+    grid-template-rows: 30% 70%;
+  }
+
+  #portrait canvas {
+    height: 100%;
+    width: auto;
+  }
+
+  #portrait:not(.close-up)::before {
+    top: 80%;
+    width: 33%;
+    height: 7%;
+  }
+
+  #portrait span {
+    bottom: 5px;
+    right: 5px;
+    font-size: 12px;
+    padding: 3px 8px;
+  }
+
+  #ward-title {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    font-size: 20px;
+    text-shadow: 0 1px #fff4d7;
+  }
+
+  #sections {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+  }
+
+  #sections button {
+    min-height: 33px;
+  }
+}
+
+@media (height<560px) and (orientation: landscape) {
+  #ward-title {
+    display: none;
+  }
+
+  #portrait span {
+    bottom: 1%;
+  }
+
+  #sections button,
+  #racks button {
+    min-height: 30px;
+  }
+
+  #stock button {
+    font-size: 12px;
+    min-height: 76px;
+  }
+
+  #stock i {
+    width: 48px;
+  }
+}

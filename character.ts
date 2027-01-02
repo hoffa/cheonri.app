@@ -4,7 +4,7 @@ import { hairstyle } from "./hairstyle.ts";
 import { coats, wraps, shoes } from "./layers.ts";
 import { pendant } from "./norigae.ts";
 import * as T from "three";
-import { modelParts } from "./model-parts.ts";
+import { modelParts, type ModelPart } from "./model-parts.ts";
 import {
   accents,
   dyes,
@@ -13,8 +13,9 @@ import {
   type Appearance,
 } from "./appearance.ts";
 
-export function walker(look: Appearance = initialLook) {
-  const { body, oval, cloth, surface, face, bake, dispose } = modelParts(look);
+export function walker(look: Appearance = initialLook, only?: ModelPart) {
+  const { section, body, oval, cloth, surface, face, bake, dispose } =
+    modelParts(look, only);
   const head = new T.Group();
   body.add(head);
   head.position.y = 1.68;
@@ -35,10 +36,11 @@ export function walker(look: Appearance = initialLook) {
     (look.cut === "skirt" ? bottom.color : 0xae3944);
   face(head);
   hairstyle(look, head, sash, { oval, surface, body });
+  section("bottom");
   if (look.cut === "skirt") {
     // Flared skirt with a narrow woven border, in one draw.
     const dye = bottom.color;
-    const border = look.skirt === "hemp" ? dye : 0xffcc84;
+    const border = !skirt && look.skirt === "hemp" ? dye : 0xffcc84;
     const skirtMesh = surface(
       [
         [0.55, 0.19, dye],
@@ -71,6 +73,7 @@ export function walker(look: Appearance = initialLook) {
     }
   }
 
+  section("jacket");
   oval(
     body,
     sash,
@@ -125,6 +128,7 @@ export function walker(look: Appearance = initialLook) {
     ]);
   }
 
+  section("wrap");
   addWrap(look.wrap, { oval, body, surface });
   const boot = shoes[look.shoes];
   const slipper = loft(
@@ -140,6 +144,7 @@ export function walker(look: Appearance = initialLook) {
   );
   const shoe = new T.MeshLambertMaterial({ vertexColors: true });
   const feet = [-1, 1].map((s) => {
+    section("jacket");
     // A continuous sleeve slopes away from the skirt to a narrow wrist.
     const dye = sleeved ? coat.color : dyes[look.jacket].color;
     const sleeve = surface(
@@ -172,7 +177,9 @@ export function walker(look: Appearance = initialLook) {
         .translate(s * 0.42, 1.078, 0);
     }
 
+    section("hands");
     oval(body, skin, s * 0.532, 0.816, 0.046, 0.065, 0.077, 0.069);
+    section("jacket");
     oval(
       body,
       0xfff5de,
@@ -195,10 +202,12 @@ export function walker(look: Appearance = initialLook) {
     ).rotation.z = s * 0.24;
     const foot = new T.Mesh(slipper, shoe);
     foot.position.set(s * 0.16, 0.103, 0.065);
+    foot.visible = only === undefined || only === "shoes";
     body.add(foot);
 
     return foot;
   });
+  section("ornament");
   const ornament = addOrnament(look, { body, oval, surface });
   bake();
   body.remove(head, ornament);

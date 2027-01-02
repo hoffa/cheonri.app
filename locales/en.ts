@@ -66,6 +66,9 @@ export const en = {
     instant: "Text · Instant",
   },
   ui: {
+    category: "Category",
+    previousCategory: "Previous category",
+    nextCategory: "Next category",
     turn: "Drag to turn",
     waist: "Waist",
     tops: "Tops",
@@ -116,6 +119,7 @@ export const en = {
     character: "Character",
     items: "Items",
     headwear: "Headwear",
+    hairTone: "Hair color",
     hair: "Hair",
     tone: "Skin tone",
     pin: "Hair ornaments",

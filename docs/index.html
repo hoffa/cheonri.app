@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Cheonri · 천리</title>
     <link rel="icon" type="image/svg+xml" href="./seal.svg" />
-    <script type="module" crossorigin src="./assets/index-DRR-O4df.js"></script>
+    <script type="module" crossorigin src="./assets/index-Dfg1M8Dc.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/three-CAFihdbh.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-BT_-dRaz.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-X_Trkn3y.css">
   </head>
   <body data-screen="title">
     <div id="title">
@@ -121,12 +121,16 @@
     <dialog id="wardrobe" aria-labelledby="ward-title">
       <div class="room">
         <div id="portrait" tabindex="0" role="group" data-label="turn">
+          <h2 id="ward-title" data-text="wardrobe"></h2>
           <span data-text="turn"></span>
         </div>
         <section>
-          <h2 id="ward-title" data-text="wardrobe"></h2>
-          <div id="sections"></div>
-          <div id="racks"></div>
+          <header>
+            <button id="previous-rack" data-label="previousCategory">‹</button>
+            <select id="category" data-label="category"></select>
+            <button id="next-rack" data-label="nextCategory">›</button>
+          </header>
+          <div id="hair-colors" role="group" data-label="hairTone" hidden></div>
           <div id="stock" role="group"></div>
           <footer>
             <button id="cancel" data-text="cancel"></button

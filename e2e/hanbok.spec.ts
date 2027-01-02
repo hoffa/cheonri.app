@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { enterVillage } from "./village";
+import { enterVillage, browse } from "./village";
 
 test("mix everyday garments, switch to baji and recover exact items after reload", async ({
   page,
@@ -22,37 +22,37 @@ test("mix everyday garments, switch to baji and recover exact items after reload
   await pick("Wardrobe");
   await expect(option("Custom")).toHaveCount(0);
   await pick("Indigo · Saekdong");
-  await pick("Skirts");
+  await pick("Next category");
   await pick("Berry · Plum");
   const canvas = page.locator("#portrait canvas");
   const original = await canvas.screenshot();
-  await pick("Tops");
+  await pick("Previous category");
   await pick("Unbleached cotton");
-  await pick("Skirts");
+  await browse(page, "Skirts");
   await pick("Deep indigo cotton");
   const everyday = await canvas.screenshot();
   expect(everyday).not.toEqual(original);
-  await pick("Pants");
+  await browse(page, "Pants");
   await pick("Ink");
-  await pick("Tops");
+  await browse(page, "Tops");
   await expect(option("Unbleached cotton")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  await pick("Skirts");
+  await browse(page, "Skirts");
   await pick("Deep indigo cotton");
   await pick("Save look");
   await page.reload();
   await enterVillage(page);
   await pick("Wardrobe");
-  await pick("Skirts");
+  await browse(page, "Skirts");
   await expect(option("Deep indigo cotton")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
   expect(await canvas.screenshot()).toEqual(everyday);
   await pick("Berry · Plum");
-  await pick("Tops");
+  await browse(page, "Tops");
   await pick("Indigo · Saekdong");
   expect(await canvas.screenshot()).toEqual(original);
 });

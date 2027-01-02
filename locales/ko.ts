@@ -60,6 +60,9 @@ export const ko: Messages = {
     instant: "글자 · 한 번에",
   },
   ui: {
+    category: "분류",
+    previousCategory: "이전 분류",
+    nextCategory: "다음 분류",
     turn: "밀어서 돌리기",
     waist: "허리 장식",
     tops: "저고리",
@@ -110,6 +113,7 @@ export const ko: Messages = {
     character: "외모",
     items: "장신구",
     headwear: "모자",
+    hairTone: "머리색",
     hair: "머리 모양",
     tone: "피부색",
     pin: "머리 장식",

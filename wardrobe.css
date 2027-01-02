@@ -1,16 +1,30 @@
 #wardrobe {
-  width: min(912px, 96vw);
+  --accent: #305e55;
+  --line: #deded7;
+  --gap: clamp(8px, 1.2vw, 12px);
+
+  width: min(918px, 96vw);
   max-width: none;
   max-height: 96dvh;
+  background: #fafaf7;
+  color: #273932;
+  border: 0;
+  border-radius: 18px;
+  box-shadow: 0 15px 70px #091c1840;
+}
+
+#wardrobe::backdrop {
+  background: #10211fc2;
 }
 
 .room {
   display: grid;
   grid-template-columns: 42% minmax(0, 1fr);
-  height: min(652px, 93dvh);
+  height: min(654px, 93dvh);
 }
 
 #portrait {
+  container-type: size;
   position: relative;
   display: grid;
   place-items: center;
@@ -18,7 +32,7 @@
   overflow: hidden;
   touch-action: none;
   cursor: grab;
-  background: url("/hills.svg") center/cover;
+  background: radial-gradient(ellipse at center, #f5f4ed, #dce4de);
 }
 
 #portrait:active {
@@ -38,121 +52,133 @@
 #portrait:not(.close-up)::before {
   content: "";
   position: absolute;
-  top: 74%;
-  width: 48%;
-  height: 6%;
-  background: #35433352;
+  top: calc(50% + 33cqmin);
+  width: 48cqmin;
+  height: 8cqmin;
+  background: #384d412b;
   border-radius: 50%;
 }
 
 #portrait span {
   position: absolute;
   bottom: 5%;
-  padding: 5px 14px;
-  border-radius: 25px;
-  color: #fff6e2;
-  background: #213929ad;
-  font-size: 14px;
+  color: #52625b;
+  font-size: 15px;
 }
 
 #portrait span::before {
   content: "↔  ";
 }
 
+#ward-title {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  margin: 0;
+  font:
+    700 26px/1 "Pixelify Sans",
+    sans-serif;
+}
+
 #wardrobe section {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: 18px;
-  gap: 12px;
+  padding: clamp(14px, 2.4vw, 24px);
+  gap: calc(var(--gap) + 4px);
 }
 
-#ward-title {
-  margin: 0;
-  font:
-    700 30px/1 "Pixelify Sans",
-    sans-serif;
-}
-
-#sections,
-#racks,
+#wardrobe header,
 #wardrobe footer {
-  display: flex;
-  gap: 5px;
+  display: grid;
+  gap: var(--gap);
 }
 
-#racks[hidden] {
-  display: none;
+#wardrobe header {
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
 }
 
-#sections button,
-#racks button,
-#wardrobe :where(footer) button {
-  flex: auto;
-  font-size: 15px;
-  padding: 3px;
+#wardrobe footer {
+  grid-template-columns: 2fr 3fr;
 }
 
-#sections button {
-  color: #72533c;
-  border: 0;
-  background: #efdcb8;
+#wardrobe :where(button, select) {
+  min-height: 44px;
+  padding: 0 6px;
+  background: white;
+  color: #273932;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: none;
+  font-size: 16px;
 }
 
-#sections button[aria-pressed="true"],
-#apply {
-  background: #226355;
-  color: #fff8df;
-  border-color: #163d35;
+#wardrobe :where(button, select):hover {
+  border-color: var(--accent);
 }
 
-#racks button {
-  border: 0;
-  border-bottom: 3px solid #dac2a3;
-  background: none;
-  border-radius: 0;
-  min-height: 35px;
+#wardrobe :where(header) button {
+  font: 24px/1 sans-serif;
 }
 
-#racks button[aria-pressed="true"] {
-  color: #953c29;
-  border-color: #ad4730;
-  font-weight: bold;
+#category {
+  text-align: center;
+  font-weight: 600;
+  cursor: pointer;
 }
 
+#hair-colors:not([hidden]),
 #stock {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+#hair-colors button {
+  font-size: 14px;
+  gap: 5px;
+}
+
+#hair-colors span {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #39261329;
+}
+
+#stock {
   align-content: start;
   flex: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
-  gap: 7px;
+  margin: -3px;
   padding: 3px;
 }
 
 #stock button {
-  display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  padding: 3px 2px 7px;
-  gap: 2px;
-  background: #fff9e9;
-  border-color: #ebd9b7;
+  padding: 6px 3px 9px;
+  gap: 4px;
+  border-color: transparent;
+  background: #efefea;
   font-size: 14px;
-  line-height: 1.1;
+  line-height: 1.15;
   text-wrap: balance;
-  min-height: 100px;
+  min-height: 108px;
 }
 
 #stock button:hover {
-  border-color: #ab8560;
+  background: #e8eae4;
 }
 
+#hair-colors button[aria-pressed="true"],
 #stock button[aria-pressed="true"] {
-  background: #fce0ad;
-  border-color: #a6422d;
-  box-shadow: inset 0 0 0 1px #a6422d;
+  color: #1c483e;
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: #e1eee8;
 }
 
 #stock i {
@@ -162,88 +188,69 @@
   aspect-ratio: 1;
   image-rendering: pixelated;
   font: 32px serif;
-  color: #ad7453;
+  color: #697670;
 }
 
 #wardrobe #apply {
-  flex-grow: 2;
+  background: var(--accent);
+  color: white;
+  border-color: transparent;
+}
+
+#wardrobe #apply:hover {
+  background: #244f45;
 }
 
 @media (width <= 820px) {
-  #wardrobe section {
-    padding: 10px;
-    gap: 7px;
-  }
-
-  #sections button,
-  #racks button {
-    font-size: 13px;
-  }
-
   #stock button {
     font-size: 13px;
   }
 
-  #stock {
-    gap: 4px;
+  #ward-title {
+    top: 16px;
+    left: 16px;
+    font-size: 20px;
+  }
+
+  #portrait span {
+    bottom: 10px;
+    right: 12px;
+    font-size: 13px;
   }
 }
 
 @media (orientation: portrait) and (width <= 820px) {
   .room {
     grid-template-columns: 1fr;
-    grid-template-rows: 30% 70%;
+    grid-template-rows: 32% 68%;
   }
 
   #portrait canvas {
     height: 100%;
     width: auto;
   }
+}
 
-  #portrait:not(.close-up)::before {
-    top: 80%;
-    width: 33%;
-    height: 7%;
+@media (width <= 360px) {
+  #stock {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  #portrait span {
-    bottom: 5px;
-    right: 5px;
-    font-size: 12px;
-    padding: 3px 8px;
-  }
-
-  #ward-title {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    font-size: 20px;
-    text-shadow: 0 1px #fff4d7;
-  }
-
-  #sections {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+  #hair-colors button {
+    padding: 0;
+    font-size: 13px;
     gap: 3px;
   }
 
-  #sections button {
-    min-height: 33px;
+  #hair-colors span {
+    width: 12px;
+    height: 12px;
   }
 }
 
-@media (height<560px) and (orientation: landscape) {
+@media (height < 560px) and (orientation: landscape) {
   #ward-title {
     display: none;
-  }
-
-  #portrait span {
-    bottom: 1%;
-  }
-
-  #sections button,
-  #racks button {
-    min-height: 30px;
   }
 
   #stock button {

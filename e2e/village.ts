@@ -10,3 +10,7 @@ export async function enterVillage(page: Page) {
 
   await page.locator("#village-time").waitFor();
 }
+
+export async function browse(page: Page, label: string) {
+  await page.getByRole("dialog").getByRole("combobox").selectOption({ label });
+}

@@ -121,12 +121,16 @@
     <dialog id="wardrobe" aria-labelledby="ward-title">
       <div class="room">
         <div id="portrait" tabindex="0" role="group" data-label="turn">
+          <h2 id="ward-title" data-text="wardrobe"></h2>
           <span data-text="turn"></span>
         </div>
         <section>
-          <h2 id="ward-title" data-text="wardrobe"></h2>
-          <div id="sections"></div>
-          <div id="racks"></div>
+          <header>
+            <button id="previous-rack" data-label="previousCategory">‹</button>
+            <select id="category" data-label="category"></select>
+            <button id="next-rack" data-label="nextCategory">›</button>
+          </header>
+          <div id="hair-colors" role="group" data-label="hairTone" hidden></div>
           <div id="stock" role="group"></div>
           <footer>
             <button id="cancel" data-text="cancel"></button

@@ -132,7 +132,8 @@ test("the isolated workshop can sell, spend, and run a Korean lesson", async ({
   await page.locator("#language").selectOption("ko");
   await jump("Play pottery");
   await expect(page.locator("canvas")).toHaveAccessibleName(/굽 잡기/);
-  await page.keyboard.press("Escape");
+  await expect(page.locator("#workshop-title")).toHaveText("굽 잡기");
+  await page.getByRole("button", { name: "돌아가기", exact: true }).click();
   await page.goto("/");
   await enterVillage(page);
   await expect(page.locator("#journey")).toBeHidden();

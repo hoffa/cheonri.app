@@ -23,11 +23,11 @@ function range(lang: Language): Activity {
   return {
     ...game,
     heading() {
-      return (
-        labels.archery[lang] +
-        "  ·  " +
-        formats[lang].progress(game.shots.length, arrows)
-      );
+      return labels.archery[lang];
+    },
+
+    progress() {
+      return formats[lang].progress(game.shots.length, arrows);
     },
 
     hint() {
@@ -157,11 +157,11 @@ function embroidery(lang: Language): Activity {
   return {
     ...game,
     heading() {
-      return (
-        labels.sewing[lang] +
-        "  ·  " +
-        formats[lang].progress(game.thread.length, stitches)
-      );
+      return labels.sewing[lang];
+    },
+
+    progress() {
+      return formats[lang].progress(game.thread.length, stitches);
     },
 
     hint() {

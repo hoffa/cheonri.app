@@ -9,6 +9,7 @@ export type Activity = {
   backdrop(c: Brush): void;
   paint(c: Brush): void;
   heading(): string;
+  progress(): string;
   hint(): string;
   result(): string | undefined;
 };
@@ -44,21 +45,6 @@ export function stroke(
   }
 
   c.stroke();
-}
-
-export function text(
-  c: Brush,
-  label: string,
-  x: number,
-  y: number,
-  size: number,
-  color = cream,
-) {
-  c.font = "bold " + String(size) + 'px "Source Sans 3", sans-serif';
-  c.textAlign = "center";
-  c.textBaseline = "middle";
-  c.fillStyle = color;
-  c.fillText(label, x, y, 282);
 }
 
 export function wood(c: Brush, top: number) {

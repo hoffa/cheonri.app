@@ -13,6 +13,11 @@ test("practice on the world canvas, return to each station and replay", async ({
     await page.getByRole("button", { name: "Practice " + kind }).click();
     await expect(page.locator("#village-time")).toBeHidden();
     await expect(canvas).toHaveCount(1);
+    await expect(page.locator("#workshop-title")).toBeVisible();
+    await expect(page.locator("#workshop-progress")).toHaveText(
+      /1 \/ 3|0 \/ (3|60)/,
+    );
+    await expect(page.locator("#workshop-hint")).toBeVisible();
     if (kind === "pottery") {
       for (let i = 0; i < 3; i++) {
         await shapeSection(page, hasTouch, i);
@@ -35,15 +40,18 @@ test("practice on the world canvas, return to each station and replay", async ({
       );
     }
 
-    await expect(canvas).toHaveAccessibleName(/Tap to try again/);
+    await expect(page.locator("#workshop-hint")).toContainText(
+      "Tap to try again",
+    );
     await stroke(page, hasTouch, [{ x: 0, y: 0 }]);
     await expect(canvas).not.toHaveAccessibleName(/Tap to try again/);
     if (hasTouch) {
-      await page.touchscreen.tap(28, 19);
+      await page.getByRole("button", { name: "Back", exact: true }).tap();
     } else {
       await page.keyboard.press("Escape");
     }
 
+    await expect(page.locator("#workshop")).toBeHidden();
     await expect(page.locator("#talk")).toBeVisible();
     await page.locator("#talk").click();
     await expect(page.locator("body")).toHaveAttribute("data-activity", "");

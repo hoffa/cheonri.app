@@ -1,8 +1,10 @@
+import { Triangle, Vector3, Vector2 } from "three";
+import { deck } from "../pavilion.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { streetAtlas } from "../architecture.ts";
-import { sites, furnishings } from "../layout.ts";
-import { houseGeometry } from "../hanok.ts";
+import { houses, sites, furnishings } from "../layout.ts";
+import { houseGeometry, pavilionDeck } from "../hanok.ts";
 import { fixtureGeometry } from "../furnishings.ts";
 
 await test("street surfaces use an uploaded, opaque atlas with one UV per vertex", () => {
@@ -13,6 +15,7 @@ await test("street surfaces use an uploaded, opaque atlas with one UV per vertex
   assert.ok(pixels.every((value, index) => index % 4 !== 3 || value === 255));
   for (const geometry of [
     fixtureGeometry(furnishings),
+    pavilionDeck(),
     ...Array.from(new Set(sites.map((s) => s.style)), (style) =>
       houseGeometry(style),
     ),
@@ -24,4 +27,35 @@ await test("street surfaces use an uploaded, opaque atlas with one UV per vertex
   }
 
   texture.dispose();
+});
+
+await test("the patterned surface spans the full pavilion at walking height", () => {
+  const floor = pavilionDeck();
+  const positions = floor.getAttribute("position");
+  const uv = floor.getAttribute("uv");
+  const point = (i: number) => new Vector3().fromBufferAttribute(positions, i);
+  const texel = (i: number) => new Vector2().fromBufferAttribute(uv, i);
+  let area = 0;
+  for (let i = 0; i < positions.count; i += 3) {
+    // The table and cushions have downward faces resting on this plane.
+    if (
+      floor.getAttribute("normal").getY(i) < 0.99 ||
+      Math.abs(positions.getY(i) - deck) > 1e-6
+    ) {
+      continue;
+    }
+
+    const a = texel(i);
+    assert.notEqual(
+      texel(i + 1)
+        .sub(a)
+        .cross(texel(i + 2).sub(a)),
+      0,
+    );
+    area += new Triangle(point(i), point(i + 1), point(i + 2)).getArea();
+  }
+
+  const { width, depth } = houses.jeongja;
+  assert.ok(Math.abs(area - width * depth) < 1e-5);
+  floor.dispose();
 });

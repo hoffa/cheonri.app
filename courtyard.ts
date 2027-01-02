@@ -245,7 +245,7 @@ export function courtyard() {
     mesh.rotation.y = site.yaw;
     const bounds = layer.add(mesh);
     if (site.style === "jeongja") {
-      const floor = new T.Mesh(platform, solid);
+      const floor = new T.Mesh(platform, street);
       floor.position.copy(mesh.position);
       floor.rotation.copy(mesh.rotation);
       layer.add(floor);

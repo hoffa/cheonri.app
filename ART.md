@@ -72,3 +72,4 @@ Work down the checklist in order. Each box can take more than one PR. When a cha
 - [x] A 16 px outline of a thread-bound book marks historical notes. Use the heading colour and a uniform stroke. Check the jar terrace in English and Korean.
 
 - [x] **Workshop close-ups.** Shared pixel grid for pottery, archery and plum embroidery. Check practice stations on the walk toward the pond. Test fine finger placement on physical phones.
+- [x] **Workshop type.** Keep lettering and controls at display resolution over pixel art. Check the longest hints in both languages, portrait and landscape.

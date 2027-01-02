@@ -6,7 +6,7 @@ body[data-screen="title"] > :not(#title, nav),
 body:not([data-screen="village"]) nav > :not(#language),
 body[data-screen="card"] > :not(#card, h1, #notice),
 body[data-screen="walk"] > :not(canvas, h1, #destination, #notice, #hint),
-body[data-screen="line"] > :not(canvas, #conversation, #notice) {
+body[data-screen="line"] > :not(canvas, #conversation, #notice, #workshop) {
   display: none;
 }
 
@@ -151,6 +151,7 @@ body[data-screen="walk"] {
   background: #090908;
 }
 
-body[data-activity] > :not(canvas) {
+body:not([data-activity]) > #workshop,
+body[data-activity] > :not(canvas, #workshop) {
   display: none !important;
 }

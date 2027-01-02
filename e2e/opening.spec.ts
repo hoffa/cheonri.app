@@ -38,6 +38,7 @@ test("make Mother's needle bowl, resume at the wheel and wake up in the village"
   await press("#advance");
   await visit("Mother");
   await visit("Father");
+  await expect(page.locator("#workshop-hint")).toBeVisible();
   await shapeSection(page, hasTouch, 0);
   await page.keyboard.press("Escape");
   await press("#continue");

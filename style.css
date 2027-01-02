@@ -685,3 +685,11 @@ body:has(dialog[open], #playground[open]) #history-note {
     margin-top: 4px;
   }
 }
+
+@media (height <= 400px) {
+  #playground {
+    top: 104px;
+    z-index: 1;
+    max-height: calc(100dvh - 132px);
+  }
+}

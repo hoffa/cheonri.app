@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./opening.css" />
     <link rel="stylesheet" href="./wardrobe.css" />
+    <link rel="stylesheet" href="./workshop/hud.css" />
   </head>
   <body data-screen="title">
     <div id="title">
@@ -24,6 +25,25 @@
       <button id="skip" data-text="skipChild"></button>
     </div>
     <canvas data-label="walk" aria-describedby="hint"></canvas>
+    <div id="workshop">
+      <button id="workshop-back" type="button">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M11 5 4 12l7 7M4 12h16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+      <div class="workshop-heading">
+        <span id="workshop-title"></span>
+        <span id="workshop-progress"></span>
+      </div>
+      <div id="workshop-hint" role="status"></div>
+    </div>
     <button id="destination"></button>
     <h1>
       <button id="menu" data-label="returnTitle">

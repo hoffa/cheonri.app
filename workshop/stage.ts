@@ -1,8 +1,8 @@
 import * as T from "three";
 import { frameClock } from "../clock";
 import type { languagePicker } from "../language";
-import { workshopText as labels } from "../locales/story/workshop";
-import { type Activity, text, ink, gold } from "./paint";
+import { workshopHud } from "./hud";
+import type { Activity } from "./paint";
 import { pottery, type Lesson } from "./pottery";
 import { practice } from "./practice";
 
@@ -24,7 +24,7 @@ export function workshop(
   let texture: T.CanvasTexture | undefined;
   let game: Activity | undefined;
   let pointer: number | undefined;
-  let previousLabel = "";
+  const hud = workshopHud(canvas, close);
   let leave = () => {};
   let restart = () => {};
   let dirty = false;
@@ -37,9 +37,7 @@ export function workshop(
     };
 
     leave = exit;
-    previousLabel = canvas.ariaLabel ?? "";
-    canvas.removeAttribute("aria-describedby");
-    document.body.dataset["activity"] = "";
+    hud.show(game, language.current);
     dirty = true;
   }
 
@@ -47,9 +45,7 @@ export function workshop(
     game = undefined;
     cached = undefined;
     pointer = undefined;
-    delete document.body.dataset["activity"];
-    canvas.ariaLabel = previousLabel;
-    canvas.setAttribute("aria-describedby", "hint");
+    hud.hide();
     leave();
   }
 
@@ -68,18 +64,6 @@ export function workshop(
       return;
     }
 
-    e.stopImmediatePropagation();
-    const p = point(e);
-    const scale = span / Math.min(canvas.clientWidth, canvas.clientHeight);
-    if (
-      p.x < 60 - (canvas.clientWidth * scale) / 2 &&
-      p.y < 42 - (canvas.clientHeight * scale) / 2
-    ) {
-      close();
-
-      return;
-    }
-
     dirty = true;
     if (game.result() !== undefined) {
       restart();
@@ -89,7 +73,7 @@ export function workshop(
 
     canvas.setPointerCapture(e.pointerId);
     pointer = e.pointerId;
-    game.down(p);
+    game.down(point(e));
   });
   canvas.addEventListener("pointermove", (e) => {
     if (pointer === e.pointerId) {
@@ -163,8 +147,6 @@ export function workshop(
     }
 
     const scale = Math.min(width, height) / span;
-    const left = -width / scale / 2;
-    const top = -height / scale / 2;
     // Rasterize the stationary landscape or fabric once per round and viewport.
     if (
       cached !== game ||
@@ -190,27 +172,7 @@ export function workshop(
     c.lineCap = "round";
     game.tick?.(dt);
     game.paint(c);
-    const lang = language.current;
-    const result = game.result();
-    const hint = result === undefined ? game.hint() : labels.again[lang];
-    const heading = game.heading();
-    c.fillStyle = ink;
-    c.fillRect(left, top, -2 * left, 31);
-    c.fillRect(left, -top - 30, -2 * left, 30);
-    text(c, "‹ " + labels.leave[lang], left + 26, top + 16, 12, gold);
-    text(c, heading, 8, top + 16, 14);
-    text(c, hint, 0, -top - 15, 13);
-    if (result !== undefined) {
-      c.fillStyle = ink;
-      c.fillRect(-87, 70, 174, 30);
-      text(c, result, 0, 86, 15, gold);
-    }
-
-    const label = [heading, result, hint].filter(Boolean).join(" · ");
-    if (canvas.ariaLabel !== label) {
-      canvas.ariaLabel = label;
-    }
-
+    hud.update(game, language.current);
     texture.needsUpdate = true;
     view.background = texture;
     renderer.render(view, camera);

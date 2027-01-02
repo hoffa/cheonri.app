@@ -35,13 +35,13 @@ export function pottery(lang: Language, host: Lesson, help?: string): Activity {
 
   return {
     heading() {
-      return (
-        words[stages[stage()] ?? "rim"][lang] +
-        "  ·  " +
-        formats[lang].progress(
-          Math.min(stage() + 1, stages.length),
-          stages.length,
-        )
+      return words[stages[stage()] ?? "rim"][lang];
+    },
+
+    progress() {
+      return formats[lang].progress(
+        Math.min(stage() + 1, stages.length),
+        stages.length,
       );
     },
 

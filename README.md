@@ -141,7 +141,7 @@ Practice near home between the door and pond. Approach the wheel, embroidered ta
 - **Plum embroidery** — Start at the gold dot. Trace clockwise, lifting and resuming from the last stitch as needed. Closer stitches score higher.
 - **Pottery** — The practice wheel scores the profile out of 100. To make a bowl you can keep, visit Father.
 
-`workshop/stage.ts` routes input and paints into the existing WebGL view. Each activity owns its rules in `simulation/` and supplies a static backdrop, moving artwork and gesture handlers in `workshop/`. The shorter viewport dimension spans 300 drawing units. The stage caches scenery, caps animations at 30 Hz and repaints still work on input. The village simulation and camera stay paused throughout.
+`workshop/stage.ts` routes input and paints into the existing WebGL view. Each activity owns its rules in `simulation/` and supplies a static backdrop, moving artwork and gesture handlers in `workshop/`. Keep all readable text and controls in `workshop/hud.ts` at native display resolution. The shorter viewport dimension spans 300 drawing units. The stage caches scenery, caps animations at 30 Hz and repaints still work on input. The village simulation and camera stay paused throughout.
 
 Ask Mother about Father and follow the arrow east, or visit the kiln directly between 06:00 and 19:00. Drag either edge of the clay toward the jade ring and release to set the foot, sides and rim in turn. Pulling too far collapses the clay. Father steadies the childhood attempt. You can retry for free. Leaving midway discards the attempt. Firing is immediate in this prototype.
 

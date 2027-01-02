@@ -1,6 +1,6 @@
 import * as T from "three";
 // Append rigid parts to one colored mesh. Houses and trees reuse the result.
-const cube = new T.BoxGeometry().toNonIndexed();
+export const cube = new T.BoxGeometry().toNonIndexed();
 export class Model {
   vertices: number[] = [];
   colors: number[] = [];

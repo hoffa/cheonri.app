@@ -5,7 +5,7 @@ import { temple, templeCourt, courtPines } from "../content/temple.ts";
 import { heightAt } from "../terrain.ts";
 import { passable } from "../landscape.ts";
 import { sceneryLayer } from "../visibility.ts";
-import { templeScenery } from "../temple.ts";
+import { templePart, templeScenery } from "../temple.ts";
 
 await test("the west trail enters a level temple court between the stone lamps", () => {
   const { x, z } = temple;
@@ -39,4 +39,13 @@ await test("temple meshes are released when leaving the mountain and restored on
   }
 
   material.dispose();
+});
+
+await test("granite faces use local texture coordinates alongside solid trim", () => {
+  const { geometry } = templePart("pagoda");
+  const uv = geometry.getAttribute("uv");
+  assert.equal(uv.count, geometry.getAttribute("position").count);
+  assert.ok(uv.array.every((n) => n >= 0 && n <= 1));
+  assert.ok(new Set(uv.array).size > 4);
+  geometry.dispose();
 });

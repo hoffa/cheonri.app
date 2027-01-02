@@ -46,7 +46,17 @@ function onggi(m: Model, x: number, z: number, size: number, color: number) {
 
 const disc = new T.CylinderGeometry(0.5, 0.5, 1, 16).toNonIndexed();
 const target = disc.clone().rotateX(Math.PI / 2);
+const pestle = new T.CylinderGeometry(0.085, 0.066, 1.12, 7)
+  .rotateZ(-0.34)
+  .toNonIndexed();
 const builders: Record<Fixture, Builder> = {
+  mortar(m, x, z) {
+    m.add(x, 0.21, z, 0.72, 0.42, 0.72, 0x754129, lid);
+    m.add(x, 0.54, z, 0.84, 0.32, 0.84, 0x995431, disc);
+    m.add(x, 0.71, z, 0.84, 0.06, 0.84, 0xd89956, disc);
+    m.add(x, 0.745, z, 0.61, 0.02, 0.61, 0x42251e, disc);
+    m.add(x + 0.13, 1.16, z, 1, 1, 1, 0xc68645, pestle);
+  },
   gate,
   notices,
   fence,

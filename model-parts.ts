@@ -118,7 +118,12 @@ export function modelParts(look: Appearance, only?: ModelPart) {
   ) {
     const dye = dyes[look[part]].color;
     const geometry = loft(profile.map(([y, w, d]) => [y, w, d, dye]));
-    if (textured(part)) {
+    // Saekdong joins colourful sleeve panels. Leave the torso in its base dye.
+    const stripedSleeves =
+      part === "jacket" &&
+      look.jacketStyle === "custom" &&
+      look.jacketPattern === "bands";
+    if (textured(part) && !stripedSleeves) {
       mapCloth(geometry, part);
     } else {
       geometry.getAttribute("uv").array.fill(0);

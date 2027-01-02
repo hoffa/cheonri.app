@@ -4,6 +4,7 @@ export const ko: Messages = {
   language: "한국어",
   seasons: { spring: "봄", summer: "여름", autumn: "가을", winter: "겨울" },
   jacketStyle: {
+    hoejang: "자주 회장저고리",
     custom: "직접 꾸미기",
     cotton: "소색 무명",
     hemp: "여름 삼베",
@@ -148,6 +149,7 @@ export const ko: Messages = {
     hemp: "삼베 본연의 빛깔",
     ink: "먹색",
   },
+  stripes: "줄무늬",
   patterns: { plain: "민무늬", plum: "매화", brocade: "금직", bands: "색동" },
   cut: { skirt: "치마", pants: "바지" },
   skin: { honey: "꿀빛", pearl: "진줏빛", amber: "호박빛", walnut: "호두빛" },
@@ -167,6 +169,7 @@ export const ko: Messages = {
     sangtu: "상투",
   },
   pin: {
+    wood: "나무 비녀",
     binyeo: "비녀",
     daenggi: "댕기",
     blossom: "꽃 장식",

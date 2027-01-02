@@ -17,7 +17,7 @@ export const fisherman = {
     hair: "sangtu",
     pin: "none",
     hat: "satgat",
-    jacket: "indigo",
+    jacketStyle: "cotton",
     pants: "hemp",
     skin: "amber",
     cheeks: "bare",

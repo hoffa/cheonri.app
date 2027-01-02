@@ -10,7 +10,7 @@ export const father = {
     ...initialLook,
     hair: "sangtu",
     pin: "none",
-    jacket: "hemp",
+    jacketStyle: "hemp",
     cut: "pants",
     pants: "indigo",
     skin: "amber",

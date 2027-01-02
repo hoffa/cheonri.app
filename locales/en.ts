@@ -10,6 +10,7 @@ export const en = {
     winter: "Winter",
   },
   jacketStyle: {
+    hoejang: "Plum-trimmed hoejang",
     custom: "Custom",
     cotton: "Unbleached cotton",
     hemp: "Summer hemp",
@@ -149,6 +150,7 @@ export const en = {
     hemp: "Undyed hemp",
     ink: "Ink",
   },
+  stripes: "Stripes",
   patterns: {
     plain: "Plain",
     plum: "Plum",
@@ -173,6 +175,7 @@ export const en = {
     sangtu: "Sangtu",
   },
   pin: {
+    wood: "Wooden binyeo",
     binyeo: "Binyeo",
     daenggi: "Daenggi",
     blossom: "Blossom",
@@ -221,7 +224,7 @@ type Option =
   | "hair"
   | "pin"
   | "hat";
-export type Messages = Pick<typeof en, "language" | "ui"> & {
+export type Messages = Pick<typeof en, "language" | "ui" | "stripes"> & {
   speeds: Record<Pace, string>;
   seasons: Record<Season, string>;
   dyes: Record<Dye, string>;

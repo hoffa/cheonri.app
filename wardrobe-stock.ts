@@ -1,6 +1,7 @@
 import {
   appearanceOptions as options,
   customize,
+  isBinyeo,
   palettes,
   patterns,
   type Appearance,
@@ -75,6 +76,7 @@ function garments(part: "jacket" | "skirt" | "pants") {
 
   // A patterned garment replaces the entire finish in one selection.
   for (const pattern of patterns) {
+    const stripes = pattern === "bands" && part !== "jacket";
     for (const dye of options[part]) {
       const parts: Partial<Appearance> = {
         ...cut,
@@ -91,7 +93,7 @@ function garments(part: "jacket" | "skirt" | "pants") {
         label: (t) =>
           pattern === "plain"
             ? t.dyes[dye]
-            : t.dyes[dye] + " · " + t.patterns[pattern],
+            : t.dyes[dye] + " · " + (stripes ? t.stripes : t.patterns[pattern]),
       });
     }
   }
@@ -233,7 +235,7 @@ export function equipped(look: Appearance, item: Item) {
 
 export function angleFor({ parts }: Item) {
   if (
-    parts.pin === "binyeo" ||
+    (parts.pin !== undefined && isBinyeo(parts.pin)) ||
     parts.pin === "daenggi" ||
     parts.hair === "braid" ||
     parts.hair === "jjok" ||

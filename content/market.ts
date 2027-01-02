@@ -8,12 +8,11 @@ export const merchant = {
   name: marketText.name,
   look: {
     ...initialLook,
-    hair: "twin",
+    hair: "braid",
     pin: "daenggi",
-    jacket: "berry",
+    jacketStyle: "rose",
     skirt: "pine",
     eyes: "almond",
-    jacketPattern: "bands",
   },
   schedule: [
     { hour: 0, place: places.cottage, greeting: marketText.closed },

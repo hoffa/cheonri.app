@@ -27,7 +27,7 @@ function house(style: Style, x: number, z: number, turns: 0 | 1 | 2 | 3) {
 }
 
 export const sites = [
-  house("giwa", 0, -7.55, 0),
+  house("choga", 0, -7.35, 0),
   house("choga", -14.8, -5.6, 0),
   house("choga", 14.65, -5.6, 0),
   house("produce", -24, -4, 0),

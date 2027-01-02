@@ -39,7 +39,14 @@ export const styles = [
   "swept",
   "tied",
 ] as const;
-export const pins = ["blossom", "gold", "binyeo", "daenggi", "none"] as const;
+export const pins = [
+  "blossom",
+  "gold",
+  "binyeo",
+  "wood",
+  "daenggi",
+  "none",
+] as const;
 export const hats = [
   "none",
   "gat",
@@ -116,20 +123,20 @@ export const initialLook: Appearance = {
   lips: "bare",
   jacketStyle: "custom",
   skirtStyle: "custom",
-  jacket: "jade",
+  jacket: "ivory",
   cut: "skirt",
-  skirt: "berry",
+  skirt: "indigo",
   pants: "pine",
   jacketPattern: "plain",
   skirtPattern: "plain",
   pantsPattern: "plain",
   skin: "honey",
-  hair: "bun",
+  hair: "braid",
   hairColor: "ink",
   coat: "none",
   wrap: "none",
-  shoes: "leather",
-  pin: "blossom",
+  shoes: "straw",
+  pin: "daenggi",
   hat: "none",
   ornament: "none",
   norigae: "jade",
@@ -191,6 +198,10 @@ export function decodeLook(raw: string | null): Appearance {
   return look;
 }
 
+export function isBinyeo(pin: Appearance["pin"]) {
+  return pin === "binyeo" || pin === "wood";
+}
+
 // A hat may conceal a saved pin. Explicitly choosing a pin uncovers it.
 export function coversPin({ pin, hat }: Appearance) {
   return (
@@ -198,7 +209,7 @@ export function coversPin({ pin, hat }: Appearance) {
     (hat === "cloth" ||
       hat === "ayam" ||
       hat === "jobawi" ||
-      pin === "binyeo" ||
+      isBinyeo(pin) ||
       pin === "daenggi")
   );
 }
@@ -209,7 +220,7 @@ export function exposedScalp(style: Appearance["hair"]) {
 
 function supportFor({ pin, hair }: Appearance): Appearance["hair"] {
   const bare = exposedScalp(hair);
-  if (pin === "binyeo" && (hair === "braid" || bare)) {
+  if (isBinyeo(pin) && (hair === "braid" || bare)) {
     return "jjok";
   }
   if (bare && pin !== "none") {

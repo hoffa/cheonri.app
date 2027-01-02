@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { PNG } from "pngjs";
-import { decodeLook, initialLook } from "../appearance.ts";
+import { appearanceOptions, decodeLook, initialLook } from "../appearance.ts";
 import { en } from "../locales/en.ts";
 import { ko } from "../locales/ko.ts";
 import {
@@ -77,4 +77,15 @@ await test("short hair changes scalp colour without moving the head surface", ()
   }
 
   bare.dispose();
+});
+
+await test("one card per haircut preserves the chosen hair colour", () => {
+  assert.equal(shelves.hair.items.length, appearanceOptions.hair.length);
+  for (const hairColor of appearanceOptions.hairColor) {
+    for (const item of shelves.hair.items) {
+      const look = equip({ ...initialLook, hairColor }, item);
+      assert.equal(look.hairColor, hairColor);
+      assert.ok(equipped(look, item));
+    }
+  }
 });

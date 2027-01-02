@@ -11,6 +11,7 @@
 }
 
 #portrait {
+  container-type: size;
   position: relative;
   display: grid;
   place-items: center;
@@ -38,9 +39,11 @@
 #portrait:not(.close-up)::before {
   content: "";
   position: absolute;
-  top: 74%;
-  width: 48%;
-  height: 6%;
+
+  /* The square preview fits the shorter side of its panel. */
+  top: calc(50% + 33cqmin);
+  width: 48cqmin;
+  height: 8cqmin;
   background: #35433352;
   border-radius: 50%;
 }
@@ -120,6 +123,26 @@
   font-weight: bold;
 }
 
+#hair-colors:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+#hair-colors button {
+  font-size: 14px;
+  min-height: 38px;
+  padding: 2px;
+  gap: 4px;
+}
+
+#hair-colors span {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #39261329;
+}
+
 #stock {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -149,6 +172,7 @@
   border-color: #ab8560;
 }
 
+#hair-colors button[aria-pressed="true"],
 #stock button[aria-pressed="true"] {
   background: #fce0ad;
   border-color: #a6422d;
@@ -198,12 +222,6 @@
   #portrait canvas {
     height: 100%;
     width: auto;
-  }
-
-  #portrait:not(.close-up)::before {
-    top: 80%;
-    width: 33%;
-    height: 7%;
   }
 
   #portrait span {

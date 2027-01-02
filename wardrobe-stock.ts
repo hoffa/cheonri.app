@@ -22,6 +22,7 @@ type Shelf = {
   model: ModelPart | "pet";
 };
 type Single =
+  | "hair"
   | "coat"
   | "wrap"
   | "shoes"
@@ -130,28 +131,6 @@ function accessories() {
   return items;
 }
 
-function haircuts() {
-  const items: Item[] = [];
-  for (const hairColor of options.hairColor) {
-    for (const hair of options.hair) {
-      if (hair === "shaved" && hairColor !== "ink") {
-        continue;
-      }
-
-      items.push({
-        id: "hair." + hair + "." + hairColor,
-        parts: hair === "shaved" ? { hair } : { hair, hairColor },
-        label: (t) =>
-          hair === "shaved"
-            ? t.hair[hair]
-            : t.hair[hair] + " · " + t.hairColor[hairColor],
-      });
-    }
-  }
-
-  return items;
-}
-
 export const shelves = {
   jacket: { name: "tops", model: "jacket", items: garments("jacket") },
   skirt: { name: "skirts", model: "bottom", items: garments("skirt") },
@@ -171,7 +150,11 @@ export const shelves = {
     model: "shoes",
     items: singles("shoes", options.shoes, (t) => t.shoes),
   },
-  hair: { name: "hair", model: "head", items: haircuts() },
+  hair: {
+    name: "hair",
+    model: "head",
+    items: singles("hair", options.hair, (t) => t.hair),
+  },
   skin: {
     name: "tone",
     model: "head",

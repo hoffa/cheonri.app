@@ -110,6 +110,7 @@ export const ko: Messages = {
     character: "외모",
     items: "장신구",
     headwear: "모자",
+    hairTone: "머리색",
     hair: "머리 모양",
     tone: "피부색",
     pin: "머리 장식",

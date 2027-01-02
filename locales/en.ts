@@ -116,6 +116,7 @@ export const en = {
     character: "Character",
     items: "Items",
     headwear: "Headwear",
+    hairTone: "Hair color",
     hair: "Hair",
     tone: "Skin tone",
     pin: "Hair ornaments",

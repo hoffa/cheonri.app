@@ -1,6 +1,11 @@
 import { element } from "./element";
 import type { languagePicker } from "./language";
-import type { Appearance, PreviewMode } from "./appearance";
+import { hairColors } from "./layers";
+import {
+  appearanceOptions,
+  type Appearance,
+  type PreviewMode,
+} from "./appearance";
 import {
   angleFor,
   equip,
@@ -55,6 +60,7 @@ export function wardrobe(
   const stage = element("#portrait", HTMLElement);
   const tabs = element("#sections", HTMLElement);
   const racks = element("#racks", HTMLElement);
+  const colors = element("#hair-colors", HTMLElement);
   const grid = element("#stock", HTMLElement);
   let saved = initial;
   let draft = saved;
@@ -103,6 +109,33 @@ export function wardrobe(
       rotate(angle + ((e.key === "ArrowLeft" ? -1 : 1) * Math.PI) / 12);
     }
   };
+
+  function renderHairColors() {
+    colors.hidden = rack !== "hair";
+    if (colors.hidden) {
+      return;
+    }
+
+    const controls = appearanceOptions.hairColor.map((tone) => {
+      const button = document.createElement("button");
+      const swatch = document.createElement("span");
+      swatch.style.backgroundColor =
+        "#" + hairColors[tone].toString(16).padStart(6, "0");
+      button.append(swatch, language.messages.hairColor[tone]);
+      button.ariaPressed = String(tone === draft.hairColor);
+      button.onclick = () => {
+        draft = { ...draft, hairColor: tone };
+        for (const control of controls) {
+          control.ariaPressed = String(control === button);
+        }
+
+        preview();
+      };
+
+      return button;
+    });
+    colors.replaceChildren(...controls);
+  }
 
   function renderStock() {
     const t = language.messages;
@@ -172,6 +205,7 @@ export function wardrobe(
         return button;
       }),
     );
+    renderHairColors();
     renderStock();
   }
 

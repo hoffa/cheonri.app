@@ -183,7 +183,7 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   await choose("Pants");
   await choose("Ink · Brocade");
   await choose("Character");
-  await choose("Twin buns · Black");
+  await choose("Twin buns");
   await choose("Skin tone");
   await choose("Amber");
   await choose("Hair ornaments");
@@ -273,16 +273,16 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   await choose("Waist");
   await selected("Norigae · Butterfly");
   await choose("Character");
-  await selected("Twin buns · Black");
+  await selected("Twin buns");
   await choose("Skin tone");
   await selected("Amber");
   await choose("Hair ornaments");
   await selected("Gold");
   await choose("Hair");
-  await choose("Short · Black");
+  await choose("Short");
   await choose("Cancel");
   await choose("Wardrobe");
-  await selected("Twin buns · Black");
+  await selected("Twin buns");
   await page.keyboard.press("Escape");
   await expect(wardrobe).toBeHidden();
   await page.keyboard.down("d");

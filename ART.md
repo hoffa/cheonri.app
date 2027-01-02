@@ -65,3 +65,4 @@ Work down the checklist in order. Each box can take more than one PR. When a cha
 - [ ] Research regional and period use of wraps, headcloths, shoe trims and outer garments before assigning them to specific NPCs. Hair colors and receding hairlines are player customization choices.
 
 - [x] [PR #34](https://github.com/hoffa/cheonri.app/pull/34) uses one continuous head surface for shaved, cropped and balding styles. Drag the preview through a full turn to inspect the temples. Check the side sweep and low tie from both sides, then compare the item cards to the model. The small icons use a fixed pose and neutral lighting.
+- [x] [PR #35](https://github.com/hoffa/cheonri.app/pull/35) shows each haircut once in black. The live preview carries the selected shade across cuts, including a switch through Shaved. Check that a colour change keeps the viewing angle and style.

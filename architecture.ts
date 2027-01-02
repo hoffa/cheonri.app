@@ -12,6 +12,7 @@ const patterns = {
   stone: [8, 168, 88, 28],
   lattice: [112, 168, 48, 32],
   cap: [8, 208, 80, 16],
+  maru: [112, 208, 48, 40],
   planks: [176, 168, 64, 48],
 } as const;
 type Pattern = keyof typeof patterns;
@@ -85,6 +86,34 @@ export function streetAtlas() {
 
     return x % 8 === 1 ? 0xaa6743 : 0x81432c;
   });
+  // Two runs of short boards between long joists (우물마루).
+  paint("maru", (x, y) => {
+    const u = x % 24;
+    const v = (y - 4) % 6;
+    const board = Math.floor((y - 4) / 6) + Math.floor(x / 24) * 7;
+    if (y === 0 || u === 0 || u === 4) {
+      return 0x794329;
+    }
+    if (y < 4) {
+      return y === 1 ? 0xc28250 : 0x995832;
+    }
+    if (u < 4) {
+      return u === 1 ? 0xc28855 : 0x94522e;
+    }
+    if (v === 0) {
+      return 0x915032;
+    }
+    if (v === 1) {
+      return 0xc6804f;
+    }
+
+    const grain = (board * 11 + y * 7 + x) % 31;
+    if (grain < 6) {
+      return 0xa25b34;
+    }
+
+    return [0xb66e41, 0xae663b, 0xba7747, 0xb16c3f][board % 4] ?? 0xb66e41;
+  });
   const texture = new T.DataTexture(data, size, size);
   texture.colorSpace = T.SRGBColorSpace;
   texture.generateMipmaps = true;
@@ -100,7 +129,16 @@ export class Architecture extends Model {
   private readonly uv: number[] = [];
   private fill() {
     while (this.uv.length < (this.vertices.length / 3) * 2) {
-      this.uv.push(0.5, 0.94);
+      this.uv.push(0.875, 0.94);
+    }
+  }
+
+  // Solid faces can share the same mesh as textured panels.
+  quad(a: Point, b: Point, c: Point, d: Point, tint: number) {
+    this.vertices.push(...a, ...b, ...c, ...a, ...c, ...d);
+    const color = new T.Color(tint);
+    for (let i = 0; i < 6; i++) {
+      this.colors.push(color.r, color.g, color.b);
     }
   }
 

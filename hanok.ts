@@ -5,10 +5,58 @@ import * as T from "three";
 import { paperTint, type Pane } from "./window-light.ts";
 import { houses, type Style } from "./buildings.ts";
 
-import { Model } from "./model.ts";
 const produce = new T.IcosahedronGeometry(0.5);
 const jar = new T.DodecahedronGeometry(0.5);
 const cylinder = new T.CylinderGeometry(0.5, 0.5, 1, 10).toNonIndexed();
+
+// The top is the walkable surface. Attach the rim to its edges without
+// putting another face under the wood or an individual box around each board.
+function maru(
+  m: Architecture,
+  width: number,
+  depth: number,
+  top: number,
+  timber: number,
+) {
+  const w = width / 2;
+  const d = depth / 2;
+  const bottom = top - 0.14;
+  for (const s of [-1, 1]) {
+    m.quad(
+      [-s * w, top, s * d],
+      [-s * w, bottom, s * d],
+      [s * w, bottom, s * d],
+      [s * w, top, s * d],
+      timber,
+    );
+    m.quad(
+      [s * w, top, s * d],
+      [s * w, bottom, s * d],
+      [s * w, bottom, -s * d],
+      [s * w, top, -s * d],
+      timber,
+    );
+  }
+
+  const columns = Math.round(width / 1.9);
+  const rows = Math.round(depth / 2);
+  for (let i = 0; i < columns; i++) {
+    const x = (width * i) / columns - w;
+    const right = (width * (i + 1)) / columns - w;
+    for (let j = 0; j < rows; j++) {
+      const z = (depth * j) / rows - d;
+      const front = (depth * (j + 1)) / rows - d;
+      m.panel(
+        "maru",
+        [x, top, z],
+        [x, top, front],
+        [right, top, front],
+        [right, top, z],
+        (i + j) % 2 ? 0xfff9ef : 0xffffff,
+      );
+    }
+  }
+}
 
 function roof(m: Architecture, style: Style) {
   const { width, depth, height } = houses[style];
@@ -60,20 +108,6 @@ function roof(m: Architecture, style: Style) {
       ];
     }
 
-    function quad(
-      a: number[],
-      b: number[],
-      c: number[],
-      e: number[],
-      tint: number,
-    ) {
-      m.vertices.push(...a, ...b, ...c, ...a, ...c, ...e);
-      const color = new T.Color(tint);
-      for (let k = 0; k < 6; k++) {
-        m.colors.push(color.r, color.g, color.b);
-      }
-    }
-
     // Tessellate the curve independently of the number of tiles.
     const hip = side % 2 === 1;
     const mainPattern = tile ? "giwa" : "thatch";
@@ -108,7 +142,7 @@ function roof(m: Architecture, style: Style) {
         );
       }
 
-      quad(
+      m.quad(
         point(a, 1),
         point(a, 1, -0.21),
         point(b, 1, -0.21),
@@ -223,7 +257,7 @@ export function houseGeometry(style: Style, panes: Pane[] = []) {
   }
 
   m.add(0, 0.15, 0, width, 0.3, depth, 0x968978);
-  m.add(0, 0.35, 0, width, 0.14, depth, beam);
+  maru(m, width, depth, 0.42, beam);
   m.add(
     0,
     height / 2,
@@ -356,12 +390,12 @@ export function houseGeometry(style: Style, panes: Pane[] = []) {
 
 // Keep the floor, tea setting and railings solid while the roof fades.
 export function pavilionDeck() {
-  const m = new Model();
+  const m = new Architecture();
   const { width, depth } = houses.jeongja;
   const w = width / 2;
   const d = depth / 2;
   m.add(0, 0.23, 0, width, 0.46, depth, 0x99877a);
-  m.add(0, deck - 0.07, 0, width, 0.14, depth, 0xa4623b);
+  maru(m, width, depth, deck, 0xa4623b);
   for (let i = 0; i < stairs.count; i++) {
     const { z, y: top } = pavilionStep(i);
     m.add(

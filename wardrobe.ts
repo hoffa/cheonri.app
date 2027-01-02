@@ -25,7 +25,9 @@ type Editor = {
   finish(look: Appearance): void;
 };
 
-type Page = (typeof pages)[number];
+const categories = pages.flatMap((page) =>
+  page.racks.map((rack) => ({ rack, mode: page.mode })),
+);
 const indices = new Map(icons.map(({ item }, index) => [item.id, index]));
 const rows = Math.ceil(icons.length / iconColumns);
 
@@ -58,21 +60,20 @@ export function wardrobe(
   language: ReturnType<typeof languagePicker>,
 ) {
   const stage = element("#portrait", HTMLElement);
-  const tabs = element("#sections", HTMLElement);
-  const racks = element("#racks", HTMLElement);
+  const picker = element("#category", HTMLSelectElement);
   const colors = element("#hair-colors", HTMLElement);
   const grid = element("#stock", HTMLElement);
   let saved = initial;
   let draft = saved;
   let angle = 0;
-  let page: Page = pages[0];
+  let mode: PreviewMode = "outfit";
   let rack: Rack = "jacket";
   let frame = 0;
   let drag: { id: number; start: number; angle: number } | undefined;
 
   function preview() {
     cancelAnimationFrame(frame);
-    editor.preview(draft, angle, page.mode);
+    editor.preview(draft, angle, mode);
   }
 
   function rotate(next: number) {
@@ -172,41 +173,52 @@ export function wardrobe(
     grid.scrollTop = 0;
   }
 
-  function navigation() {
-    const t = language.messages.ui;
-    tabs.replaceChildren(
-      ...pages.map((category) => {
-        const button = document.createElement("button");
-        button.textContent = t[category.title];
-        button.ariaPressed = String(page === category);
-        button.onclick = () => {
-          page = category;
-          rack = page.racks[0];
-          angle = 0;
-          stage.classList.toggle("close-up", page.mode !== "outfit");
-          navigation();
-          preview();
-        };
+  function selectCategory(index: number) {
+    const selected = categories[index];
+    if (!selected) {
+      return;
+    }
 
-        return button;
-      }),
-    );
-    racks.hidden = page.racks.length === 1;
-    racks.replaceChildren(
-      ...page.racks.map((key) => {
-        const button = document.createElement("button");
-        button.textContent = t[shelves[key].name];
-        button.ariaPressed = String(rack === key);
-        button.onclick = () => {
-          rack = key;
-          navigation();
-        };
+    picker.selectedIndex = index;
+    if (mode !== selected.mode) {
+      angle = 0;
+    }
 
-        return button;
-      }),
-    );
+    mode = selected.mode;
+    rack = selected.rack;
+    stage.classList.toggle("close-up", mode !== "outfit");
     renderHairColors();
     renderStock();
+    preview();
+  }
+
+  picker.onchange = () => {
+    selectCategory(picker.selectedIndex);
+  };
+
+  element("#previous-rack", HTMLButtonElement).onclick = () => {
+    selectCategory(
+      (picker.selectedIndex + categories.length - 1) % categories.length,
+    );
+  };
+
+  element("#next-rack", HTMLButtonElement).onclick = () => {
+    selectCategory((picker.selectedIndex + 1) % categories.length);
+  };
+
+  function populateCategories() {
+    const t = language.messages.ui;
+    picker.replaceChildren(
+      ...pages.map((page) => {
+        const group = document.createElement("optgroup");
+        group.label = t[page.title];
+        for (const key of page.racks) {
+          group.append(new Option(t[shelves[key].name], key));
+        }
+
+        return group;
+      }),
+    );
   }
 
   element("#edit", HTMLButtonElement).onclick = () => {
@@ -215,9 +227,9 @@ export function wardrobe(
     editor.pause();
     stage.append(canvas);
     canvas.setAttribute("aria-label", language.messages.ui.preview);
+    populateCategories();
     dialog.showModal();
-    navigation();
-    preview();
+    selectCategory(categories.findIndex((category) => category.rack === rack));
   };
 
   element("#apply", HTMLButtonElement).onclick = () => {

@@ -66,6 +66,9 @@ export const en = {
     instant: "Text · Instant",
   },
   ui: {
+    category: "Category",
+    previousCategory: "Previous category",
+    nextCategory: "Next category",
     turn: "Drag to turn",
     waist: "Waist",
     tops: "Tops",

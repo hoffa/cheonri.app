@@ -73,9 +73,9 @@ export function storyPlayground(
 
     life.talk(father.pose);
     life.choose("wheel");
-    for (const mark of [8, -12, 4]) {
-      life.press(mark);
-    }
+    life.session?.down({ x: 60, y: 0 });
+    life.session?.up({ x: 84, y: 0 });
+    life.fire();
 
     life.end();
     visitActor(mother.pose);

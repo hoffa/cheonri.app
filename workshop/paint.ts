@@ -1,3 +1,4 @@
+import type { WebGLRenderer, Texture } from "three";
 import type { Point } from "../simulation/point";
 export type Brush = CanvasRenderingContext2D;
 export type Activity = {
@@ -7,12 +8,18 @@ export type Activity = {
   cancel(): void;
   tick?(dt: number): void;
   backdrop(c: Brush): void;
-  paint(c: Brush): void;
+  actions?: { ready(): boolean; reset(): void; finish(): void };
   heading(): string;
   progress(): string;
   hint(): string;
   result(): string | undefined;
-};
+} & (
+  | { paint(c: Brush): void }
+  | {
+      render(renderer: WebGLRenderer, background: Texture, scale: number): void;
+      dispose(): void;
+    }
+);
 export const cream = "#fff2cc";
 export const gold = "#ffd27b";
 export const ink = "#213737";

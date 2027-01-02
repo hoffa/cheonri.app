@@ -278,9 +278,9 @@ export function villageLife(
     return true;
   }
 
-  function press(offset: number) {
+  function fire() {
     if (kiln.session) {
-      answer = kiln.press(offset, state, day(state.minutes));
+      answer = kiln.fire(state, day(state.minutes));
       finishedPiece = Boolean(state.inventory.carried);
     }
   }
@@ -308,7 +308,7 @@ export function villageLife(
       return actor === speaker || dining ? undefined : activity(actor);
     },
     choose,
-    press,
+    fire,
     get revision() {
       return revision;
     },

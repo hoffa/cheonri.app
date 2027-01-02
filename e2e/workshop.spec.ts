@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { stroke, shapeSection } from "./workshop";
+import { stroke, sculpt } from "./workshop";
 import { stitch, stitches } from "../simulation/sewing";
 test("practice on the world canvas, return to each station and replay", async ({
   page,
@@ -14,14 +14,13 @@ test("practice on the world canvas, return to each station and replay", async ({
     await expect(page.locator("#village-time")).toBeHidden();
     await expect(canvas).toHaveCount(1);
     await expect(page.locator("#workshop-title")).toBeVisible();
-    await expect(page.locator("#workshop-progress")).toHaveText(
-      /1 \/ 3|0 \/ (3|60)/,
-    );
     await expect(page.locator("#workshop-hint")).toBeVisible();
     if (kind === "pottery") {
-      for (let i = 0; i < 3; i++) {
-        await shapeSection(page, hasTouch, i);
-      }
+      await sculpt(page, hasTouch);
+      await page.locator("#workshop-reset").click();
+      await expect(page.locator("#workshop-finish")).toBeDisabled();
+      await sculpt(page, hasTouch);
+      await page.locator("#workshop-finish").click();
     } else if (kind === "archery") {
       for (let i = 0; i < 3; i++) {
         await stroke(page, hasTouch, [

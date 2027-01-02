@@ -1,5 +1,5 @@
 import { goods, products, type Good } from "../content/catalog.ts";
-import { collapseLimit, quality, type Profile } from "./pottery.ts";
+import { validProfile, quality, type Profile } from "./pottery.ts";
 
 type Goods = Partial<Record<Good, boolean>>;
 export function earn(bag: Inventory, amount: number) {
@@ -64,14 +64,6 @@ export function price(bowl: Bowl) {
   return 1 + Math.floor(quality(bowl.profile) / 20);
 }
 
-function validMark(value: unknown): value is number {
-  return (
-    typeof value === "number" &&
-    Number.isInteger(value) &&
-    Math.abs(value) <= collapseLimit
-  );
-}
-
 function readBowl(value: unknown): Bowl | undefined {
   if (
     value === null ||
@@ -83,19 +75,12 @@ function readBowl(value: unknown): Bowl | undefined {
     !("glazed" in value) ||
     typeof value.glazed !== "boolean" ||
     !("profile" in value) ||
-    !Array.isArray(value.profile) ||
-    value.profile.length !== 3
+    !validProfile(value.profile)
   ) {
     return;
   }
 
-  const profile: unknown[] = value.profile;
-  const [a, b, c] = profile;
-  if (validMark(a) && validMark(b) && validMark(c)) {
-    return { id: value.id, profile: [a, b, c], glazed: value.glazed };
-  }
-
-  return undefined;
+  return { id: value.id, profile: value.profile, glazed: value.glazed };
 }
 
 export function readInventory(value: unknown, today: number): Inventory {
@@ -153,7 +138,7 @@ export function readInventory(value: unknown, today: number): Inventory {
 }
 
 export function craft(state: Inventory, profile: Profile, today: number) {
-  if (state.carried || !profile.every(validMark)) {
+  if (state.carried || !validProfile(profile)) {
     return false;
   }
 

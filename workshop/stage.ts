@@ -19,20 +19,33 @@ export function workshop(
   const camera = new T.Camera();
   const clock = frameClock();
   const scenery = document.createElement("canvas");
-  let cached: Activity | undefined;
-  let brush: CanvasRenderingContext2D | undefined;
+  const surface = document.createElement("canvas");
+
   let texture: T.CanvasTexture | undefined;
   let game: Activity | undefined;
   let pointer: number | undefined;
-  const hud = workshopHud(canvas, close);
+  const hud = workshopHud(canvas, close, () => {
+    dirty = true;
+  });
   let leave = () => {};
   let restart = () => {};
   let dirty = false;
+
+  function release() {
+    if (game && "dispose" in game) {
+      game.dispose();
+    }
+
+    texture?.dispose();
+    texture = undefined;
+    view.background = null;
+  }
 
   function open(create: () => Activity, exit: () => void) {
     pause();
     game = create();
     restart = () => {
+      release();
       game = create();
     };
 
@@ -42,8 +55,8 @@ export function workshop(
   }
 
   function close() {
+    release();
     game = undefined;
-    cached = undefined;
     pointer = undefined;
     hud.hide();
     leave();
@@ -114,7 +127,7 @@ export function workshop(
       return false;
     }
 
-    const dt = clock(now, 30);
+    const dt = clock(now, pointer === undefined ? 30 : 60);
     if (
       dt === undefined ||
       (!dirty && (!game.tick || game.result() !== undefined))
@@ -123,36 +136,12 @@ export function workshop(
     }
 
     dirty = false;
-    if (!brush) {
-      const surface = document.createElement("canvas");
-      const context = surface.getContext("2d");
-      if (!context) {
-        throw new Error("Missing workshop drawing context");
-      }
-
-      brush = context;
-    }
-
-    const c = brush;
     const { width, height } = canvas;
-    if (!texture || c.canvas.width !== width || c.canvas.height !== height) {
-      c.canvas.width = width;
-      c.canvas.height = height;
-      texture?.dispose();
-      texture = new T.CanvasTexture(c.canvas);
-      texture.colorSpace = T.SRGBColorSpace;
-      texture.magFilter = T.NearestFilter;
-      texture.minFilter = T.NearestFilter;
-      texture.generateMipmaps = false;
-    }
-
+    game.tick?.(dt);
+    hud.update(game, language.current);
     const scale = Math.min(width, height) / span;
     // Rasterize the stationary landscape or fabric once per round and viewport.
-    if (
-      cached !== game ||
-      scenery.width !== width ||
-      scenery.height !== height
-    ) {
+    if (!texture || scenery.width !== width || scenery.height !== height) {
       scenery.width = width;
       scenery.height = height;
       const background = scenery.getContext("2d");
@@ -163,16 +152,35 @@ export function workshop(
       background.setTransform(scale, 0, 0, scale, width / 2, height / 2);
       background.lineCap = "round";
       game.backdrop(background);
-      cached = game;
+      texture?.dispose();
+      const source = "paint" in game ? surface : scenery;
+      if (source === surface) {
+        surface.width = width;
+        surface.height = height;
+      }
+
+      texture = new T.CanvasTexture(source);
+      texture.colorSpace = T.SRGBColorSpace;
+      texture.magFilter = T.NearestFilter;
+      texture.minFilter = T.NearestFilter;
+      texture.generateMipmaps = false;
+    }
+    if ("render" in game) {
+      game.render(renderer, texture, scale);
+
+      return true;
     }
 
-    c.resetTransform();
-    c.drawImage(scenery, 0, 0);
-    c.setTransform(scale, 0, 0, scale, width / 2, height / 2);
-    c.lineCap = "round";
-    game.tick?.(dt);
-    game.paint(c);
-    hud.update(game, language.current);
+    const brush = surface.getContext("2d");
+    if (!brush) {
+      throw new Error("Missing workshop drawing context");
+    }
+
+    brush.resetTransform();
+    brush.drawImage(scenery, 0, 0);
+    brush.setTransform(scale, 0, 0, scale, width / 2, height / 2);
+    brush.lineCap = "round";
+    game.paint(brush);
     texture.needsUpdate = true;
     view.background = texture;
     renderer.render(view, camera);
@@ -200,24 +208,23 @@ export function workshop(
       exit: () => void,
       help?: string,
     ) {
+      const clay = host.session;
+      if (!clay) {
+        throw new Error("No active pottery lesson");
+      }
+
       open(
         () =>
           pottery(
             language.current,
-            {
-              get session() {
-                return host.session;
-              },
-
-              press(n) {
-                host.press(n);
-                if (host.session) {
-                  save();
-                } else {
-                  leave = finish;
-                  close();
-                }
-              },
+            clay,
+            save,
+            () => {
+              host.fire();
+              if (!host.session) {
+                leave = finish;
+                close();
+              }
             },
             help,
           ),

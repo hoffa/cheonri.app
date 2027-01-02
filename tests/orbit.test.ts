@@ -2,12 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Vector3 } from "three";
 import { opening, limits, orbitControls, followCamera } from "../orbit.ts";
-import {
-  worldSize,
-  pixelsPerMetre,
-  portraitSpan,
-  portraitSize,
-} from "../pixels.ts";
+import { worldSize, pixelsPerMetre, portraitSize } from "../pixels.ts";
 import { heightAt } from "../terrain.ts";
 import { places } from "../content/landscape.ts";
 import { renderBudgets } from "./render-budgets.ts";
@@ -51,9 +46,22 @@ await test("projection keeps the same pixel scale across device shapes at matchi
       );
     }
   }
-
-  assert.equal(portraitSize.height / portraitSpan, 3.125 * pixelsPerMetre);
 });
+
+await test("portrait pixels occupy the same screen space as village pixels", () => {
+  for (const [width, height, side] of [
+    [390, 844, 251],
+    [1280, 720, 386],
+    [844, 390, 350],
+    [1920, 1080, 386],
+  ] as const) {
+    const screenPixel = height / worldSize(width / height).height;
+    const size = portraitSize(width, height, side);
+    assert.ok(Math.abs(size * screenPixel - side) <= screenPixel / 2);
+    assert.ok(size * size <= renderBudgets.framePixels);
+  }
+});
+
 await test("temporary framing eases back to the exact requested orbit", () => {
   const rig = followCamera();
   const request = { ...opening, yaw: Math.PI * 2 - 0.2, pitch: limits.low };

@@ -68,3 +68,7 @@ Other interests could include pottery, brewing, calligraphy, archery, Korean swo
 ## Historical research leads
 
 These are ideas to verify. Check period sources and museum objects for everyday clothing, knife ownership, civilian sword carrying, travel, lodgings and access to instruction. Distinguish military practice from everyday life. The 1790 무예도보통지 is a starting point for swordsmanship, including 본국검 and 왜검. Genre paintings by 김홍도 and 신윤복 are visual leads for work, clothing and leisure.
+
+### Inspecting historical objects
+
+The home jar terrace is the first example. Use the Jangdokdae playground stop to try it. Add bilingual notes in `content/history.ts` and associate a world object by its existing bounds. The same note can be used by multiple objects. Keep unverified text in draft status. Check the period and specific claims against a museum or heritage institution before marking a note reviewed and adding its source. Only use cleared local images with credit and alt text in both languages.

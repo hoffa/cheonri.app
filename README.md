@@ -74,17 +74,19 @@ The report measures compressed JavaScript size, opening draw calls and triangles
 
 CI requires the comparison to run. Differences are informational. Each merge becomes the reference for subsequent comparisons. Review the explicit limits in `tests/render-budgets.ts` when the design changes and explain any revisions in the PR.
 
+## Historical notes
+
+Approach the raised jars beside the home courtyard. A short historical note appears while you walk and disappears when you leave. In the story playground choose **Jangdokdae** to go straight there. The first note is a draft awaiting historical review.
+
 ## Wardrobe
 
 Open **Wardrobe** to try on a hanbok, mix pieces, change hair, skin tone or hair pin, and rotate the preview. **Save look** applies your choices to the courtyard and remembers them in this browser. Cancel or Escape discards the draft. If storage is unavailable the look lasts until reload.
 
 **Face** zooms the portrait for choosing eyes, brows, cheek rouge and lip color. Choose Bare for each cosmetic to remove it. Yeonji-inspired cheek dots are a decorative option.
 
-Choose a jacket (jeogori) and either a skirt (chima) or pants (baji). Each piece remembers its own dye and pattern. For a humble everyday look, choose **Undyed hemp** and **Plain** on both pieces. Try **Plum**, **Brocade** or the multicolored **Saekdong** bands for a decorated look. Patterns are stylized for the pixel scale.
+Choose a jacket (Jeogori) and either a skirt (Chima) or pants (Baji). Each colour and pattern is a complete piece. Haircuts and hair colours are independent. Item buttons retain localized names for assistive technology and hover hints. Run `npm run icons` to regenerate the thumbnails after changing stock or models.
 
-`appearance.ts` holds stable item IDs. Add dyes there and define new motifs in `fabric.ts`. The editor swatches and 3D fabric share a 16-pixel repeat. The editor accepts an initial look and preview, save and lifecycle callbacks. Only selected IDs go into `cheonri.appearance.v1`. Older combined bottom IDs are read as a cut and dye. Missing or retired IDs fall back individually.
-
-**Items** includes a black gat, woven satgat and two winter caps, jobawi and ayam. Both caps cover hair ornaments. Choosing a binyeo or daenggi removes headwear and turns the preview to show the back. A hat covers the bun while preserving your hairstyle. Pick one waist accessory independently of the outfit. Choose a complete jade, plum blossom, butterfly or gourd norigae. The miniature and worn ornament use the same layered design in `norigae.ts`. Older tassel colors map to matching designs. Each pouch and sheath remembers its own color. The palettes in `appearance.ts` control both swatches and save validation. The norigae, bokjumeoni and sheathed jangdo are cosmetic and available to every character. These designs take inspiration from Joseon dress and simplify the construction and social conventions.
+**Items** includes a black gat, woven satgat and two winter caps, jobawi and ayam. Both caps cover hair ornaments. Choosing a binyeo or daenggi removes headwear and turns the preview to show the back. A hat covers the bun while preserving your hairstyle. Pick one waist accessory independently of the outfit. Choose a complete jade, plum blossom, butterfly or gourd norigae. The miniature and worn ornament use the same layered design in `norigae.ts`. Each pouch and sheath finish has its own card. The norigae, bokjumeoni and sheathed jangdo are cosmetic and available to every character. These designs take inspiration from Joseon dress and simplify the construction and social conventions.
 
 **Pets** lets you preview and save a cream or black Sapsali or a ginger tabby. The selected companion follows a short trail of player positions. The pond south of the starting point uses the same layout bounds for the water texture and collisions. Both stay in the courtyard during wardrobe changes.
 
@@ -110,7 +112,7 @@ Tap the music note to start **After the Rain**, an original plucked-string loop 
 
 `orbit.ts` eases the requested angle and scale into one walking camera. The mountain button frames a landmark and saves the previous orbit. Dialogue and meals temporarily reframe the shot. The camera samples intervening terrain to clear ridges. The horizon renders only when the view can extend beyond nearby tiles. Village detail disappears beyond the streaming area while residents keep their schedules.
 
-`pixels.ts` sets 24 render pixels per metre at the focus plane at 1×. Camera distance is independent of screen size. The field of view adjusts to the available pixel grid. A wider screen or a higher device pixel ratio never increases the world buffer beyond about 190,000 pixels. The editor uses the same density at 3.125× for its 3.2 m full-body crop, with closer face and pet framing. All views use nearest-neighbour scaling. Perspective and terrain clearance can change the exact number of pixels on a feature.
+`pixels.ts` sets 24 render pixels per metre at the focus plane at 1×. Camera distance is independent of screen size. The field of view adjusts to the available pixel grid. A wider screen or a higher device pixel ratio never increases the world buffer beyond about 190,000 pixels. The wardrobe matches the on-screen pixel size of the world buffer. Its square resolution follows the displayed panel size, including on rotation. Faces and pets use closer camera framing. All views use nearest-neighbour scaling. Perspective and terrain clearance can change the exact number of pixels on a feature.
 
 When a tree or building blocks the camera, it fades over 200 ms and returns over 320 ms. Each obstructing object can reverse its fade independently. Fully opaque trees return to the shared species batch.
 

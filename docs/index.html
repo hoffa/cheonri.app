@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Cheonri · 천리</title>
     <link rel="icon" type="image/svg+xml" href="./seal.svg" />
-    <script type="module" crossorigin src="./assets/index-Dfg1M8Dc.js"></script>
+    <script type="module" crossorigin src="./assets/index-Cg4VJoRP.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/three-CAFihdbh.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-X_Trkn3y.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-BDEGsOD9.css">
   </head>
   <body data-screen="title">
     <div id="title">
@@ -125,11 +125,8 @@
           <span data-text="turn"></span>
         </div>
         <section>
-          <header>
-            <button id="previous-rack" data-label="previousCategory">‹</button>
-            <select id="category" data-label="category"></select>
-            <button id="next-rack" data-label="nextCategory">›</button>
-          </header>
+          <div id="sections" role="group" data-label="category"></div>
+          <div id="racks" role="group"></div>
           <div id="hair-colors" role="group" data-label="hairTone" hidden></div>
           <div id="stock" role="group"></div>
           <footer>
@@ -141,13 +138,22 @@
     </dialog>
     <button id="feed" hidden></button>
     <div id="village-time"></div>
-    <div id="journey" hidden></div>
+    <div id="village-notices">
+      <div id="journey" hidden></div>
+      <details id="playground" hidden>
+        <summary>Story playground</summary>
+      </details>
+
+      <aside id="history-note" role="status" aria-atomic="true" hidden>
+        <small id="note-period"></small>
+        <strong id="note-title"></strong>
+        <span id="note-body"></span>
+        <div id="note-media"></div>
+      </aside>
+    </div>
     <button id="road" hidden></button>
     <button id="summit" hidden></button>
     <button id="talk" hidden></button>
-    <details id="playground" hidden>
-      <summary>Story playground</summary>
-    </details>
     <dialog id="conversation" aria-labelledby="speaker">
       <div class="dialogue-heading">
         <strong id="speaker"></strong>

@@ -1,4 +1,5 @@
-import { enterVillage, browse } from "./village";
+import { worldSize } from "../pixels";
+import { enterVillage } from "./village";
 import { renderBudgets } from "../tests/render-budgets";
 import { test, expect, type Page } from "@playwright/test";
 
@@ -174,31 +175,31 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   const before = await sample(page);
   await choose("Wardrobe");
   const opening = await preview.screenshot();
-  await browse(page, "Skirts");
+  await choose("Chima");
   await choose("Berry · Plum");
   expect(await preview.screenshot()).not.toEqual(opening);
-  await browse(page, "Tops");
+  await choose("Jeogori");
   await choose("Undyed hemp");
   await choose("Indigo · Saekdong");
-  await browse(page, "Pants");
+  await choose("Baji");
   await choose("Ink · Brocade");
-  await browse(page, "Hair");
+  await choose("Character");
   await choose("Twin buns");
-  await browse(page, "Skin tone");
+  await choose("Skin tone");
   await choose("Amber");
-  await browse(page, "Hair ornaments");
+  await choose("Hair ornaments");
   await choose("Gold");
-  await browse(page, "Eyes");
+  await choose("Face");
   await choose("Smiling");
-  await browse(page, "Eyebrows");
+  await choose("Eyebrows");
   await choose("Arched");
-  await browse(page, "Cheek rouge");
+  await choose("Cheek rouge");
   await choose("Yeonji");
-  await browse(page, "Lip rouge");
+  await choose("Lip rouge");
   await choose("Coral");
-  await browse(page, "Headwear");
+  await choose("Items");
   await choose("Gat");
-  await browse(page, "Waist");
+  await choose("Waist");
   await choose("Bokjumeoni · Berry");
   await choose("Jangdo · Pine");
   await choose("Norigae · Jade");
@@ -258,27 +259,27 @@ test("mix clothing and features, cancel drafts and keep saved choices on reload"
   const selected = async (name: string) =>
     expect(button(name)).toHaveAttribute("aria-pressed", "true");
   await selected("Indigo · Saekdong");
-  await browse(page, "Pants");
+  await choose("Baji");
   await selected("Ink · Brocade");
-  await browse(page, "Eyes");
+  await choose("Face");
   await selected("Smiling");
-  await browse(page, "Eyebrows");
+  await choose("Eyebrows");
   await selected("Arched");
-  await browse(page, "Cheek rouge");
+  await choose("Cheek rouge");
   await selected("Yeonji");
-  await browse(page, "Lip rouge");
+  await choose("Lip rouge");
   await selected("Coral");
-  await browse(page, "Headwear");
+  await choose("Items");
   await selected("Gat");
-  await browse(page, "Waist");
+  await choose("Waist");
   await selected("Norigae · Butterfly");
-  await browse(page, "Hair");
+  await choose("Character");
   await selected("Twin buns");
-  await browse(page, "Skin tone");
+  await choose("Skin tone");
   await selected("Amber");
-  await browse(page, "Hair ornaments");
+  await choose("Hair ornaments");
   await selected("Gold");
-  await browse(page, "Hair");
+  await choose("Hair");
   await choose("Short");
   await choose("Cancel");
   await choose("Wardrobe");
@@ -298,9 +299,10 @@ test("Korean labels and language preference follow the player across reloads", a
   await enterVillage(page);
   await page.getByRole("combobox", { name: "Language" }).selectOption("ko");
   await page.getByRole("button", { name: "옷장" }).click();
-  await browse(page, "바지");
+  await page.getByRole("button", { name: "바지", exact: true }).click();
   await page.getByRole("button", { name: "먹색", exact: true }).click();
-  await browse(page, "허리 장식");
+  await page.getByRole("button", { name: "장신구" }).click();
+  await page.getByRole("button", { name: "허리 장식" }).click();
   await page.getByRole("button", { name: "복주머니 · 먹색" }).click();
   await page.getByRole("button", { name: "저장하기" }).click();
   await page.reload();
@@ -308,11 +310,12 @@ test("Korean labels and language preference follow the player across reloads", a
   await expect(page.locator("html")).toHaveAttribute("lang", "ko");
   await page.getByRole("combobox", { name: "언어" }).selectOption("en");
   await page.getByRole("button", { name: "Wardrobe" }).click();
-  await browse(page, "Pants");
+  await page.getByRole("button", { name: "Baji" }).click();
   await expect(
     page.getByRole("button", { name: "Ink", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
-  await browse(page, "Waist");
+  await page.getByRole("button", { name: "Items" }).click();
+  await page.getByRole("button", { name: "Waist" }).click();
   await expect(
     page.getByRole("button", { name: "Bokjumeoni · Ink", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
@@ -368,13 +371,13 @@ test("preview companions, save a tabby and soft eyes, and cancel a swap", async 
   }
 
   await choose("Wardrobe");
-  await browse(page, "Eyes");
+  await choose("Face");
   await choose("Almond");
   const preview = page.locator("#portrait canvas");
   const up = await preview.screenshot();
   await choose("Soft");
   expect(await preview.screenshot()).not.toEqual(up);
-  await browse(page, "Walking companion");
+  await choose("Pets");
   const cream = await preview.screenshot();
   await choose("Black Sapsali");
   const black = await preview.screenshot();
@@ -389,9 +392,9 @@ test("preview companions, save a tabby and soft eyes, and cancel a swap", async 
   await page.reload();
   await enterVillage(page);
   await choose("Wardrobe");
-  await browse(page, "Eyes");
+  await choose("Face");
   await expect(button("Soft")).toHaveAttribute("aria-pressed", "true");
-  await browse(page, "Walking companion");
+  await choose("Pets");
   await expect(button("Ginger tabby")).toHaveAttribute("aria-pressed", "true");
   await choose("Cream Sapsali");
   await choose("Cancel");
@@ -411,27 +414,29 @@ test("winter caps cover hair ornaments until the player selects a pin", async ({
     page.getByRole("button", { name, exact: true });
   const choose = async (name: string) => button(name).click();
   await choose("Wardrobe");
-  await browse(page, "Headwear");
+  await choose("Items");
   const preview = page.locator("#portrait canvas");
   await choose("Jobawi");
   const cap = await preview.screenshot();
   await choose("Ayam");
   expect(await preview.screenshot()).not.toEqual(cap);
-  await browse(page, "Hair ornaments");
+  await choose("Character");
+  await choose("Hair ornaments");
   await choose("Binyeo");
   const pin = await preview.screenshot();
   await choose("Daenggi");
   expect(await preview.screenshot()).not.toEqual(pin);
-  await browse(page, "Headwear");
+  await choose("Items");
   await expect(button("Bareheaded")).toHaveAttribute("aria-pressed", "true");
   await choose("Jobawi");
   await choose("Save look");
   await page.reload();
   await enterVillage(page);
   await choose("Wardrobe");
-  await browse(page, "Headwear");
+  await choose("Items");
   await expect(button("Jobawi")).toHaveAttribute("aria-pressed", "true");
-  await browse(page, "Hair ornaments");
+  await choose("Character");
+  await choose("Hair ornaments");
   await expect(button("Daenggi")).toHaveAttribute("aria-pressed", "true");
 });
 test("courtyard music is opt-in, plays and pauses on both control schemes", async ({
@@ -468,11 +473,33 @@ test("the wardrobe uses the shared pixel style and restores world framing", asyn
   await enterVillage(page);
   const canvas = page.locator("body > canvas");
   await expect(page.locator("#resolution")).toHaveCount(0);
+  const family = await page
+    .locator("#language")
+    .evaluate((node) => getComputedStyle(node).fontFamily);
+  await expect(page.locator("#edit")).toHaveCSS("font-family", family);
   const initial = await canvas.getAttribute("height");
   await expect(canvas).toHaveCSS("image-rendering", "pixelated");
   await page.getByRole("button", { name: "Wardrobe" }).click();
   const portrait = page.locator("#portrait canvas");
-  await expect(portrait).toHaveAttribute("width", "240");
+  const viewport = page.viewportSize();
+  if (!viewport) {
+    throw new Error("Missing viewport");
+  }
+
+  const difference = (density = Number(initial) / viewport.height) =>
+    portrait.evaluate(
+      (node: HTMLCanvasElement, ratio) =>
+        Math.abs(node.width - node.getBoundingClientRect().width * ratio),
+      density,
+    );
+  await expect.poll(() => difference()).toBeLessThanOrEqual(0.51);
+  const rotated = { width: viewport.height, height: viewport.width };
+  await page.setViewportSize(rotated);
+  const density =
+    worldSize(rotated.width / rotated.height).height / rotated.height;
+  await expect.poll(() => difference(density)).toBeLessThanOrEqual(0.51);
+  await page.setViewportSize(viewport);
+  await expect.poll(() => difference()).toBeLessThanOrEqual(0.51);
   await expect(portrait).toHaveCSS("image-rendering", "pixelated");
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(canvas).toHaveAttribute("height", String(initial));

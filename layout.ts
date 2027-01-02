@@ -119,10 +119,11 @@ function fixture(kind: Fixture, x: number, z: number) {
 
 export const kiln = fixture("kiln", 10.25, -2.45);
 export const stand = fixture("stand", -1.6, -4.65);
+export const homeJars = fixture("jangdokdae", -5.57, -2.8);
 export const furnishings = [
   kiln,
   stand,
-  fixture("jangdokdae", -5.57, -2.8),
+  homeJars,
   fixture("pyeongsang", 7.9, 3.56),
   fixture("pyeongsang", -7.2, 9.5),
   fixture("wall", -7.85, -5.06),

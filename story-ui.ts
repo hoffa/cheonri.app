@@ -1,3 +1,4 @@
+import { historyUI } from "./history-ui";
 import { element } from "./element";
 import { villageClearance, heightAt } from "./terrain.ts";
 import { placeName, nearestPath } from "./trails.ts";
@@ -31,6 +32,7 @@ export function storyUI(
     }
   };
 
+  const updateHistory = historyUI(language);
   const clock = element("#village-time", HTMLElement);
   const responses = element("#responses", HTMLElement);
 
@@ -185,6 +187,7 @@ export function storyUI(
 
   function update(yaw: number, updateRoad: ReturnType<typeof roadControl>) {
     const lang = language.current;
+    updateHistory(player);
     const actor = life.nearby(player);
     const state = life.inventory;
     const route = life.route;

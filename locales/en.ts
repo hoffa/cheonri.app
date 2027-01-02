@@ -67,13 +67,13 @@ export const en = {
   },
   ui: {
     category: "Category",
-    previousCategory: "Previous category",
-    nextCategory: "Next category",
+    history: "Historical note",
+    draft: "Draft",
     turn: "Drag to turn",
     waist: "Waist",
-    tops: "Tops",
-    skirts: "Skirts",
-    trousers: "Pants",
+    tops: "Jeogori",
+    skirts: "Chima",
+    trousers: "Baji",
 
     layers: "Layers",
     outerwear: "Outerwear",

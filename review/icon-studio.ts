@@ -101,6 +101,15 @@ function render(rack: Rack, item: Item) {
   model.dispose();
 }
 
+// Centre the visible silhouette without resizing the model or interpolating pixels.
+const tile = document.createElement("canvas");
+tile.width = size;
+tile.height = size;
+const ink = tile.getContext("2d", { willReadFrequently: true });
+if (!ink) {
+  throw new Error("Missing icon canvas");
+}
+
 icons.forEach(({ rack, item }, i) => {
   if (
     item.parts.ornament === "none" ||
@@ -111,10 +120,42 @@ icons.forEach(({ rack, item }, i) => {
   }
 
   render(rack, item);
+  ink.clearRect(0, 0, size, size);
+  ink.drawImage(renderer.domElement, 0, 0);
+  const { data } = ink.getImageData(0, 0, size, size);
+  let left = size;
+  let right = -1;
+  let top = size;
+  let bottom = -1;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      if (data[(y * size + x) * 4 + 3] === 0) {
+        continue;
+      }
+
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
+    }
+  }
+
+  if (right < 0) {
+    throw new Error("Empty icon " + item.id);
+  }
+
+  const width = right - left + 1;
+  const height = bottom - top + 1;
   ctx.drawImage(
-    renderer.domElement,
-    (i % iconColumns) * size,
-    Math.floor(i / iconColumns) * size,
+    tile,
+    left,
+    top,
+    width,
+    height,
+    (i % iconColumns) * size + Math.floor((size - width) / 2),
+    Math.floor(i / iconColumns) * size + Math.floor((size - height) / 2),
+    width,
+    height,
   );
 });
 renderer.dispose();

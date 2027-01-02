@@ -61,8 +61,8 @@ export const ko: Messages = {
   },
   ui: {
     category: "분류",
-    previousCategory: "이전 분류",
-    nextCategory: "다음 분류",
+    history: "역사 이야기",
+    draft: "검토 전",
     turn: "밀어서 돌리기",
     waist: "허리 장식",
     tops: "저고리",

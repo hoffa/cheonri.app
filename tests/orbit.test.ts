@@ -105,3 +105,59 @@ await test("a low, wide camera clears the ground in every direction at survey st
     }
   }
 });
+
+await test("a sustained sideways drag gently turns the view without bending the walk", () => {
+  for (const fps of [20, 60, 120]) {
+    const orbit = orbitControls();
+    const rig = followCamera();
+    let yaw = opening.yaw;
+    for (let frame = 0; frame < fps * 5; frame++) {
+      const steering = orbit.steering(yaw);
+      assert.equal(steering, opening.yaw);
+      const before = orbit.target.yaw;
+      orbit.follow("drag", yaw, steering + Math.PI / 2, 1 / fps);
+      if (frame < fps) {
+        assert.equal(orbit.target.yaw, opening.yaw);
+      }
+
+      assert.ok(
+        Math.abs(before - orbit.target.yaw) <= Math.PI / 9 / fps + 1e-9,
+      );
+      yaw = rig.advance(orbit.target, 1 / fps, 1, "walk").yaw;
+    }
+
+    assert.ok(
+      Math.abs(orbit.target.yaw - opening.yaw + (25 * Math.PI) / 180) < 1e-8,
+    );
+
+    const stopped = orbit.target.yaw;
+    orbit.follow(undefined, yaw, 0, 0.1);
+    assert.equal(orbit.target.yaw, stopped);
+    // Thumb rests in the dead zone without ending the gesture, then extends.
+    assert.equal(orbit.steering(yaw), opening.yaw);
+    orbit.follow("drag", yaw, opening.yaw + Math.PI / 2, 1 / fps);
+    assert.equal(orbit.steering(yaw), opening.yaw);
+    orbit.release();
+    assert.equal(orbit.steering(yaw), yaw);
+  }
+});
+
+await test("guided travel respects manual control, landscape and the shortest arc", () => {
+  const orbit = orbitControls();
+
+  function follow(seconds: number) {
+    for (let i = 0; i < seconds * 60; i++) {
+      orbit.follow("route", orbit.target.yaw, Math.PI - 0.9, 1 / 60);
+    }
+  }
+
+  follow(2);
+  assert.ok(orbit.target.yaw < opening.yaw);
+  orbit.drag(-15, 0, 400, 500);
+  const manual = orbit.target.yaw;
+  follow(3);
+  assert.equal(orbit.target.yaw, manual);
+  orbit.landscape(0.8);
+  follow(10);
+  assert.equal(orbit.target.yaw, 0.8);
+});

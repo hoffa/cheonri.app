@@ -4,6 +4,8 @@
 
 Walk from the village into the woods, cross the river to the school or climb the western mountains. Use WASD or the arrow keys to walk and drag to rotate horizontally or tilt vertically. Scroll to zoom. On touchscreens, drag with one finger to walk, drag with two to look around and pinch to zoom. The circular arrow restores the opening camera. Walking follows the camera. Reload to resume your walk with guidance paused.
 
+On a steady one-finger walk, the camera gently turns toward your path after 1.2 seconds. A single drag can shift the view up to 25 degrees without steering your character. Lift and drag again to walk relative to the new view. Guided walks can follow longer bends. Camera gestures take priority. Keyboard walking, landscape view and the system reduced-motion preference keep automatic turning off.
+
 ## Dialogue
 
 Tap **Talk** or press **E** near a villager. Choose Slow, Normal, Fast or Instant beside the speaker’s name. The game remembers your choice on this device. The playground saves its own preference. Reduced motion defaults to Instant.

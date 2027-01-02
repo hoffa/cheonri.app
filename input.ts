@@ -1,4 +1,4 @@
-import { orbitControls } from "./orbit.ts";
+import { orbitControls, type TravelView } from "./orbit.ts";
 import type { Direction } from "./walk";
 
 const keys: Record<string, Direction> = {
@@ -31,6 +31,7 @@ export function controls(canvas: HTMLCanvasElement, blocked: () => boolean) {
   });
 
   function resetDrag() {
+    orbit.release();
     drag.x = 0;
     drag.z = 0;
 
@@ -145,8 +146,23 @@ export function controls(canvas: HTMLCanvasElement, blocked: () => boolean) {
     return { x: Math.sign(x), z: Math.sign(z) };
   }
 
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
   return {
     read,
+    travelView(guided: boolean): TravelView {
+      if (reduced.matches) {
+        return undefined;
+      }
+      if (origin && Math.hypot(drag.x, drag.z) >= 0.12) {
+        return "drag";
+      }
+      if (guided && pointers.size === 0 && held.size === 0) {
+        return "route";
+      }
+
+      return undefined;
+    },
     clear,
     orbit,
   };

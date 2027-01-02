@@ -11,6 +11,7 @@ export const limits = {
   close: 0.39,
   wide: 2.35,
 };
+export type TravelView = "route" | "drag" | undefined;
 export type Orbit = typeof opening;
 const clamp = (x: number, min: number, max: number) =>
   Math.max(min, Math.min(max, x));
@@ -23,8 +24,25 @@ function halfViewportHeight(aspect: number) {
 export function orbitControls() {
   let target = { ...opening };
   let previous: Orbit | undefined;
+  let quiet = 0;
+  let held = 0;
+  let bearing: number | undefined;
+  let basis: number | undefined;
+  const arc = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+
+  function release() {
+    held = 0;
+    bearing = undefined;
+    basis = undefined;
+  }
+
+  function interrupt() {
+    release();
+    quiet = 3;
+  }
 
   function zoom(factor: number) {
+    interrupt();
     target.scale = clamp(target.scale * factor, limits.close, limits.wide);
   }
 
@@ -32,8 +50,10 @@ export function orbitControls() {
     get target() {
       return target;
     },
+    release,
     zoom,
     drag(dx: number, dy: number, width: number, height: number) {
+      interrupt();
       target.yaw -= (dx * Math.PI) / Math.min(width * 0.65, 440);
       target.pitch = clamp(
         target.pitch - (dy * 1.4) / Math.min(height * 0.72, 420),
@@ -42,7 +62,56 @@ export function orbitControls() {
       );
     },
 
+    // The stick stays in its original world frame until release. Otherwise
+    // following a sideways drag would make the walker turn in circles.
+    steering(yaw: number) {
+      return basis ?? yaw;
+    },
+
+    follow(mode: TravelView, yaw: number, facing: number, dt: number) {
+      quiet = Math.max(0, quiet - dt);
+      if (!mode || previous || quiet > 0) {
+        held = 0;
+        bearing = undefined;
+
+        return;
+      }
+
+      const heading = facing + Math.PI;
+      if (
+        bearing === undefined ||
+        Math.abs(arc(heading - bearing)) > 12 * radians
+      ) {
+        bearing = heading;
+        held = 0;
+      }
+
+      held += dt;
+      if (held < 1.2) {
+        return;
+      }
+
+      const gap = arc(heading - target.yaw);
+      if (mode === "drag" && Math.abs(gap) > 100 * radians) {
+        return;
+      }
+      if (mode === "drag") {
+        basis ??= yaw;
+      }
+
+      const remaining = Math.max(0, Math.abs(gap) - 10 * radians);
+      const speed = Math.min(20 * radians, remaining * 0.85);
+      const next = target.yaw + Math.sign(gap) * speed * dt;
+      // A thumb can keep steering relative to a slightly shifted frame.
+      // A guided route has no held direction and can follow longer bends.
+      target.yaw =
+        basis === undefined
+          ? next
+          : clamp(next, basis - 25 * radians, basis + 25 * radians);
+    },
+
     landscape(yaw: number) {
+      interrupt();
       if (previous) {
         target = previous;
         previous = undefined;
@@ -57,6 +126,7 @@ export function orbitControls() {
     },
 
     reset() {
+      interrupt();
       target = { ...opening };
       previous = undefined;
     },

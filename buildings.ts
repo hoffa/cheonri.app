@@ -3,6 +3,7 @@ export const houses = {
   jeongja: { width: 5.6, depth: 4.4, bays: 2, height: 3.03 },
   produce: { width: 4.1, depth: 2, bays: 1, height: 2.57 },
   cloth: { width: 4.1, depth: 2, bays: 1, height: 2.57 },
+  shop: { width: 5.6, depth: 3.6, bays: 3, height: 3.05 },
   giwa: { width: 7.6, depth: 4, bays: 4, height: 3.13 },
   choga: { width: 5.6, depth: 3.6, bays: 3, height: 2.68 },
 };
@@ -39,6 +40,7 @@ export const sites = [
   house("choga", 35, 10.65, 2),
   house("jeongja", 18, 10.55, 2),
   house("jeongja", 62, -6, 0),
+  house("shop", 110, -5.55, 0),
   house("choga", 107, 7.5, 2),
   house("giwa", 130, -6, 0),
   house("giwa", 137, 2.8, 3),

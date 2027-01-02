@@ -154,6 +154,18 @@ export function storyPlayground(
     });
   }
 
+  for (const [name, x] of [
+    ["West market", -27],
+    ["Cottage yard", -14],
+    ["Cloth shop", 112],
+    ["Courtyard gate", 121],
+  ] as const) {
+    jump(name, () => {
+      life.end();
+      visitActor({ x, z: 1 }, 0);
+    });
+  }
+
   jump("Bridge steps", () => {
     life.end();
     visitActor({ x: pineBridge.x - halfRun(pineBridge), z: pineBridge.z }, 0);

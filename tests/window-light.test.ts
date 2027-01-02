@@ -6,7 +6,7 @@ import { lamplight } from "../lanterns.ts";
 import { BufferAttribute } from "three";
 
 await test("only paper brightens, repeated night frames skip uploads, dawn restores every tint", () => {
-  for (const style of ["giwa", "choga"] as const) {
+  for (const style of ["giwa", "choga", "shop"] as const) {
     const panes: Pane[] = [];
     const geometry = houseGeometry(style, panes);
     const colors = geometry.getAttribute("color");

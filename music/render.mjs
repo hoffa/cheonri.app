@@ -2,7 +2,7 @@
 // "The Persimmon Thief" — an original courtyard tune in a lilting 6/8.
 import { spawnSync } from "node:child_process";
 const rate = 32000;
-const beat = 0.32;
+const beat = 0.36;
 const bar = 6;
 
 // A short plucked question, answered a little higher by the flute.

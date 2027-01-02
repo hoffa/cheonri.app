@@ -15,11 +15,9 @@ export function workshop(
   pause: () => void,
 ) {
   const canvas = renderer.domElement;
-  const view = new T.Scene();
-  const camera = new T.Camera();
+
   const clock = frameClock();
   const scenery = document.createElement("canvas");
-  const surface = document.createElement("canvas");
 
   let texture: T.CanvasTexture | undefined;
   let game: Activity | undefined;
@@ -32,13 +30,12 @@ export function workshop(
   let dirty = false;
 
   function release() {
-    if (game && "dispose" in game) {
+    if (game) {
       game.dispose();
     }
 
     texture?.dispose();
     texture = undefined;
-    view.background = null;
   }
 
   function open(create: () => Activity, exit: () => void) {
@@ -164,37 +161,14 @@ export function workshop(
       background.lineCap = "round";
       game.backdrop(background);
       texture?.dispose();
-      const source = "paint" in game ? surface : scenery;
-      if (source === surface) {
-        surface.width = width;
-        surface.height = height;
-      }
-
-      texture = new T.CanvasTexture(source);
+      texture = new T.CanvasTexture(scenery);
       texture.colorSpace = T.SRGBColorSpace;
       texture.magFilter = T.NearestFilter;
       texture.minFilter = T.NearestFilter;
       texture.generateMipmaps = false;
     }
-    if ("render" in game) {
-      game.render(renderer, texture, scale);
 
-      return true;
-    }
-
-    const brush = surface.getContext("2d");
-    if (!brush) {
-      throw new Error("Missing workshop drawing context");
-    }
-
-    brush.resetTransform();
-    brush.drawImage(scenery, 0, 0);
-    brush.setTransform(scale, 0, 0, scale, width / 2, height / 2);
-    brush.lineCap = "round";
-    game.paint(brush);
-    texture.needsUpdate = true;
-    view.background = texture;
-    renderer.render(view, camera);
+    game.render(renderer, texture, scale);
 
     return true;
   }

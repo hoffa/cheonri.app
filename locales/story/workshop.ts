@@ -10,8 +10,8 @@ export const workshopText = {
     ko: "금빛 점을 따라 시계 방향으로 수놓으세요",
   },
   aim: {
-    en: "Hold, drag to aim, release to shoot",
-    ko: "누른 채 조준하고 손을 떼어 쏘세요",
+    en: "Hold to draw, drag to aim, release to shoot",
+    ko: "길게 눌러 시위를 당기고 조준한 뒤 놓으세요",
   },
   again: { en: "Tap to try again", ko: "눌러서 다시 하기" },
   leave: { en: "Back", ko: "돌아가기" },

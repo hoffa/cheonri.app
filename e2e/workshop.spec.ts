@@ -35,7 +35,12 @@ test("practice on the world canvas, return to each station and replay", async ({
       await stroke(
         page,
         hasTouch,
-        Array.from({ length: stitches + 1 }, (_, i) => stitch(i)),
+        // Project the pattern onto the tilted hoop in screen coordinates.
+        Array.from({ length: stitches + 1 }, (_, i) => {
+          const p = stitch(i);
+
+          return { x: p.x, y: p.y * Math.cos(0.36) };
+        }),
       );
     }
 

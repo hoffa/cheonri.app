@@ -137,11 +137,11 @@ Open [the story playground](https://cheonri.app/?playground) or append `?playgro
 
 Practice near home between the door and pond. Approach the wheel, embroidered table or target and press **E** or tap the prompt. Alternatively open **Story playground** at `/?playground` and pick a **Practice** shortcut. Practice pauses village time and awards no items. Tap a finished round to replay or use Back or Escape to leave.
 
-- **Archery** — Hold anywhere below the target. Slide to compensate for the wind and sway. Release three arrows for up to 30 points.
-- **Plum embroidery** — Start at the gold dot. Trace clockwise, lifting and resuming from the last stitch as needed. Closer stitches score higher.
+- **Archery** — Hold below the target to bend the bow. Releasing early gives the arrow more drop. Slide to compensate for the wind and sway. Release three arrows for up to 30 points.
+- **Plum embroidery** — Start at the gold dot on the tilted hoop. Trace clockwise, lifting and resuming from the last stitch as needed. Closer stitches score higher.
 - **Pottery** — Push in or pull out anywhere along the turning wall. Drag the rim up or down to change height. Start over freely or fire the piece for a score based on smoothness and wall thickness. To make a bowl you can keep, visit Father.
 
-`workshop/stage.ts` routes input and paints into the existing WebGL view. Each activity owns its rules in `simulation/` and supplies a static backdrop, gesture handlers and either 2D paint or a 3D render pass in `workshop/`. Release 3D scene resources on exit and replay. Keep all readable text and controls in `workshop/hud.ts` at native display resolution. The shorter viewport dimension spans 300 drawing units. The stage caches scenery, runs at up to 60 Hz while dragging and 30 Hz otherwise and repaints still work on input. The village simulation and camera stay paused throughout.
+`workshop/stage.ts` routes input and paints into the existing WebGL view. Each activity owns its rules in `simulation/` and supplies a static backdrop, gesture handlers and a 3D render pass in `workshop/`. Release 3D scene resources on exit and replay. Keep all readable text and controls in `workshop/hud.ts` at native display resolution. The shorter viewport dimension spans 300 drawing units. The stage caches scenery, runs at up to 60 Hz while dragging and 30 Hz otherwise and repaints still work on input. The village simulation and camera stay paused throughout.
 
 Ask Mother about Father and follow the arrow east, or visit the kiln directly between 06:00 and 19:00. Sculpt freely with a finger or mouse. Ease back before releasing if the wall gets too thin or the neck starts to close. Father steadies the childhood attempt. You can retry for free. Leaving midway discards the attempt. Firing is immediate in this prototype.
 

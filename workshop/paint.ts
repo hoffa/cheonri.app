@@ -13,16 +13,9 @@ export type Activity = {
   progress(): string;
   hint(): string;
   result(): string | undefined;
-} & (
-  | { paint(c: Brush): void }
-  | {
-      render(renderer: WebGLRenderer, background: Texture, scale: number): void;
-      dispose(): void;
-    }
-);
-export const cream = "#fff2cc";
-export const gold = "#ffd27b";
-export const ink = "#213737";
+  render(renderer: WebGLRenderer, background: Texture, scale: number): void;
+  dispose(): void;
+};
 
 export function oval(
   c: Brush,
@@ -56,7 +49,7 @@ export function stroke(
 
 export function wood(c: Brush, top: number) {
   c.fillStyle = "#95563c";
-  c.fillRect(-800, top, 1600, 1100);
+  c.fillRect(-800, top, 1600, 800 - top);
   for (let y = top; y < 800; y += 36) {
     stroke(c, "#683d34", 3, -800, y, 800, y);
     stroke(c, "#c28054", 1, -800, y + 2, 800, y + 2);

@@ -69,3 +69,4 @@ Work down the checklist in order. Each box can take more than one PR. When a cha
 - [x] The wardrobe uses a neutral radial wash, spaced item cards. Check the hair swatches and preview hint on a narrow phone and in landscape. The title screen retains its own landscape.
 - [x] The wardrobe now has visible groups of controls with wrapping section buttons, localized category names and icon-only items. Walk past the home jar terrace in either language. The historical note is an editorial draft pending a source check.
 - [x] The wardrobe now sizes its square buffer to match the on-screen pixel size of the village during resizing and rotation. Icons are offline images centred by their visible silhouette.
+- [x] A small ochre book with five thread loops and a red seal marks historical notes. Check the jar terrace in English and Korean.

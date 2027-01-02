@@ -1,6 +1,7 @@
 import type { Line } from "../index.ts";
 export const landscapeText = {
   trailhead: { en: "Trailhead", ko: "등산로 입구" },
+  temple: { en: "Mountain temple", ko: "산사" },
   pinePass: { en: "Pine pass", ko: "솔고개" },
   stoneGates: { en: "Stone gates", ko: "돌문길" },
   highRidge: { en: "High ridge", ko: "높은 능선" },

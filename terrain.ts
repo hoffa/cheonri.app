@@ -1,3 +1,4 @@
+import { temple } from "./content/temple.ts";
 import { peaks, river, villageFloor } from "./content/landscape.ts";
 import type { Direction } from "./walk.ts";
 
@@ -24,7 +25,7 @@ export function villageClearance(x: number, z: number) {
   );
 }
 
-export function vertexHeight(x: number, z: number) {
+function naturalHeight(x: number, z: number) {
   const edge = villageClearance(x, z);
   if (edge === 0) {
     return 0;
@@ -63,6 +64,19 @@ export function vertexHeight(x: number, z: number) {
     bank * 0.46,
     h + roll * fade * Math.min(1, edge / 12),
   );
+}
+
+const level = naturalHeight(temple.x, temple.z);
+export function vertexHeight(x: number, z: number) {
+  const h = naturalHeight(x, z);
+  const sq = (x - temple.x) ** 2 + (z - temple.z) ** 2;
+  if (sq >= (temple.radius + temple.blend) ** 2) {
+    return h;
+  }
+
+  const t = Math.max(0, (Math.sqrt(sq) - temple.radius) / temple.blend);
+
+  return level + (h - level) * t * t * (3 - 2 * t);
 }
 
 // Split each cell on the same diagonal as the indexed ground mesh.

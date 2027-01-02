@@ -1,3 +1,4 @@
+import { inCourt, courtBlocked } from "./content/temple.ts";
 import { distance } from "./paths.ts";
 import { places, summit, river } from "./content/landscape.ts";
 import { nearestPath } from "./trails.ts";
@@ -26,6 +27,7 @@ export function feature(i: number, j: number) {
   const x = i * cellSize + 2 + rand() * 4;
   const z = j * cellSize + 2 + rand() * 4;
   if (
+    inCourt(x, z) ||
     villageClearance(x, z) < 4 ||
     Math.abs(x - riverX(z)) < river.halfWidth + 2 ||
     nearestPath({ x, z }).gap < 3.4 ||
@@ -59,7 +61,7 @@ export type Feature = NonNullable<ReturnType<typeof feature>>;
 // repeated footsteps without retaining a history of the journey.
 const cells = new Map<number, Feature | undefined>();
 export function passable(x: number, z: number) {
-  if (inRiver(x, z)) {
+  if (inRiver(x, z) || (inCourt(x, z) && courtBlocked(x, z))) {
     return false;
   }
   if (villageClearance(x, z) === 0) {

@@ -1,3 +1,5 @@
+import { paintTemple } from "./temple-ground.ts";
+import { inCourt, courtPines } from "./content/temple.ts";
 import { distance } from "./paths.ts";
 import * as T from "three";
 import {
@@ -151,6 +153,8 @@ function paint(
     }
   }
 
+  paintTemple(ctx, left, top, season);
+
   for (const p of features) {
     if (p.kind === "rock") {
       continue;
@@ -225,6 +229,7 @@ function details(
     const x = left + rand() * tileSize;
     const z = top + rand() * tileSize;
     if (
+      inCourt(x, z) ||
       villageClearance(x, z) < 2 ||
       Math.abs(x - riverX(z)) < river.halfWidth + 0.5
     ) {
@@ -263,6 +268,17 @@ export function wilderness(
           if (p) {
             features.push(p);
           }
+        }
+      }
+
+      for (const p of courtPines) {
+        if (
+          p.x >= left &&
+          p.x < left + tileSize &&
+          p.z >= top &&
+          p.z < top + tileSize
+        ) {
+          features.push({ ...p, y: heightAt(p.x, p.z) });
         }
       }
 

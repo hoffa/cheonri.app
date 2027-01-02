@@ -1,3 +1,4 @@
+import { templeScenery } from "./temple.ts";
 import { streetAtlas } from "./architecture.ts";
 import { villageClearance, detailReach } from "./terrain.ts";
 import { wilderness } from "./wilderness.ts";
@@ -145,6 +146,7 @@ export function courtyard() {
   details.add(village);
   const layer = sceneryLayer(village);
   const tiles = sceneryLayer(details);
+  const shrine = templeScenery(tiles, street);
   const updateGround = wilderness(tiles, group, solid, groundTint);
   let seasonNow: Season = "spring";
   const centers = roadTiles(width);
@@ -310,6 +312,7 @@ export function courtyard() {
     projection.multiply(group.matrix);
     frustum.setFromProjectionMatrix(projection);
     forest.reveal(sight, frustum, dt);
+    shrine.place(player, sight, dt);
     tiles.cull(frustum);
     if (!village.visible) {
       return;
@@ -351,6 +354,7 @@ export function courtyard() {
     village,
     visibleMotion: visibleMotion(frustum),
     lightWindows(strength: number) {
+      shrine.light(strength);
       for (const update of windows) {
         update(strength);
       }

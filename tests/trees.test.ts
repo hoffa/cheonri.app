@@ -1,22 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import {
-  Frustum,
-  Group,
-  InstancedMesh,
-  Matrix4,
-  MeshLambertMaterial,
-  Ray,
-  Vector3,
-} from "three";
-import { grove } from "../trees.ts";
+import { Frustum, Group, InstancedMesh, Matrix4, Ray, Vector3 } from "three";
+import { grove, treeGeometry } from "../trees.ts";
 import { detailReach } from "../terrain.ts";
 import { seasons } from "../seasons.ts";
 
 await test("each species keeps one mesh across the old switch, even on steep ground", () => {
   const group = new Group();
-  const material = new MeshLambertMaterial({ vertexColors: true });
-  const forest = grove(group, material);
+  const forest = grove(group);
   const view = new Frustum().setFromProjectionMatrix(
     new Matrix4().makeOrthographic(-1010, -990, 370, 350, 1000, 1200),
   );
@@ -46,5 +37,20 @@ await test("each species keeps one mesh across the old switch, even on steep gro
 
       assert.equal(visible(detailReach), undefined);
     }
+  }
+});
+
+await test("bark samples the neutral patch while leaf grain stays fixed across seasons", () => {
+  for (const species of ["pine", "plum"] as const) {
+    const geometry = treeGeometry(species);
+    const uv = geometry.getAttribute("uv");
+    assert.equal(uv.count, geometry.getAttribute("position").count);
+    assert.equal(uv.getX(0), 0);
+    assert.equal(uv.getY(0), 0);
+    assert.ok(uv.array.some((value) => value !== 0));
+    const winter = treeGeometry(species, "winter");
+    assert.deepEqual(winter.getAttribute("uv").array, uv.array);
+    winter.dispose();
+    geometry.dispose();
   }
 });

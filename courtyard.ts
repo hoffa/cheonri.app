@@ -237,7 +237,7 @@ export function courtyard() {
     }
   }
 
-  const forest = grove(details, solid);
+  const forest = grove(details);
   const windows: ReturnType<typeof windowLight>[] = [];
   const platform = pavilionDeck();
   const buildings = sites.map((site) => {

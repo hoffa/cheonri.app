@@ -8,7 +8,7 @@ import { bridgeGeometry } from "./bridge.ts";
 import { visibleMotion } from "./motion";
 import { occlusionFade, sceneryLayer, sceneryGroup } from "./visibility";
 import { breeze } from "./breeze";
-import { fixtureGeometry } from "./furnishings";
+import { fixtureBatch } from "./furnishings";
 import { scenery, type Season } from "./seasons";
 import { grove } from "./trees";
 import { paintPond, bankGeometry } from "./pond";
@@ -223,8 +223,18 @@ export function courtyard() {
     blocks.set(key, block);
   }
 
+  const animations: ((seconds: number) => void)[] = [];
   for (const placements of blocks.values()) {
-    layer.add(new T.Mesh(fixtureGeometry(placements), street));
+    const { geometry, animate } = fixtureBatch(placements);
+    const mesh = new T.Mesh(geometry, street);
+    layer.add(mesh);
+    if (animate) {
+      animations.push((seconds) => {
+        if (mesh.visible) {
+          animate(seconds);
+        }
+      });
+    }
   }
 
   const forest = grove(details, solid);
@@ -284,6 +294,10 @@ export function courtyard() {
     wind.update(time, -group.position.x, -group.position.y, -group.position.z);
     if (!village.visible) {
       return;
+    }
+
+    for (const animate of animations) {
+      animate(time);
     }
 
     stacks.forEach(({ position }, i) => {

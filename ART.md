@@ -86,3 +86,5 @@ Work down the checklist in order. Each box can take more than one PR. When a cha
 - [x] See [the historical sourcebook](HISTORY.md) for the household, occupation and occasion behind each change. Compare the thatched family home, smaller cottage windows, rice mortar and jar terrace. Inspect the wooden binyeo and contrasting cuffs from behind and in front. Check that saekdong stays on the sleeves.
 
 - [x] **Wooden floors.** The jeongja deck and house verandas share a small 우물마루-inspired texture with short boards, long joists and quiet grain. Inspect the Jeongja stop at both zoom limits. Keep seams in the shared street atlas and the deck at walking height.
+
+- [x] **Kiln.** Four poses share a strip of the street atlas. At Father 6h, watch the embers stay anchored as the flame moves. Only the front panel UVs change.

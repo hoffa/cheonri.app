@@ -1,11 +1,18 @@
-import { Triangle, Vector3, Vector2 } from "three";
+import { BufferAttribute, Triangle, Vector3, Vector2 } from "three";
 import { deck } from "../pavilion.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { streetAtlas } from "../architecture.ts";
-import { houses, sites, furnishings } from "../layout.ts";
+import {
+  homeJars,
+  kiln,
+  stand,
+  houses,
+  sites,
+  furnishings,
+} from "../layout.ts";
 import { houseGeometry, pavilionDeck } from "../hanok.ts";
-import { fixtureGeometry } from "../furnishings.ts";
+import { fixtureBatch } from "../furnishings.ts";
 
 await test("street surfaces use an uploaded, opaque atlas with one UV per vertex", () => {
   const texture = streetAtlas();
@@ -14,7 +21,7 @@ await test("street surfaces use an uploaded, opaque atlas with one UV per vertex
   assert.ok(pixels.some((value) => value < 255));
   assert.ok(pixels.every((value, index) => index % 4 !== 3 || value === 255));
   for (const geometry of [
-    fixtureGeometry(furnishings),
+    fixtureBatch(furnishings).geometry,
     pavilionDeck(),
     ...Array.from(new Set(sites.map((s) => s.style)), (style) =>
       houseGeometry(style),
@@ -58,4 +65,26 @@ await test("the patterned surface spans the full pavilion at walking height", ()
   const { width, depth } = houses.jeongja;
   assert.ok(Math.abs(area - width * depth) < 1e-5);
   floor.dispose();
+});
+
+await test("the kiln advances only its six UVs on a frame change and wraps cleanly", () => {
+  const { geometry, animate } = fixtureBatch([homeJars, kiln, stand]);
+  assert.ok(animate);
+  const uv = geometry.getAttribute("uv");
+  assert.ok(uv instanceof BufferAttribute);
+  const start = uv.array.slice();
+  const version = uv.version;
+  animate(0.1);
+  assert.equal(uv.version, version);
+  animate(0.18);
+  assert.equal(uv.version, version + 1);
+  assert.equal(uv.array.filter((v, i) => v !== start[i]).length, 6);
+  assert.equal(uv.updateRanges.length, 1);
+  assert.equal(uv.updateRanges[0]?.count, 12);
+  animate(8 / 6);
+  assert.deepEqual(uv.array, start);
+  geometry.dispose();
+  const still = fixtureBatch([stand]);
+  assert.equal(still.animate, undefined);
+  still.geometry.dispose();
 });

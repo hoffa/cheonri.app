@@ -1,11 +1,15 @@
+import { fireOffset, fireStrip } from "./hearth.ts";
 import { gate, notices, fence, persimmons, grain } from "./street.ts";
-import { Architecture } from "./architecture.ts";
+import { Architecture, atlasSize } from "./architecture.ts";
 import * as T from "three";
 import { Model } from "./model.ts";
 import type { furnishings, Fixture } from "./layout.ts";
 
 // One local building block per fixture. Bake nearby placements into one draw.
-type Builder = (model: Architecture, x: number, z: number) => void;
+class Fixtures extends Architecture {
+  readonly flames: number[] = [];
+}
+type Builder = (model: Fixtures, x: number, z: number) => void;
 const jarBody = new T.LatheGeometry(
   [
     [0, 0],
@@ -140,20 +144,24 @@ const builders: Record<Fixture, Builder> = {
     }
 
     m.add(cx, 1.13, z + 1.03, 1.08, 0.19, 0.14, 0x593531);
-    m.add(cx, 0.63, z + 1.022, 0.86, 0.81, 0.04, 0x422530);
-    for (let i = -2; i <= 2; i++) {
-      const h = 0.57 - 0.14 * Math.abs(i);
-      m.add(cx + i * 0.154, 0.23 + h / 2, z + 1.06, 0.155, h, 0.04, 0xff6e27);
-      m.add(
-        cx + i * 0.154,
-        0.23 + h / 4,
-        z + 1.085,
-        0.155,
-        h / 2,
-        0.02,
-        0xffcf57,
-      );
-    }
+    const face = z + 1.05;
+    m.flames.push(m.vertices.length / 3);
+    m.panel(
+      "fire",
+      [cx - 0.43, 1.04, face],
+      [cx - 0.43, 0.23, face],
+      [cx + 0.43, 0.23, face],
+      [cx + 0.43, 1.04, face],
+      0xffffff,
+      {
+        left: 0,
+        right: fireStrip[3] / fireStrip[2],
+        top: 0,
+        bottom: 1,
+        upperSpan: 1,
+        lowerSpan: 1,
+      },
+    );
 
     for (let i = 0; i < 4; i++) {
       m.add(
@@ -291,13 +299,49 @@ const builders: Record<Fixture, Builder> = {
     );
   },
 };
-export function fixtureGeometry(placements: typeof furnishings) {
-  const model = new Architecture();
+export function fixtureBatch(placements: typeof furnishings) {
+  const model = new Fixtures();
   for (const { kind, x, z } of placements) {
     builders[kind](model, x, z);
   }
 
-  return model.finish();
+  const geometry = model.finish();
+  const { flames } = model;
+
+  return {
+    geometry,
+    animate: flames.length ? animateFlames(geometry, flames) : undefined,
+  };
+}
+
+// Slide six UVs along the prepainted strip. No texture uploads or extra draws.
+function animateFlames(geometry: T.BufferGeometry, flames: number[]) {
+  const uv = geometry.getAttribute("uv");
+  if (!(uv instanceof T.BufferAttribute)) {
+    throw new Error("Fixture UVs must use a dedicated buffer");
+  }
+
+  let previous = 0;
+
+  return (seconds: number) => {
+    const offset = fireOffset(seconds);
+    if (offset === previous) {
+      return;
+    }
+
+    const delta = (offset - previous) / atlasSize;
+    previous = offset;
+    uv.clearUpdateRanges();
+    for (const start of flames) {
+      for (let i = start; i < start + 6; i++) {
+        uv.setX(i, uv.getX(i) + delta);
+      }
+
+      uv.addUpdateRange(start * 2, 12);
+    }
+
+    uv.needsUpdate = true;
+  };
 }
 
 export function wheelTop() {

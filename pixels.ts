@@ -3,8 +3,9 @@
 export const pixelsPerMetre = 24;
 const pixelBudget = 190000;
 export const referenceHeight = 13.2;
-export function renderSize(aspect: number, metres: number, zoom = 1) {
-  const desired = Math.round(metres * pixelsPerMetre * zoom);
+
+function renderSize(aspect: number, metres: number) {
+  const desired = Math.round(metres * pixelsPerMetre);
   const height = Math.min(desired, Math.floor(Math.sqrt(pixelBudget / aspect)));
 
   return {
@@ -20,6 +21,11 @@ export function worldSize(aspect: number) {
   return renderSize(aspect, Math.max(referenceHeight, 8.4 / aspect));
 }
 
-// The portrait is a closer, square crop with its own fixed magnification.
+// A larger preview shows more detail, but one render pixel covers the same
+// distance on screen as it does in the village, to within one rounded texel.
 export const portraitSpan = 3.2;
-export const portraitSize = renderSize(1, portraitSpan, 3.125);
+export function portraitSize(width: number, height: number, side: number) {
+  const world = worldSize(width / height);
+
+  return Math.max(1, Math.round((side * world.height) / height));
+}

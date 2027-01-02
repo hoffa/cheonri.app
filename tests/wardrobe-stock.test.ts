@@ -48,12 +48,25 @@ await test("the generated sheet has a visible thumbnail for every wearable item"
     const left = (index % iconColumns) * size;
     const top = Math.floor(index / iconColumns) * size;
     let pixels = 0;
+    let minX = size;
+    let minY = size;
+    let maxX = 0;
+    let maxY = 0;
     for (let y = top; y < top + size; y++) {
       for (let x = left; x < left + size; x++) {
         if (sheet.data.readUInt8((y * sheet.width + x) * 4 + 3) > 0) {
           pixels++;
+          minX = Math.min(minX, x - left);
+          maxX = Math.max(maxX, x - left);
+          minY = Math.min(minY, y - top);
+          maxY = Math.max(maxY, y - top);
         }
       }
+    }
+
+    if (pixels > 0) {
+      assert.ok(Math.abs(minX + maxX - (size - 1)) <= 1, item.id);
+      assert.ok(Math.abs(minY + maxY - (size - 1)) <= 1, item.id);
     }
 
     const blank = ["coat.none", "wrap.none", "waist.none"].includes(item.id);

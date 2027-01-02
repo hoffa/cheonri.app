@@ -1,3 +1,4 @@
+import { landmarks, historyNotes } from "./content/history";
 import { pavilions } from "./buildings.ts";
 import { places } from "./content/landscape.ts";
 import { pineBridge, halfRun } from "./crossings.ts";
@@ -82,6 +83,12 @@ export function storyPlayground(
       life.seek(startTime + minutesPerDay);
       visitActor(father.pose);
     }
+  }
+
+  for (const { bounds, note } of landmarks) {
+    jump(historyNotes[note].title.en, () => {
+      visitActor({ x: bounds.x, z: bounds.z + bounds.halfZ + 1 }, 0);
+    });
   }
 
   jump("Start lesson", () => {

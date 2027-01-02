@@ -43,7 +43,7 @@ h1:lang(ko) span {
   display: none;
 }
 
-p {
+#hint {
   position: fixed;
   bottom: 5%;
   left: 50%;
@@ -58,16 +58,16 @@ p {
     sans-serif;
 }
 
-p span:last-child {
+#hint span:last-child {
   display: none;
 }
 
 @media (pointer: coarse) {
-  p span:last-child {
+  #hint span:last-child {
     display: inline;
   }
 
-  p span:first-child {
+  #hint span:first-child {
     display: none;
   }
 }
@@ -132,9 +132,7 @@ select {
 
 #edit {
   padding: 0 13px;
-  font:
-    700 17px "Pixelify Sans",
-    sans-serif;
+  font-size: 15px;
   border-color: #583b29;
   box-shadow: 0 3px #583b29;
 }
@@ -197,7 +195,6 @@ dialog::backdrop {
   word-break: keep-all;
 }
 
-html[lang="ko"] #edit,
 html[lang="ko"] h2 {
   font-family:
     "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif;
@@ -216,10 +213,9 @@ html[lang="ko"] h2 {
 
   #edit {
     padding: 0 8px;
-    font-size: 15px;
   }
 
-  p {
+  #hint {
     font-size: 14px;
   }
 }
@@ -232,8 +228,12 @@ html[lang="ko"] h2 {
 }
 
 @media (width <= 440px) {
-  nav select {
+  nav select,
+  #edit {
     font-size: 13px;
+  }
+
+  nav select {
     padding: 0;
   }
 
@@ -610,4 +610,91 @@ body:has(#hint:not([hidden])) #summit {
 
 #conversation:has(#responses[inert]) #line {
   cursor: pointer;
+}
+
+#history-note {
+  position: fixed;
+  top: 116px;
+  right: 12px;
+  width: min(274px, calc(100vw - 32px));
+  box-sizing: border-box;
+  background: #20382fef;
+  color: #fffaf0;
+  border-left: 3px solid #e0bb78;
+  border-radius: 6px;
+  padding: 9px 13px;
+  font:
+    500 15px/1.32 "Source Sans 3",
+    sans-serif;
+  pointer-events: none;
+}
+
+#note-period {
+  display: block;
+  font-size: 12px;
+  color: #eaca95;
+  margin-bottom: 3px;
+}
+
+#note-title {
+  margin-right: 4px;
+}
+
+#note-media figure {
+  margin: 6px 0 0;
+  font-size: 12px;
+}
+
+#note-media img {
+  max-height: 64px;
+  max-width: 100%;
+}
+
+#note-media a {
+  display: block;
+  color: #ffe5b8;
+  pointer-events: auto;
+}
+
+body:has(dialog[open], #playground[open]) #history-note {
+  display: none;
+}
+
+@media (width <= 660px) {
+  #history-note {
+    align-self: flex-end;
+    font-size: 14px;
+    width: min(255px, calc(100vw - 16px));
+  }
+
+  #village-notices:has(#history-note:not([hidden])) {
+    position: fixed;
+    top: 105px;
+    left: 8px;
+    right: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  #village-notices:has(#history-note:not([hidden]))
+    :is(#journey, #playground, #history-note) {
+    position: static;
+  }
+
+  #village-notices:has(#history-note:not([hidden])) #journey {
+    max-width: calc(100vw - 130px);
+  }
+}
+
+@media (width <= 390px) {
+  #history-note {
+    margin-top: 40px;
+  }
+
+  #village-notices:has(#journey:not([hidden]), #playground:not([hidden]))
+    #history-note {
+    margin-top: 4px;
+  }
 }

@@ -102,17 +102,30 @@ export function walkingScene(
     model = walker(next);
   }
 
-  function preview(next: Appearance, angle: number, mode: PreviewMode) {
-    const size = portraitSize.height;
+  let studioCamera: T.OrthographicCamera | undefined;
+
+  function sizePreview() {
+    const size = portraitSize(
+      innerWidth,
+      innerHeight,
+      canvas.getBoundingClientRect().height,
+    );
     if (canvas.width !== size || canvas.height !== size) {
       renderer.setSize(size, size, false);
+    }
+  }
+
+  function preview(next: Appearance, angle: number, mode: PreviewMode) {
+    if (!studioCamera) {
+      sizePreview();
     }
     if (mode === "pet") {
       model.body.removeFromParent();
       choosePet(next.pet);
       studio.add(pet.mesh);
       pet.pose(angle);
-      renderer.render(studio, petCamera);
+      studioCamera = petCamera;
+      renderer.render(studio, studioCamera);
 
       return;
     }
@@ -126,10 +139,12 @@ export function walkingScene(
     });
     model.body.rotation.y = angle;
     studio.add(model.body);
-    renderer.render(studio, mode === "face" ? closeCamera : portrait);
+    studioCamera = mode === "face" ? closeCamera : portrait;
+    renderer.render(studio, studioCamera);
   }
 
   function restore(next: Appearance) {
+    studioCamera = undefined;
     choosePet(next.pet);
     yard.group.add(pet.mesh);
     dress(next);
@@ -138,7 +153,10 @@ export function walkingScene(
   }
 
   function resize() {
-    if (model.body.parent === studio || pet.mesh.parent === studio) {
+    if (studioCamera) {
+      sizePreview();
+      renderer.render(studio, studioCamera);
+
       return;
     }
 

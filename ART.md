@@ -66,4 +66,6 @@ Work down the checklist in order. Each box can take more than one PR. When a cha
 
 - [x] [PR #34](https://github.com/hoffa/cheonri.app/pull/34) uses one continuous head surface for shaved, cropped and balding styles. Drag the preview through a full turn to inspect the temples. Check the side sweep and low tie from both sides, then compare the item cards to the model. The small icons use a fixed pose and neutral lighting.
 - [x] [PR #35](https://github.com/hoffa/cheonri.app/pull/35) shows each haircut once in black. The live preview carries the selected shade across cuts, including a switch through Shaved. Check that a colour change keeps the viewing angle and style.
-- [x] The wardrobe uses a neutral radial wash, one grouped category selector and spaced item cards. Check the hair swatches and preview hint on a narrow phone and in landscape. The title screen retains its own landscape.
+- [x] The wardrobe uses a neutral radial wash, spaced item cards. Check the hair swatches and preview hint on a narrow phone and in landscape. The title screen retains its own landscape.
+- [x] The wardrobe now has visible groups of controls with wrapping section buttons, localized category names and icon-only items. Walk past the home jar terrace in either language. The historical note is an editorial draft pending a source check.
+- [x] The wardrobe now sizes its square buffer to match the on-screen pixel size of the village during resizing and rotation. Icons are offline images centred by their visible silhouette.
